@@ -1,0 +1,2981 @@
+{
+  "86": {
+    "query": "86",
+    "id": 116589,
+    "title": "86 EIGHTY-SIX",
+    "year": 2021,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 131586,
+        "title": "86 EIGHTY-SIX Part 2",
+        "year": 2021
+      }
+    ]
+  },
+  "darling in the franxx": {
+    "query": "Darling in the Franxx",
+    "id": 99423,
+    "title": "DARLING in the FRANXX",
+    "year": 2018,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "re zero starting life in another world": {
+    "query": "Re:Zero − Starting Life in Another World",
+    "id": 21355,
+    "title": "Re:ZERO -Starting Life in Another World-",
+    "year": 2016,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 100049,
+        "title": "Re:ZERO -Starting Life in Another World- OVAs",
+        "year": 2018
+      },
+      {
+        "id": 163134,
+        "title": "Re:ZERO -Starting Life in Another World- Season 3",
+        "year": 2024
+      },
+      {
+        "id": 108632,
+        "title": "Re:ZERO -Starting Life in Another World- Season 2",
+        "year": 2020
+      }
+    ]
+  },
+  "guilty crown": {
+    "query": "Guilty Crown",
+    "id": 10793,
+    "title": "Guilty Crown",
+    "year": 2011,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 13561,
+        "title": "Guilty Crown: 4-koma Gekijou",
+        "year": 2012
+      },
+      {
+        "id": 13411,
+        "title": "Guilty Crown: Lost Christmas",
+        "year": 2012
+      },
+      {
+        "id": 17949,
+        "title": "The Everlasting Guilty Crown",
+        "year": null
+      }
+    ]
+  },
+  "your name": {
+    "query": "Your Name",
+    "id": 21519,
+    "title": "Your Name.",
+    "year": 2016,
+    "format": "MOVIE",
+    "score": 1.05,
+    "alternatives": [
+      {
+        "id": 97962,
+        "title": "Suntory Minami Alps no Tennen Mizu",
+        "year": 2016
+      },
+      {
+        "id": 5643,
+        "title": "Kimi no Na wo Yobeba",
+        "year": 2008
+      },
+      {
+        "id": 97775,
+        "title": "Your Magical Name is Rina Witch",
+        "year": 2016
+      }
+    ]
+  },
+  "5 centimeters per second": {
+    "query": "5 Centimeters per Second",
+    "id": 1689,
+    "title": "5 Centimeters per Second",
+    "year": 2007,
+    "format": "MOVIE",
+    "score": 1.06,
+    "alternatives": []
+  },
+  "demon slayer kimetsu no yaiba": {
+    "query": "Demon Slayer: Kimetsu no Yaiba",
+    "id": 101922,
+    "title": "Demon Slayer: Kimetsu no Yaiba",
+    "year": 2019,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 129874,
+        "title": "Demon Slayer: Kimetsu no Yaiba Mugen Train Arc",
+        "year": 2021
+      },
+      {
+        "id": 178788,
+        "title": "Demon Slayer: Kimetsu no Yaiba Infinity Castle",
+        "year": 2025
+      },
+      {
+        "id": 166240,
+        "title": "Demon Slayer: Kimetsu no Yaiba Hashira Training Arc",
+        "year": 2024
+      }
+    ]
+  },
+  "akame ga kill": {
+    "query": "Akame ga Kill!",
+    "id": 20613,
+    "title": "Akame ga Kill!",
+    "year": 2014,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 20775,
+        "title": "AkaKill! Theater",
+        "year": 2014
+      }
+    ]
+  },
+  "jujutsu kaisen": {
+    "query": "Jujutsu Kaisen",
+    "id": 113415,
+    "title": "JUJUTSU KAISEN",
+    "year": 2020,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 131573,
+        "title": "JUJUTSU KAISEN 0",
+        "year": 2021
+      },
+      {
+        "id": 147463,
+        "title": "Jujutsu Kaisen PV",
+        "year": null
+      },
+      {
+        "id": 172463,
+        "title": "JUJUTSU KAISEN Season 3: The Culling Game Part 1",
+        "year": 2026
+      }
+    ]
+  },
+  "flavors of youth": {
+    "query": "Flavors of Youth",
+    "id": 101231,
+    "title": "Flavors of Youth",
+    "year": 2018,
+    "format": "MOVIE",
+    "score": 1.06,
+    "alternatives": []
+  },
+  "violet evergarden": {
+    "query": "Violet Evergarden",
+    "id": 21827,
+    "title": "Violet Evergarden",
+    "year": 2018,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 154164,
+        "title": "Violet Evergarden CM",
+        "year": null
+      },
+      {
+        "id": 103047,
+        "title": "Violet Evergarden: the Movie",
+        "year": 2020
+      },
+      {
+        "id": 109190,
+        "title": "Violet Evergarden: Eternity and the Auto Memory Doll",
+        "year": 2019
+      }
+    ]
+  },
+  "death parade": {
+    "query": "Death Parade",
+    "id": 20931,
+    "title": "Death Parade",
+    "year": 2015,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "kakegurui": {
+    "query": "Kakegurui",
+    "id": 98314,
+    "title": "Kakegurui",
+    "year": 2017,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 100876,
+        "title": "Kakegurui xx",
+        "year": 2019
+      },
+      {
+        "id": 141351,
+        "title": "Kakegurui Twin",
+        "year": 2022
+      },
+      {
+        "id": 107622,
+        "title": "Kakegurui Picture Drama",
+        "year": 2017
+      }
+    ]
+  },
+  "kakegurui xx": {
+    "query": "Kakegurui XX",
+    "id": 100876,
+    "title": "Kakegurui xx",
+    "year": 2019,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "hello world": {
+    "query": "Hello World",
+    "id": 106240,
+    "title": "HELLO WORLD",
+    "year": 2019,
+    "format": "MOVIE",
+    "score": 1.06,
+    "alternatives": [
+      {
+        "id": 206275,
+        "title": "Wo Zai Feitu Shijie Sao Laji",
+        "year": null
+      },
+      {
+        "id": 102827,
+        "title": "Egao no Orchestra!",
+        "year": null
+      }
+    ]
+  },
+  "attack on titan": {
+    "query": "Attack on Titan",
+    "id": 16498,
+    "title": "Attack on Titan",
+    "year": 2013,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 110277,
+        "title": "Attack on Titan Final Season",
+        "year": 2021
+      },
+      {
+        "id": 20958,
+        "title": "Attack on Titan Season 2",
+        "year": 2017
+      },
+      {
+        "id": 99147,
+        "title": "Attack on Titan Season 3",
+        "year": 2018
+      }
+    ]
+  },
+  "charlotte": {
+    "query": "Charlotte",
+    "id": 20997,
+    "title": "Charlotte",
+    "year": 2015,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 3435,
+        "title": "Charlotte Holmes",
+        "year": 1977
+      },
+      {
+        "id": 3196,
+        "title": "Wakakusa no Charlotte",
+        "year": 1977
+      },
+      {
+        "id": 21339,
+        "title": "Charlotte: Strong People",
+        "year": 2016
+      }
+    ]
+  },
+  "tokyo ghoul": {
+    "query": "Tokyo Ghoul",
+    "id": 20605,
+    "title": "Tokyo Ghoul",
+    "year": 2014,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 100240,
+        "title": "Tokyo Ghoul:re",
+        "year": 2018
+      },
+      {
+        "id": 20850,
+        "title": "Tokyo Ghoul √A",
+        "year": 2015
+      },
+      {
+        "id": 102351,
+        "title": "Tokyo Ghoul:re 2",
+        "year": 2018
+      }
+    ]
+  },
+  "twin star exorcists": {
+    "query": "Twin Star Exorcists",
+    "id": 21499,
+    "title": "Twin Star Exorcists",
+    "year": 2016,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "your lie in april": {
+    "query": "Your Lie in April",
+    "id": 20665,
+    "title": "Your lie in April",
+    "year": 2014,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 21039,
+        "title": "Your lie in April: Moments",
+        "year": 2015
+      }
+    ]
+  },
+  "sword art online": {
+    "query": "Sword Art Online",
+    "id": 11757,
+    "title": "Sword Art Online",
+    "year": 2012,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 20594,
+        "title": "Sword Art Online II",
+        "year": 2014
+      },
+      {
+        "id": 100182,
+        "title": "Sword Art Online: Alicization",
+        "year": 2018
+      },
+      {
+        "id": 100183,
+        "title": "Sword Art Online Alternative: Gun Gale Online",
+        "year": 2018
+      }
+    ]
+  },
+  "fate extra last encore": {
+    "query": "Fate/Extra Last Encore",
+    "id": 21717,
+    "title": "Fate/EXTRA Last Encore",
+    "year": 2018,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "rascal does not dream of bunny girl senpai": {
+    "query": "Rascal Does Not Dream of Bunny Girl Senpai",
+    "id": 101291,
+    "title": "Rascal Does Not Dream of Bunny Girl Senpai",
+    "year": 2018,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "rascal does not dream of a dreaming girl": {
+    "query": "Rascal Does Not Dream of a Dreaming Girl",
+    "id": 104157,
+    "title": "Rascal Does Not Dream of a Dreaming Girl",
+    "year": 2019,
+    "format": "MOVIE",
+    "score": 1.06,
+    "alternatives": []
+  },
+  "haikyuu": {
+    "query": "Haikyuu!!",
+    "id": 20464,
+    "title": "HAIKYU!!",
+    "year": 2014,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 21698,
+        "title": "HAIKYU!! 3rd Season",
+        "year": 2016
+      },
+      {
+        "id": 106625,
+        "title": "HAIKYU!! TO THE TOP",
+        "year": 2020
+      },
+      {
+        "id": 20992,
+        "title": "HAIKYU!! 2nd Season",
+        "year": 2015
+      }
+    ]
+  },
+  "domestic girlfriend": {
+    "query": "Domestic Girlfriend",
+    "id": 103139,
+    "title": "Domestic Girlfriend",
+    "year": 2019,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "high school dxd": {
+    "query": "High School DxD",
+    "id": 11617,
+    "title": "High School DxD",
+    "year": 2012,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 97767,
+        "title": "High School DxD HERO",
+        "year": 2018
+      },
+      {
+        "id": 15451,
+        "title": "High School DxD NEW",
+        "year": 2013
+      },
+      {
+        "id": 20745,
+        "title": "High School DxD BorN",
+        "year": 2015
+      }
+    ]
+  },
+  "kaguya sama love is war": {
+    "query": "Kaguya-sama: Love Is War",
+    "id": 101921,
+    "title": "Kaguya-sama: Love is War",
+    "year": 2019,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 112641,
+        "title": "Kaguya-sama: Love is War?",
+        "year": 2020
+      },
+      {
+        "id": 125368,
+        "title": "Kaguya-sama wa Kokurasetai: Tensaitachi no Renai Zunousen OVA",
+        "year": 2021
+      },
+      {
+        "id": 151384,
+        "title": "Kaguya-sama: Love is War -The First Kiss That Never Ends-",
+        "year": 2023
+      }
+    ]
+  },
+  "black clover": {
+    "query": "Black Clover",
+    "id": 97940,
+    "title": "Black Clover",
+    "year": 2017,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 155017,
+        "title": "Petit Clover Advance",
+        "year": 2018
+      },
+      {
+        "id": 131680,
+        "title": "Black Clover: Sword of the Wizard King",
+        "year": 2023
+      },
+      {
+        "id": 195604,
+        "title": "Black Clover Season 2",
+        "year": 2026
+      }
+    ]
+  },
+  "dont toy with me miss nagatoro": {
+    "query": "Don't Toy with Me, Miss Nagatoro",
+    "id": 120697,
+    "title": "DON'T TOY WITH ME, MISS NAGATORO",
+    "year": 2021,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 140596,
+        "title": "DON'T TOY WITH ME, MISS NAGATORO 2nd Attack",
+        "year": 2023
+      },
+      {
+        "id": 160054,
+        "title": "Ijiranaide, Nagatoro-san 2nd Attack Mini Anime",
+        "year": 2023
+      }
+    ]
+  },
+  "is it wrong to try to pick up girls in a dungeon": {
+    "query": "Is It Wrong to Try to Pick Up Girls in a Dungeon?",
+    "id": 20920,
+    "title": "Is It Wrong to Try to Pick Up Girls in a Dungeon?",
+    "year": 2015,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 129196,
+        "title": "Is It Wrong to Try to Pick Up Girls in a Dungeon? IV",
+        "year": 2022
+      },
+      {
+        "id": 170732,
+        "title": "Is It Wrong To Try To Pick Up Girls in a Dungeon? V",
+        "year": 2024
+      },
+      {
+        "id": 101167,
+        "title": "Is It Wrong to Try to Pick Up Girls in a Dungeon? II",
+        "year": 2019
+      }
+    ]
+  },
+  "angels of death": {
+    "query": "Angels of Death",
+    "id": 99629,
+    "title": "Angels of Death",
+    "year": 2018,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 104243,
+        "title": "Angels of Death (ONA)",
+        "year": 2018
+      }
+    ]
+  },
+  "no game no life": {
+    "query": "No Game No Life",
+    "id": 19815,
+    "title": "No Game, No Life",
+    "year": 2014,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 21875,
+        "title": "No Game, No Life Zero",
+        "year": 2017
+      },
+      {
+        "id": 20769,
+        "title": "No Game No Life Specials",
+        "year": 2014
+      }
+    ]
+  },
+  "idoly pride": {
+    "query": "Idoly Pride",
+    "id": 113814,
+    "title": "Idoly Pride",
+    "year": 2021,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "classroom of the elite": {
+    "query": "Classroom of the Elite",
+    "id": 98659,
+    "title": "Classroom of the Elite",
+    "year": 2017,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 146066,
+        "title": "Classroom of the Elite Season 3",
+        "year": 2024
+      },
+      {
+        "id": 180745,
+        "title": "Classroom of the Elite 4th Season: Second Year, First Semester",
+        "year": 2026
+      },
+      {
+        "id": 145545,
+        "title": "Classroom of the Elite Season 2",
+        "year": 2022
+      }
+    ]
+  },
+  "the pet girl of sakurasou": {
+    "query": "The Pet Girl of Sakurasou",
+    "id": 13759,
+    "title": "The Pet Girl of Sakurasou",
+    "year": 2012,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "seraph of the end": {
+    "query": "Seraph of the End",
+    "id": 20829,
+    "title": "Seraph of the End: Vampire Reign",
+    "year": 2015,
+    "format": "TV",
+    "score": 0.91,
+    "alternatives": [
+      {
+        "id": 20993,
+        "title": "Seraph of the End: Battle in Nagoya",
+        "year": 2015
+      },
+      {
+        "id": 21483,
+        "title": "Seraph of the End: Vampire Reign - Owaranai Seraph",
+        "year": 2015
+      },
+      {
+        "id": 21586,
+        "title": "Seraph of the End: Kyuuketsuki Shahal",
+        "year": 2016
+      }
+    ]
+  },
+  "death note": {
+    "query": "Death Note",
+    "id": 1535,
+    "title": "Death Note",
+    "year": 2006,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 2994,
+        "title": "Death Note: Relight",
+        "year": 2007
+      }
+    ]
+  },
+  "konosuba gods blessing on this wonderful world": {
+    "query": "KonoSuba: God's Blessing on This Wonderful World!",
+    "id": 21202,
+    "title": "KONOSUBA -God's blessing on this wonderful world!",
+    "year": 2016,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 136804,
+        "title": "KONOSUBA -God's blessing on this wonderful world! 3",
+        "year": 2024
+      },
+      {
+        "id": 187924,
+        "title": "Kono Subarashii Sekai ni Shukufuku wo! 4",
+        "year": null
+      },
+      {
+        "id": 21699,
+        "title": "KONOSUBA -God's blessing on this wonderful world! 2",
+        "year": 2017
+      }
+    ]
+  },
+  "hyouka": {
+    "query": "Hyouka",
+    "id": 12189,
+    "title": "Hyouka",
+    "year": 2012,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 13469,
+        "title": "Hyouka: What Should Be Had",
+        "year": 2012
+      },
+      {
+        "id": 121684,
+        "title": "Shiro, the Giant, and the Castle of Ice",
+        "year": 2020
+      },
+      {
+        "id": 217716,
+        "title": "Dorei Kara no Kitai to Hyouka no Sei de Sakushu Dekinai no da ga",
+        "year": null
+      }
+    ]
+  },
+  "angel beats": {
+    "query": "Angel Beats!",
+    "id": 6547,
+    "title": "Angel Beats!",
+    "year": 2010,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 9062,
+        "title": "Angel Beats! Specials",
+        "year": 2010
+      },
+      {
+        "id": 10067,
+        "title": "Angel Beats!: Another Epilogue",
+        "year": 2010
+      }
+    ]
+  },
+  "a silent voice": {
+    "query": "A Silent Voice",
+    "id": 20954,
+    "title": "A Silent Voice",
+    "year": 2016,
+    "format": "MOVIE",
+    "score": 1.06,
+    "alternatives": [
+      {
+        "id": 107764,
+        "title": "A Silent Voice Specials",
+        "year": 2017
+      }
+    ]
+  },
+  "into the forest of fireflies light": {
+    "query": "Into the Forest of Fireflies' Light",
+    "id": 10408,
+    "title": "Into the Forest of Fireflies' Light",
+    "year": 2011,
+    "format": "MOVIE",
+    "score": 1.06,
+    "alternatives": []
+  },
+  "plastic memories": {
+    "query": "Plastic Memories",
+    "id": 20872,
+    "title": "Plastic Memories",
+    "year": 2015,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "i want to eat your pancreas": {
+    "query": "I Want to Eat Your Pancreas",
+    "id": 99750,
+    "title": "I Want to Eat Your Pancreas",
+    "year": 2018,
+    "format": "MOVIE",
+    "score": 1.06,
+    "alternatives": []
+  },
+  "the seven deadly sins": {
+    "query": "The Seven Deadly Sins",
+    "id": 20789,
+    "title": "The Seven Deadly Sins",
+    "year": 2014,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 154174,
+        "title": "Hawk no Onayami Soudanshitsu",
+        "year": 2019
+      },
+      {
+        "id": 21104,
+        "title": "The Seven Deadly Sins OVA",
+        "year": 2015
+      },
+      {
+        "id": 99539,
+        "title": "The Seven Deadly Sins: Revival of the Commandments",
+        "year": 2018
+      }
+    ]
+  },
+  "erased": {
+    "query": "Erased",
+    "id": 21234,
+    "title": "ERASED",
+    "year": 2016,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "the promised neverland": {
+    "query": "The Promised Neverland",
+    "id": 101759,
+    "title": "The Promised Neverland",
+    "year": 2019,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 108725,
+        "title": "The Promised Neverland Season 2",
+        "year": 2021
+      }
+    ]
+  },
+  "horimiya": {
+    "query": "Horimiya",
+    "id": 124080,
+    "title": "Horimiya",
+    "year": 2021,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 14753,
+        "title": "Hori-san to Miyamura-kun",
+        "year": 2012
+      },
+      {
+        "id": 163132,
+        "title": "Horimiya: The Missing Pieces",
+        "year": 2023
+      }
+    ]
+  },
+  "wotakoi love is hard for otaku": {
+    "query": "Wotakoi: Love is Hard for Otaku",
+    "id": 99578,
+    "title": "Wotakoi: Love is Hard for Otaku",
+    "year": 2018,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 104217,
+        "title": "Wotaku ni Koi wa Muzukashii OVA",
+        "year": 2019
+      }
+    ]
+  },
+  "the quintessential quintuplets": {
+    "query": "The Quintessential Quintuplets",
+    "id": 103572,
+    "title": "The Quintessential Quintuplets",
+    "year": 2019,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 109261,
+        "title": "The Quintessential Quintuplets 2",
+        "year": 2021
+      },
+      {
+        "id": 177191,
+        "title": "The Quintessential Quintuplets Specials 2",
+        "year": 2024
+      },
+      {
+        "id": 163327,
+        "title": "The Quintessential Quintuplets Specials",
+        "year": 2023
+      }
+    ]
+  },
+  "mother of the goddess dormitory": {
+    "query": "Mother of the Goddess' Dormitory",
+    "id": 117989,
+    "title": "Mother of the Goddess’ Dormitory",
+    "year": 2021,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "tokyo revengers": {
+    "query": "Tokyo Revengers",
+    "id": 120120,
+    "title": "Tokyo Revengers",
+    "year": 2021,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 163329,
+        "title": "Tokyo Revengers Season 2 Part 2",
+        "year": 2023
+      },
+      {
+        "id": 178083,
+        "title": "Tokyo Revengers: War of the Three Titans Arc",
+        "year": 2026
+      },
+      {
+        "id": 142853,
+        "title": "Tokyo Revengers Season 2",
+        "year": 2023
+      }
+    ]
+  },
+  "seiren": {
+    "query": "Seiren",
+    "id": 97730,
+    "title": "Seiren",
+    "year": 2017,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "takt op destiny": {
+    "query": "Takt Op. Destiny",
+    "id": 131565,
+    "title": "takt op.Destiny",
+    "year": 2021,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "the kings avatar": {
+    "query": "The King's Avatar",
+    "id": 98861,
+    "title": "The King's Avatar",
+    "year": 2017,
+    "format": "ONA",
+    "score": 1.05,
+    "alternatives": [
+      {
+        "id": 102997,
+        "title": "The King's Avatar S2",
+        "year": 2020
+      },
+      {
+        "id": 198705,
+        "title": "Quanzhi Gaoshou 4",
+        "year": null
+      },
+      {
+        "id": 137735,
+        "title": "Quanzhi Gaoshou 3",
+        "year": 2024
+      }
+    ]
+  },
+  "my dress up darling": {
+    "query": "My Dress-Up Darling",
+    "id": 132405,
+    "title": "My Dress-Up Darling",
+    "year": 2022,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 154768,
+        "title": "My Dress-Up Darling Season 2",
+        "year": 2025
+      }
+    ]
+  },
+  "the testament of sister new devil": {
+    "query": "The Testament of Sister New Devil",
+    "id": 20678,
+    "title": "The Testament of Sister New Devil",
+    "year": 2015,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 21110,
+        "title": "The Testament of Sister New Devil BURST",
+        "year": 2015
+      },
+      {
+        "id": 21247,
+        "title": "The Testament of Sister New Devil: Tojo Basara's Hard, Sweet Daily Life",
+        "year": 2015
+      },
+      {
+        "id": 21489,
+        "title": "The Testament of Sister New Devil BURST: Tojo Basara’s Perfectly Peaceful Daily Life",
+        "year": 2016
+      }
+    ]
+  },
+  "the testament of sister new devil burst": {
+    "query": "The Testament of Sister New Devil Burst",
+    "id": 21110,
+    "title": "The Testament of Sister New Devil BURST",
+    "year": 2015,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 21489,
+        "title": "The Testament of Sister New Devil BURST: Tojo Basara’s Perfectly Peaceful Daily Life",
+        "year": 2016
+      },
+      {
+        "id": 102508,
+        "title": "Shinmai Maou no Testament: BURST Specials",
+        "year": 2016
+      }
+    ]
+  },
+  "shikimoris not just a cutie": {
+    "query": "Shikimori's Not Just a Cutie",
+    "id": 127911,
+    "title": "Shikimori's Not Just a Cutie",
+    "year": 2022,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "relife": {
+    "query": "ReLIFE",
+    "id": 21049,
+    "title": "ReLIFE",
+    "year": 2016,
+    "format": "ONA",
+    "score": 1.05,
+    "alternatives": [
+      {
+        "id": 108939,
+        "title": "Shagahai ReLIFE Kenkyuujo Support-ka",
+        "year": 2018
+      },
+      {
+        "id": 98635,
+        "title": "ReLIFE: Final Arc",
+        "year": 2018
+      }
+    ]
+  },
+  "the daily life of the immortal king": {
+    "query": "The Daily Life of the Immortal King",
+    "id": 114121,
+    "title": "The Daily Life of the Immortal King",
+    "year": 2020,
+    "format": "ONA",
+    "score": 1.05,
+    "alternatives": [
+      {
+        "id": 126357,
+        "title": "The Daily Life of the Immortal King Season 2",
+        "year": 2021
+      },
+      {
+        "id": 156110,
+        "title": "The Daily Life of the Immortal King Season 4",
+        "year": 2024
+      },
+      {
+        "id": 185857,
+        "title": "The Daily Life of the Immortal King Season 5",
+        "year": 2026
+      }
+    ]
+  },
+  "komi cant communicate": {
+    "query": "Komi Can't Communicate",
+    "id": 133965,
+    "title": "Komi Can’t Communicate",
+    "year": 2021,
+    "format": "TV",
+    "score": 1.06,
+    "alternatives": [
+      {
+        "id": 142984,
+        "title": "Komi Can't Communicate Part 2",
+        "year": 2022
+      }
+    ]
+  },
+  "engage kiss": {
+    "query": "Engage Kiss",
+    "id": 146625,
+    "title": "Engage Kiss",
+    "year": 2022,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 2106,
+        "title": "Kiss Dum: ENGAGE planet",
+        "year": 2007
+      }
+    ]
+  },
+  "harem in the labyrinth of another world": {
+    "query": "Harem in the Labyrinth of Another World",
+    "id": 127090,
+    "title": "Harem in the Labyrinth of Another World",
+    "year": 2022,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 151632,
+        "title": "Isekai Meikyuu de Harem wo OVA",
+        "year": 2022
+      }
+    ]
+  },
+  "tomodachi game": {
+    "query": "Tomodachi Game",
+    "id": 141014,
+    "title": "Tomodachi Game",
+    "year": 2022,
+    "format": "ONA",
+    "score": 1.05,
+    "alternatives": []
+  },
+  "spy x family": {
+    "query": "Spy x Family",
+    "id": 140960,
+    "title": "SPY x FAMILY",
+    "year": 2022,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 158927,
+        "title": "SPY x FAMILY Season 2",
+        "year": 2023
+      },
+      {
+        "id": 177937,
+        "title": "SPY x FAMILY Season 3",
+        "year": 2025
+      },
+      {
+        "id": 219714,
+        "title": "SPY x FAMILY Season 4",
+        "year": 2027
+      }
+    ]
+  },
+  "gamers": {
+    "query": "Gamers!",
+    "id": 97766,
+    "title": "GAMERS!",
+    "year": 2017,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 177754,
+        "title": "We are GAMERS!!!!",
+        "year": null
+      }
+    ]
+  },
+  "chainsaw man": {
+    "query": "Chainsaw Man",
+    "id": 127230,
+    "title": "Chainsaw Man",
+    "year": 2022,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 204429,
+        "title": "Chainsaw Man: Shikaku-hen",
+        "year": 2027
+      },
+      {
+        "id": 171627,
+        "title": "Chainsaw Man – The Movie: Reze Arc",
+        "year": 2025
+      }
+    ]
+  },
+  "scums wish": {
+    "query": "Scum's Wish",
+    "id": 21701,
+    "title": "Scum's Wish",
+    "year": 2017,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "arifureta from commonplace to worlds strongest": {
+    "query": "Arifureta: From Commonplace to World's Strongest",
+    "id": 100668,
+    "title": "Arifureta: From Commonplace to World's Strongest",
+    "year": 2019,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 146921,
+        "title": "Arifureta - From Commonplace to World's Strongest: The Miraculous Meeting and the Phantasmagorical Adventure",
+        "year": 2022
+      },
+      {
+        "id": 154473,
+        "title": "Arifureta: From Commonplace to World's Strongest Season 3",
+        "year": 2024
+      },
+      {
+        "id": 112323,
+        "title": "Arifureta: From Commonplace to World's Strongest Season 2",
+        "year": 2022
+      }
+    ]
+  },
+  "the eminence in shadow": {
+    "query": "The Eminence in Shadow",
+    "id": 130298,
+    "title": "The Eminence in Shadow",
+    "year": 2022,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 161964,
+        "title": "The Eminence in Shadow Season 2",
+        "year": 2023
+      },
+      {
+        "id": 156001,
+        "title": "Em-Shade! Shorts",
+        "year": 2022
+      },
+      {
+        "id": 171952,
+        "title": "The Eminence in Shadow: Lost Echoes",
+        "year": 2027
+      }
+    ]
+  },
+  "akashic records of bastard magic instructor": {
+    "query": "Akashic Records of Bastard Magic Instructor",
+    "id": 21700,
+    "title": "Akashic Records of Bastard Magic Instructor",
+    "year": 2017,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "zom 100 bucket list of the dead": {
+    "query": "Zom 100: Bucket List of the Dead",
+    "id": 159831,
+    "title": "Zom 100: Bucket List of the Dead",
+    "year": 2023,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "solo leveling": {
+    "query": "Solo Leveling",
+    "id": 151807,
+    "title": "Solo Leveling",
+    "year": 2024,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 184694,
+        "title": "Solo Leveling -ReAwakening-",
+        "year": 2024
+      },
+      {
+        "id": 213846,
+        "title": "Solo Leveling: Beyond the System",
+        "year": null
+      },
+      {
+        "id": 176496,
+        "title": "Solo Leveling Season 2 -Arise from the Shadow-",
+        "year": 2025
+      }
+    ]
+  },
+  "frieren beyond journeys end": {
+    "query": "Frieren: Beyond Journey's End",
+    "id": 154587,
+    "title": "Frieren: Beyond Journey’s End",
+    "year": 2023,
+    "format": "TV",
+    "score": 1.05,
+    "alternatives": [
+      {
+        "id": 189513,
+        "title": "Sousou no Frieren: ●● no Mahou Part 2",
+        "year": 2025
+      },
+      {
+        "id": 170068,
+        "title": "Sousou no Frieren: ●● no Mahou",
+        "year": 2023
+      },
+      {
+        "id": 182255,
+        "title": "Frieren: Beyond Journey’s End Season 2",
+        "year": 2026
+      }
+    ]
+  },
+  "wind breaker": {
+    "query": "Wind Breaker",
+    "id": 163270,
+    "title": "WIND BREAKER",
+    "year": 2024,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 178680,
+        "title": "WIND BREAKER Season 2",
+        "year": 2025
+      }
+    ]
+  },
+  "kaiju no 8": {
+    "query": "Kaiju No. 8",
+    "id": 153288,
+    "title": "Kaiju No. 8",
+    "year": 2024,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 178754,
+        "title": "Kaiju No. 8 Season 2",
+        "year": 2025
+      },
+      {
+        "id": 179998,
+        "title": "Kaiju No. 8: Mission Recon",
+        "year": 2025
+      },
+      {
+        "id": 204362,
+        "title": "Kaijuu 8-gou: Kanketsu-hen",
+        "year": null
+      }
+    ]
+  },
+  "gods games we play": {
+    "query": "God's Games We Play",
+    "id": null,
+    "title": null,
+    "score": 0,
+    "alternatives": []
+  },
+  "alya sometimes hides her feelings in russian": {
+    "query": "Alya Sometimes Hides Her Feelings in Russian",
+    "id": 162804,
+    "title": "Alya Sometimes Hides Her Feelings in Russian",
+    "year": 2024,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 181641,
+        "title": "Tokidoki Bosotto Rossiya-go de Dereru Tonari no Alya-san Season 2",
+        "year": null
+      }
+    ]
+  },
+  "that time i got reincarnated as a slime": {
+    "query": "That Time I Got Reincarnated as a Slime",
+    "id": 101280,
+    "title": "That Time I Got Reincarnated as a Slime",
+    "year": 2018,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 106509,
+        "title": "That Time I Got Reincarnated as a Slime OAD",
+        "year": 2019
+      },
+      {
+        "id": 139498,
+        "title": "That Time I Got Reincarnated as a Slime the Movie: Scarlet Bond",
+        "year": 2022
+      },
+      {
+        "id": 108511,
+        "title": "That Time I Got Reincarnated as a Slime Season 2",
+        "year": 2021
+      }
+    ]
+  },
+  "ao ashi": {
+    "query": "Ao Ashi",
+    "id": 134732,
+    "title": "Aoashi",
+    "year": 2022,
+    "format": "TV",
+    "score": 0.92,
+    "alternatives": []
+  },
+  "oshi no ko": {
+    "query": "Oshi no Ko",
+    "id": 150672,
+    "title": "OSHI NO KO",
+    "year": 2023,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 166531,
+        "title": "OSHI NO KO Season 2",
+        "year": 2024
+      },
+      {
+        "id": 209827,
+        "title": "[Oshi no Ko] Final Season",
+        "year": null
+      },
+      {
+        "id": 182587,
+        "title": "OSHI NO KO Season 3",
+        "year": 2026
+      }
+    ]
+  },
+  "100 meters": {
+    "query": "100 Meters",
+    "id": 177687,
+    "title": "100 METERS",
+    "year": 2025,
+    "format": "MOVIE",
+    "score": 1.06,
+    "alternatives": []
+  },
+  "berserk": {
+    "query": "Berserk",
+    "id": 33,
+    "title": "Berserk",
+    "year": 1997,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 21560,
+        "title": "Berserk (2016)",
+        "year": 2016
+      },
+      {
+        "id": 97643,
+        "title": "Berserk 2",
+        "year": 2017
+      },
+      {
+        "id": 156039,
+        "title": "Berserk of Gluttony",
+        "year": 2023
+      }
+    ]
+  },
+  "blue lock": {
+    "query": "Blue Lock",
+    "id": 137822,
+    "title": "BLUE LOCK",
+    "year": 2022,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 199404,
+        "title": "BLUE LOCK NEO EGOIST LEAGUE",
+        "year": null
+      },
+      {
+        "id": 163146,
+        "title": "BLUE LOCK Season 2",
+        "year": 2024
+      },
+      {
+        "id": 163147,
+        "title": "BLUE LOCK THE MOVIE -EPISODE NAGI-",
+        "year": 2024
+      }
+    ]
+  },
+  "cyberpunk edgerunners": {
+    "query": "Cyberpunk: Edgerunners",
+    "id": 120377,
+    "title": "Cyberpunk: Edgerunners",
+    "year": 2022,
+    "format": "ONA",
+    "score": 1.05,
+    "alternatives": [
+      {
+        "id": 195539,
+        "title": "Cyberpunk: Edgerunners 2",
+        "year": 2026
+      },
+      {
+        "id": 154591,
+        "title": "Let You Down",
+        "year": null
+      }
+    ]
+  },
+  "cyberpunk edgerunners 2": {
+    "query": "Cyberpunk: Edgerunners 2",
+    "id": 195539,
+    "title": "Cyberpunk: Edgerunners 2",
+    "year": 2026,
+    "format": "ONA",
+    "score": 1.05,
+    "alternatives": []
+  },
+  "dan da dan": {
+    "query": "Dan Da Dan",
+    "id": 171018,
+    "title": "DAN DA DAN",
+    "year": 2024,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 185660,
+        "title": "DAN DA DAN Season 2",
+        "year": 2025
+      },
+      {
+        "id": 221347,
+        "title": "Dandadan Movie",
+        "year": null
+      },
+      {
+        "id": 198966,
+        "title": "DAN DA DAN Season 3",
+        "year": 2027
+      }
+    ]
+  },
+  "devilman crybaby": {
+    "query": "Devilman Crybaby",
+    "id": 98460,
+    "title": "Devilman Crybaby",
+    "year": 2018,
+    "format": "ONA",
+    "score": 1.05,
+    "alternatives": []
+  },
+  "dororo": {
+    "query": "Dororo",
+    "id": 101347,
+    "title": "Dororo",
+    "year": 2019,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 5760,
+        "title": "Dororo",
+        "year": 1969
+      },
+      {
+        "id": 1337,
+        "title": "Dororon Enma-kun",
+        "year": 1973
+      },
+      {
+        "id": 9493,
+        "title": "Ghastly Prince Enma Burning Up",
+        "year": 2011
+      }
+    ]
+  },
+  "fire force": {
+    "query": "Fire Force",
+    "id": 105310,
+    "title": "Fire Force",
+    "year": 2019,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 149118,
+        "title": "Fire Force Season 3",
+        "year": 2025
+      },
+      {
+        "id": 114236,
+        "title": "Fire Force Season 2",
+        "year": 2020
+      },
+      {
+        "id": 179062,
+        "title": "Fire Force Season 3 Part 2",
+        "year": 2026
+      }
+    ]
+  },
+  "gachiakuta": {
+    "query": "Gachiakuta",
+    "id": 178025,
+    "title": "Gachiakuta",
+    "year": 2025,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 204436,
+        "title": "Gachiakuta Season 2",
+        "year": null
+      }
+    ]
+  },
+  "gantz": {
+    "query": "Gantz",
+    "id": 384,
+    "title": "Gantz",
+    "year": 2004,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 395,
+        "title": "Gantz: Second Stage",
+        "year": 2004
+      },
+      {
+        "id": 21496,
+        "title": "GANTZ:O",
+        "year": 2016
+      }
+    ]
+  },
+  "heavenly delusion": {
+    "query": "Heavenly Delusion",
+    "id": 155783,
+    "title": "Tengoku Daimakyo",
+    "year": 2023,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 186540,
+        "title": "Tengoku Daimakyou PV",
+        "year": null
+      }
+    ]
+  },
+  "hells paradise": {
+    "query": "Hell's Paradise",
+    "id": 128893,
+    "title": "Hell’s Paradise",
+    "year": 2023,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 166613,
+        "title": "Hell’s Paradise Season 2",
+        "year": 2026
+      }
+    ]
+  },
+  "kurokos basketball": {
+    "query": "Kuroko's Basketball",
+    "id": 11771,
+    "title": "Kuroko's Basketball",
+    "year": 2012,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 20725,
+        "title": "Kuroko's Basketball 3",
+        "year": 2015
+      },
+      {
+        "id": 16894,
+        "title": "Kuroko's Basketball 2",
+        "year": 2013
+      },
+      {
+        "id": 19669,
+        "title": "Kuroko's Basketball OVA",
+        "year": 2013
+      }
+    ]
+  },
+  "look back": {
+    "query": "Look Back",
+    "id": 174788,
+    "title": "LOOK BACK",
+    "year": 2024,
+    "format": "MOVIE",
+    "score": 1.06,
+    "alternatives": []
+  },
+  "lord of mysteries": {
+    "query": "Lord of Mysteries",
+    "id": 137667,
+    "title": "Lord of Mysteries",
+    "year": 2025,
+    "format": "ONA",
+    "score": 1.05,
+    "alternatives": [
+      {
+        "id": 199448,
+        "title": "Lord of Mysteries Specials",
+        "year": 2026
+      },
+      {
+        "id": 206874,
+        "title": "Guimi Zhi Zhu: Wu Mian Ren Pian",
+        "year": 2027
+      },
+      {
+        "id": 206875,
+        "title": "Lord of Mysteries: Chibi Theatre",
+        "year": 2025
+      }
+    ]
+  },
+  "summer time rendering": {
+    "query": "Summer Time Rendering",
+    "id": 129201,
+    "title": "Summer Time Rendering",
+    "year": 2022,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "tatsuki fujimoto 17 26": {
+    "query": "Tatsuki Fujimoto 17-26",
+    "id": 198188,
+    "title": "Tatsuki Fujimoto 17-26",
+    "year": 2025,
+    "format": "MOVIE",
+    "score": 1.06,
+    "alternatives": []
+  },
+  "the summer hikaru died": {
+    "query": "The Summer Hikaru Died",
+    "id": 177689,
+    "title": "The Summer Hikaru Died",
+    "year": 2025,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 199342,
+        "title": "Hikaru ga Shinda Natsu 2nd Season",
+        "year": null
+      }
+    ]
+  },
+  "vinland saga": {
+    "query": "Vinland Saga",
+    "id": 101348,
+    "title": "Vinland Saga",
+    "year": 2019,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 136430,
+        "title": "Vinland Saga Season 2",
+        "year": 2023
+      },
+      {
+        "id": 161923,
+        "title": "VINLAND SAGA SEASON 2: Drowning in the Shadow",
+        "year": 2023
+      },
+      {
+        "id": 165056,
+        "title": "VINLAND SAGA SEASON 2: Same old story",
+        "year": 2023
+      }
+    ]
+  },
+  "kagurabachi": {
+    "query": "Kagurabachi",
+    "id": 211496,
+    "title": "Kagurabachi",
+    "year": 2027,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "7th time loop the villainess enjoys a carefree life married to her worst enemy": {
+    "query": "7th Time Loop: The Villainess Enjoys a Carefree Life Married to Her Worst Enemy!",
+    "id": 168374,
+    "title": "7th Time Loop: The Villainess Enjoys a Carefree Life Married to Her Worst Enemy!",
+    "year": 2024,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "a sign of affection": {
+    "query": "A Sign of Affection",
+    "id": 166794,
+    "title": "A Sign of Affection",
+    "year": 2024,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 174417,
+        "title": "Yubisaki Petit",
+        "year": 2024
+      }
+    ]
+  },
+  "alma chan wants to be a family": {
+    "query": "Alma-chan Wants to Be a Family!",
+    "id": 186190,
+    "title": "Alma-chan Wants to Be a Family!",
+    "year": 2025,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "anohana the flower we saw that day": {
+    "query": "anohana: The Flower We Saw That Day",
+    "id": 9989,
+    "title": "Anohana: The Flower We Saw That Day",
+    "year": 2011,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 15039,
+        "title": "Anohana the Movie: The Flower We Saw That Day",
+        "year": 2013
+      }
+    ]
+  },
+  "bleach": {
+    "query": "Bleach",
+    "id": 269,
+    "title": "Bleach",
+    "year": 2004,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 169755,
+        "title": "BLEACH: Thousand-Year Blood War - The Conflict",
+        "year": 2024
+      },
+      {
+        "id": 159322,
+        "title": "BLEACH: Thousand-Year Blood War - The Separation",
+        "year": 2023
+      },
+      {
+        "id": 185874,
+        "title": "BLEACH: Thousand-Year Blood War - The Calamity",
+        "year": 2026
+      }
+    ]
+  },
+  "blue box": {
+    "query": "Blue Box",
+    "id": 170942,
+    "title": "Blue Box",
+    "year": 2024,
+    "format": "ONA",
+    "score": 1.05,
+    "alternatives": [
+      {
+        "id": 189123,
+        "title": "Blue Box Season 2",
+        "year": 2026
+      }
+    ]
+  },
+  "fx fighter kurumi chan": {
+    "query": "FX Fighter Kurumi-chan",
+    "id": 206401,
+    "title": "FX Fighter Kurumi-chan",
+    "year": 2026,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "fruits basket": {
+    "query": "Fruits Basket",
+    "id": 120,
+    "title": "Fruits Basket",
+    "year": 2001,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 105334,
+        "title": "Fruits Basket (2019)",
+        "year": 2019
+      },
+      {
+        "id": 124194,
+        "title": "Fruits Basket The Final Season",
+        "year": 2021
+      },
+      {
+        "id": 111762,
+        "title": "Fruits Basket Season 2",
+        "year": 2020
+      }
+    ]
+  },
+  "golden time": {
+    "query": "Golden Time",
+    "id": 102755,
+    "title": "Golden Time",
+    "year": null,
+    "format": "MOVIE",
+    "score": 1.06,
+    "alternatives": [
+      {
+        "id": 17895,
+        "title": "Golden Time",
+        "year": 2013
+      }
+    ]
+  },
+  "haibaras teenage new game": {
+    "query": "Haibara's Teenage New Game+",
+    "id": 195333,
+    "title": "Haibara's Teenage New Game+",
+    "year": 2026,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "horimiya the missing pieces": {
+    "query": "Horimiya: The Missing Pieces",
+    "id": 163132,
+    "title": "Horimiya: The Missing Pieces",
+    "year": 2023,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "i have a crush at work": {
+    "query": "I Have a Crush at Work",
+    "id": 179696,
+    "title": "I Have a Crush at Work",
+    "year": 2025,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "i made friends with the second prettiest girl in my class": {
+    "query": "I Made Friends with the Second Prettiest Girl in My Class",
+    "id": 169580,
+    "title": "I Made Friends with the Second Prettiest Girl in My Class",
+    "year": 2026,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "kowloon generic romance": {
+    "query": "Kowloon Generic Romance",
+    "id": 182814,
+    "title": "KOWLOON GENERIC ROMANCE",
+    "year": 2025,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "made in abyss": {
+    "query": "Made in Abyss",
+    "id": 97986,
+    "title": "Made in Abyss",
+    "year": 2017,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 160275,
+        "title": "Made in Abyss: Mezameru Shinpi",
+        "year": 2026
+      },
+      {
+        "id": 114745,
+        "title": "Made in Abyss: The Golden City of the Scorching Sun",
+        "year": 2022
+      },
+      {
+        "id": 101343,
+        "title": "Made in Abyss: Journey's Dawn",
+        "year": 2019
+      }
+    ]
+  },
+  "mashle magic and muscles": {
+    "query": "Mashle: Magic and Muscles",
+    "id": 151801,
+    "title": "MASHLE: MAGIC AND MUSCLES",
+    "year": 2023,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 166610,
+        "title": "MASHLE: MAGIC AND MUSCLES Season 2",
+        "year": 2024
+      },
+      {
+        "id": 177704,
+        "title": "MASHLE: MAGIC AND MUSCLES The Tri-Magicathlon Divine Visionary Final Exam Arc",
+        "year": 2027
+      }
+    ]
+  },
+  "bakemonogatari": {
+    "query": "Bakemonogatari",
+    "id": 5081,
+    "title": "Bakemonogatari",
+    "year": 2009,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 143663,
+        "title": "Bakemonogatari PV",
+        "year": null
+      }
+    ]
+  },
+  "more than a married couple but not lovers": {
+    "query": "More Than a Married Couple, but Not Lovers",
+    "id": 141949,
+    "title": "More than a Married Couple, but Not Lovers.",
+    "year": 2022,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "mushoku tensei jobless reincarnation": {
+    "query": "Mushoku Tensei: Jobless Reincarnation",
+    "id": 108465,
+    "title": "Mushoku Tensei: Jobless Reincarnation",
+    "year": 2021,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 146065,
+        "title": "Mushoku Tensei: Jobless Reincarnation Season 2",
+        "year": 2023
+      },
+      {
+        "id": 127720,
+        "title": "Mushoku Tensei: Jobless Reincarnation Cour 2",
+        "year": 2021
+      },
+      {
+        "id": 178789,
+        "title": "Mushoku Tensei: Jobless Reincarnation Season 3",
+        "year": 2026
+      }
+    ]
+  },
+  "my friends little sister has it in for me": {
+    "query": "My Friend's Little Sister Has It In for Me!",
+    "id": 129195,
+    "title": "My Friend's Little Sister Has It In for Me!",
+    "year": 2025,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "my happy marriage": {
+    "query": "My Happy Marriage",
+    "id": 147103,
+    "title": "My Happy Marriage",
+    "year": 2023,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 167486,
+        "title": "My Happy Marriage: The Shape of My Happiness",
+        "year": 2024
+      },
+      {
+        "id": 169441,
+        "title": "My Happy Marriage Season 2",
+        "year": 2025
+      },
+      {
+        "id": 190054,
+        "title": "My Happy Marriage Special Episodes",
+        "year": 2026
+      }
+    ]
+  },
+  "my love story with yamada kun at lv999": {
+    "query": "My Love Story with Yamada-kun at Lv999",
+    "id": 154965,
+    "title": "My Love Story with Yamada-kun at Lv999",
+    "year": 2023,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "my teen romantic comedy snafu": {
+    "query": "My Teen Romantic Comedy SNAFU",
+    "id": 14813,
+    "title": "My Teen Romantic Comedy SNAFU",
+    "year": 2013,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 20698,
+        "title": "My Teen Romantic Comedy SNAFU TOO!",
+        "year": 2015
+      },
+      {
+        "id": 18753,
+        "title": "My Teen Romantic Comedy SNAFU OVA",
+        "year": 2013
+      },
+      {
+        "id": 108489,
+        "title": "My Teen Romantic Comedy SNAFU Climax!",
+        "year": 2020
+      }
+    ]
+  },
+  "naruto": {
+    "query": "Naruto",
+    "id": 20,
+    "title": "Naruto",
+    "year": 2002,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 162561,
+        "title": "NARUTO×NINKU",
+        "year": null
+      },
+      {
+        "id": 1735,
+        "title": "Naruto: Shippuden",
+        "year": 2007
+      },
+      {
+        "id": 936,
+        "title": "Naruto the Movie: Legend of the Stone of Gelel",
+        "year": 2005
+      }
+    ]
+  },
+  "one punch man": {
+    "query": "One Punch Man",
+    "id": 21087,
+    "title": "One-Punch Man",
+    "year": 2015,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 153800,
+        "title": "One-Punch Man Season 3",
+        "year": 2025
+      },
+      {
+        "id": 97668,
+        "title": "One-Punch Man Season 2",
+        "year": 2019
+      },
+      {
+        "id": 204747,
+        "title": "One Punch Man Season 3 Part 2",
+        "year": 2027
+      }
+    ]
+  },
+  "our love has always been 10 centimeters apart": {
+    "query": "Our love has always been 10 centimeters apart",
+    "id": 98977,
+    "title": "Our love has always been 10 centimeters apart.",
+    "year": 2017,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "the beginning after the end": {
+    "query": "The Beginning After the End",
+    "id": 183161,
+    "title": "The Beginning After the End",
+    "year": 2025,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 194317,
+        "title": "The Beginning After the End Season 2",
+        "year": 2026
+      }
+    ]
+  },
+  "the dangers in my heart": {
+    "query": "The Dangers in My Heart",
+    "id": 153152,
+    "title": "The Dangers in My Heart",
+    "year": 2023,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 166216,
+        "title": "The Dangers in My Heart Season 2",
+        "year": 2024
+      },
+      {
+        "id": 170221,
+        "title": "The Dangers in My Heart Special",
+        "year": 2023
+      },
+      {
+        "id": 209247,
+        "title": "The Dangers in My Heart Season 3",
+        "year": 2027
+      }
+    ]
+  },
+  "the fragrant flower blooms with dignity": {
+    "query": "The Fragrant Flower Blooms with Dignity",
+    "id": 181444,
+    "title": "The Fragrant Flower Blooms With Dignity",
+    "year": 2025,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "the fruit of grisaia": {
+    "query": "The Fruit of Grisaia",
+    "id": 17729,
+    "title": "The Fruit of Grisaia",
+    "year": 2014,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 21010,
+        "title": "The Fruit of Grisaia: Grisaia no Tokuten",
+        "year": 2015
+      }
+    ]
+  },
+  "the irregular at magic high school": {
+    "query": "The Irregular at Magic High School",
+    "id": 20458,
+    "title": "The Irregular at Magic High School",
+    "year": 2014,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 143271,
+        "title": "The Irregular at Magic High School Season 3",
+        "year": 2024
+      },
+      {
+        "id": 112300,
+        "title": "The Irregular at Magic High School: Visitor Arc",
+        "year": 2020
+      },
+      {
+        "id": 178707,
+        "title": "The Irregular at Magic High School THE MOVIE -Yotsuba Succession Arc-",
+        "year": 2026
+      }
+    ]
+  },
+  "the kingdoms of ruin": {
+    "query": "The Kingdoms of Ruin",
+    "id": 160900,
+    "title": "The Kingdoms of Ruin",
+    "year": 2023,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "the new gate": {
+    "query": "The New Gate",
+    "id": 170890,
+    "title": "THE NEW GATE",
+    "year": 2024,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "the ramparts of ice": {
+    "query": "The Ramparts of Ice",
+    "id": 186497,
+    "title": "The Ramparts of Ice",
+    "year": 2026,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 213805,
+        "title": "The Ramparts of Ice Season 2",
+        "year": 2026
+      }
+    ]
+  },
+  "the witch and the beast": {
+    "query": "The Witch and the Beast",
+    "id": 153818,
+    "title": "The Witch and the Beast",
+    "year": 2024,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "tokyo ghoul root a": {
+    "query": "Tokyo Ghoul √A",
+    "id": 20850,
+    "title": "Tokyo Ghoul √A",
+    "year": 2015,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 20605,
+        "title": "Tokyo Ghoul",
+        "year": 2014
+      },
+      {
+        "id": 100240,
+        "title": "Tokyo Ghoul:re",
+        "year": 2018
+      },
+      {
+        "id": 102351,
+        "title": "Tokyo Ghoul:re 2",
+        "year": 2018
+      }
+    ]
+  },
+  "tokyo ghoul re": {
+    "query": "Tokyo Ghoul:re",
+    "id": 100240,
+    "title": "Tokyo Ghoul:re",
+    "year": 2018,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 102351,
+        "title": "Tokyo Ghoul:re 2",
+        "year": 2018
+      }
+    ]
+  },
+  "witch hat atelier": {
+    "query": "Witch Hat Atelier",
+    "id": 147105,
+    "title": "Witch Hat Atelier",
+    "year": 2026,
+    "format": "ONA",
+    "score": 1.05,
+    "alternatives": [
+      {
+        "id": 213702,
+        "title": "Witch Hat Atelier Season 2",
+        "year": null
+      }
+    ]
+  },
+  "can a boy girl friendship survive": {
+    "query": "Can a Boy-Girl Friendship Survive?",
+    "id": 153554,
+    "title": "Can a Boy-Girl Friendship Survive?",
+    "year": 2025,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "chillin in another world with level 2 super cheat powers": {
+    "query": "Chillin' in Another World with Level 2 Super Cheat Powers",
+    "id": 170130,
+    "title": "Chillin' in Another World with Level 2 Super Cheat Powers",
+    "year": 2024,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 213860,
+        "title": "Lv2 Kara Cheat datta Moto Yuusha Kouho no Mattari Isekai Life 2nd Season",
+        "year": null
+      }
+    ]
+  },
+  "code geass lelouch of the rebellion": {
+    "query": "Code Geass: Lelouch of the Rebellion",
+    "id": 1575,
+    "title": "Code Geass: Lelouch of the Rebellion",
+    "year": 2006,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 2904,
+        "title": "Code Geass: Lelouch of the Rebellion R2",
+        "year": 2008
+      },
+      {
+        "id": 101811,
+        "title": "Code Geass: Lelouch of the Rebellion I - Initiation",
+        "year": 2017
+      },
+      {
+        "id": 101813,
+        "title": "Code Geass: Lelouch of the Rebellion III - Glorification",
+        "year": 2018
+      }
+    ]
+  },
+  "code geass roze of the recapture": {
+    "query": "Code Geass: Rozé of the Recapture",
+    "id": null,
+    "title": null,
+    "score": 0,
+    "alternatives": []
+  },
+  "another": {
+    "query": "Another",
+    "id": 11111,
+    "title": "Another",
+    "year": 2012,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 114615,
+        "title": "Another Time",
+        "year": null
+      },
+      {
+        "id": 184351,
+        "title": "ANOTHER WORLD",
+        "year": 2025
+      },
+      {
+        "id": 11701,
+        "title": "Another: The Other",
+        "year": 2012
+      }
+    ]
+  },
+  "assassination classroom": {
+    "query": "Assassination Classroom",
+    "id": 20755,
+    "title": "Assassination Classroom",
+    "year": 2015,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 19759,
+        "title": "Ansatsu Kyoushitsu: Jump Festa 2013 Special",
+        "year": 2013
+      },
+      {
+        "id": 21170,
+        "title": "Assassination Classroom Second Season",
+        "year": 2016
+      },
+      {
+        "id": 198373,
+        "title": "Assassination Classroom the Movie: Our Time",
+        "year": 2026
+      }
+    ]
+  },
+  "btooom": {
+    "query": "Btooom!",
+    "id": 14345,
+    "title": "BTOOOM!",
+    "year": 2012,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "bocchi the rock": {
+    "query": "Bocchi the Rock!",
+    "id": 130003,
+    "title": "BOCCHI THE ROCK!",
+    "year": 2022,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 165253,
+        "title": "BOCCHI THE ROCK! Recap Part 1",
+        "year": 2024
+      },
+      {
+        "id": 219282,
+        "title": "Bocchi the Rock!: Hoshi no Ashiato",
+        "year": null
+      },
+      {
+        "id": 186712,
+        "title": "Bocchi the Rock! 2nd Season",
+        "year": null
+      }
+    ]
+  },
+  "call of the night": {
+    "query": "Call of the Night",
+    "id": 141391,
+    "title": "Call of the Night",
+    "year": 2022,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 150583,
+        "title": "Yofukashi no Uta Mini",
+        "year": 2022
+      },
+      {
+        "id": 175914,
+        "title": "Call of the Night Season 2",
+        "year": 2025
+      }
+    ]
+  },
+  "devil may cry": {
+    "query": "Devil May Cry",
+    "id": 1726,
+    "title": "Devil May Cry",
+    "year": 2007,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "dragon raja": {
+    "query": "Dragon Raja",
+    "id": 122511,
+    "title": "Dragon Raja -The Blazing Dawn-",
+    "year": 2022,
+    "format": "ONA",
+    "score": 1.05,
+    "alternatives": [
+      {
+        "id": 157692,
+        "title": "Dragon Raja II -The Mourner's Eyes-",
+        "year": 2025
+      },
+      {
+        "id": 205375,
+        "title": "Long Zu 3",
+        "year": null
+      }
+    ]
+  },
+  "neon genesis evangelion": {
+    "query": "Neon Genesis Evangelion",
+    "id": 30,
+    "title": "Neon Genesis Evangelion",
+    "year": 1995,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 32,
+        "title": "Neon Genesis Evangelion: The End of Evangelion",
+        "year": 1997
+      },
+      {
+        "id": 31,
+        "title": "Neon Genesis Evangelion: Death & Rebirth",
+        "year": 1997
+      }
+    ]
+  },
+  "ragna crimson": {
+    "query": "Ragna Crimson",
+    "id": 146493,
+    "title": "Ragna Crimson",
+    "year": 2023,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "romantic killer": {
+    "query": "Romantic Killer",
+    "id": 153930,
+    "title": "Romantic Killer",
+    "year": 2022,
+    "format": "ONA",
+    "score": 1.05,
+    "alternatives": []
+  },
+  "the saga of tanya the evil": {
+    "query": "The Saga of Tanya the Evil",
+    "id": 21613,
+    "title": "Saga of Tanya the Evil",
+    "year": 2017,
+    "format": "TV",
+    "score": 0.99,
+    "alternatives": [
+      {
+        "id": 100878,
+        "title": "Saga of Tanya the Evil - the Movie -",
+        "year": 2019
+      },
+      {
+        "id": 135865,
+        "title": "Saga of Tanya the Evil Season 2",
+        "year": 2026
+      },
+      {
+        "id": 135866,
+        "title": "Saga of Tanya the Evil: Operation Desert Pasta",
+        "year": 2021
+      }
+    ]
+  },
+  "seirei gensouki spirit chronicles": {
+    "query": "Seirei Gensouki: Spirit Chronicles",
+    "id": 126546,
+    "title": "Seirei Gensouki: Spirit Chronicles",
+    "year": 2021,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 141182,
+        "title": "Seirei Gensouki: Spirit Chronicles Season 2",
+        "year": 2024
+      },
+      {
+        "id": 217578,
+        "title": "Seirei Gensouki 3",
+        "year": null
+      }
+    ]
+  },
+  "terror in resonance": {
+    "query": "Terror in Resonance",
+    "id": 20661,
+    "title": "Terror in Resonance",
+    "year": 2014,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "the case study of vanitas": {
+    "query": "The Case Study of Vanitas",
+    "id": 131646,
+    "title": "The Case Study of Vanitas",
+    "year": 2021,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 135136,
+        "title": "The Case Study of Vanitas Part 2",
+        "year": 2022
+      }
+    ]
+  },
+  "the future diary": {
+    "query": "The Future Diary",
+    "id": 10620,
+    "title": "The Future Diary",
+    "year": 2011,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 8460,
+        "title": "Mirai Nikki OVA",
+        "year": 2010
+      },
+      {
+        "id": 16762,
+        "title": "The Future Diary: Redial",
+        "year": 2013
+      },
+      {
+        "id": 12503,
+        "title": "The Future Diary: Ura Mirai Nikki",
+        "year": 2012
+      }
+    ]
+  },
+  "the iceblade sorcerer shall rule the world": {
+    "query": "The Iceblade Sorcerer Shall Rule the World",
+    "id": 148116,
+    "title": "The Iceblade Sorcerer Shall Rule the World",
+    "year": 2023,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 212503,
+        "title": "The Iceblade Sorcerer Shall Rule the World II",
+        "year": 2026
+      }
+    ]
+  },
+  "the most notorious talker runs the worlds greatest clan": {
+    "query": "The Most Notorious \"Talker\" Runs the World's Greatest Clan",
+    "id": 177104,
+    "title": "The Most Notorious \"Talker\" Runs the World's Greatest Clan",
+    "year": 2024,
+    "format": "ONA",
+    "score": 1.05,
+    "alternatives": []
+  },
+  "the worlds finest assassin gets reincarnated in another world as an aristocrat": {
+    "query": "The World's Finest Assassin Gets Reincarnated in Another World as an Aristocrat",
+    "id": 129898,
+    "title": "The World's Finest Assassin Gets Reincarnated in Another World as an Aristocrat",
+    "year": 2021,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 169579,
+        "title": "The World's Finest Assassin Gets Reincarnated in Another World as an Aristocrat Season 2",
+        "year": 2027
+      }
+    ]
+  },
+  "to your eternity": {
+    "query": "To Your Eternity",
+    "id": 114535,
+    "title": "To Your Eternity",
+    "year": 2021,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 162669,
+        "title": "To Your Eternity Season 3",
+        "year": 2025
+      },
+      {
+        "id": 138565,
+        "title": "To Your Eternity Season 2",
+        "year": 2022
+      }
+    ]
+  },
+  "toradora": {
+    "query": "Toradora!",
+    "id": 4224,
+    "title": "Toradora!",
+    "year": 2008,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 11553,
+        "title": "Toradora!: Bento Battle",
+        "year": 2011
+      },
+      {
+        "id": 6127,
+        "title": "Toradora!: SOS! Hurray for Foodies",
+        "year": 2009
+      },
+      {
+        "id": 206729,
+        "title": "Toradora!: Ami no Monomane 150 Renpatsu!!",
+        "year": 2009
+      }
+    ]
+  },
+  "tower of god": {
+    "query": "Tower of God",
+    "id": 115230,
+    "title": "Tower of God",
+    "year": 2020,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 153406,
+        "title": "Tower of God Season 2",
+        "year": 2024
+      }
+    ]
+  },
+  "naruto shippuden": {
+    "query": "Naruto Shippuden",
+    "id": 1735,
+    "title": "Naruto: Shippuden",
+    "year": 2007,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 2472,
+        "title": "Naruto Shippuden the Movie",
+        "year": 2007
+      },
+      {
+        "id": 4437,
+        "title": "Naruto Shippuden the Movie: Bonds",
+        "year": 2008
+      },
+      {
+        "id": 6325,
+        "title": "Naruto Shippuden the Movie: The Will of Fire",
+        "year": 2009
+      }
+    ]
+  },
+  "shangri la frontier": {
+    "query": "Shangri-La Frontier",
+    "id": 151970,
+    "title": "Shangri-La Frontier",
+    "year": 2023,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 176508,
+        "title": "Shangri-La Frontier Season 2",
+        "year": 2024
+      },
+      {
+        "id": 189323,
+        "title": "Shangri-La Frontier Season 3",
+        "year": 2027
+      },
+      {
+        "id": 169750,
+        "title": "Shangri-La Frontier Mini Anime",
+        "year": 2023
+      }
+    ]
+  },
+  "clannad": {
+    "query": "Clannad",
+    "id": 2167,
+    "title": "Clannad",
+    "year": 2007,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 1723,
+        "title": "Clannad: The Motion Picture",
+        "year": 2007
+      },
+      {
+        "id": 4181,
+        "title": "Clannad: After Story",
+        "year": 2008
+      },
+      {
+        "id": 4059,
+        "title": "Clannad: Another World, Tomoyo Chapter",
+        "year": 2008
+      }
+    ]
+  },
+  "clannad after story": {
+    "query": "Clannad: After Story",
+    "id": 4181,
+    "title": "Clannad: After Story",
+    "year": 2008,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 6351,
+        "title": "Clannad: Another World, Kyou Chapter",
+        "year": 2009
+      }
+    ]
+  },
+  "my hero academia": {
+    "query": "My Hero Academia",
+    "id": 21459,
+    "title": "My Hero Academia",
+    "year": 2016,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 182896,
+        "title": "My Hero Academia FINAL SEASON",
+        "year": 2025
+      },
+      {
+        "id": 104276,
+        "title": "My Hero Academia Season 4",
+        "year": 2019
+      },
+      {
+        "id": 21856,
+        "title": "My Hero Academia Season 2",
+        "year": 2017
+      }
+    ]
+  },
+  "bungo stray dogs": {
+    "query": "Bungo Stray Dogs",
+    "id": 21311,
+    "title": "Bungo Stray Dogs",
+    "year": 2016,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 21679,
+        "title": "Bungo Stray Dogs 2",
+        "year": 2016
+      },
+      {
+        "id": 103223,
+        "title": "Bungo Stray Dogs 3",
+        "year": 2019
+      },
+      {
+        "id": 163263,
+        "title": "Bungo Stray Dogs 5",
+        "year": 2023
+      }
+    ]
+  }
+}
