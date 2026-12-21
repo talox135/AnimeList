@@ -1,0 +1,9 @@
+{
+  "_info": "Ruční opravy párování. Klíč = název z listu (malými písmeny je jedno), hodnota = AniList ID z adresy anilist.co/anime/<ID>, nebo null = přeskočit (anime neexistuje / nechceme).",
+  "match": {
+    "Vagabond": null,
+    "Climber": null,
+    "Hunter x Hunter": 11061,
+    "Fullmetal Alchemist: Brotherhood": 5114
+  }
+}

@@ -1,0 +1,39 @@
+# Anime list: Kubax (jeden název na řádek, čísla na začátku nevadí)
+100 Meters
+Attack on Titan
+Berserk
+Black Clover
+Blue Lock
+Chainsaw Man
+Climber
+Cyberpunk: Edgerunners
+Cyberpunk: Edgerunners 2
+Dan Da Dan
+Darling in the Franxx
+Death Note
+Devilman Crybaby
+Demon Slayer: Kimetsu no Yaiba
+Dororo
+Fire Force
+Gachiakuta
+Gantz
+Haikyuu!!
+Heavenly Delusion
+Hell's Paradise
+Jujutsu Kaisen
+Kaiju No. 8
+Kuroko's Basketball
+Look Back
+Lord of Mysteries
+A Silent Voice
+Solo Leveling
+The Promised Neverland
+Sword Art Online
+Summer Time Rendering
+Tatsuki Fujimoto 17-26
+The Summer Hikaru Died
+Tokyo Ghoul
+Vagabond
+Vinland Saga
+Zom 100: Bucket List of the Dead
+Kagurabachi

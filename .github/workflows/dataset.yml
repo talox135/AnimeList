@@ -1,0 +1,48 @@
+name: Anime dataset
+
+# Po každé změně anime listů (data/lists/*.txt) nebo ručních oprav znovu spáruje anime
+# s AniListem a AnimeThemes a nahraje data/anime.json + data/REPORT.md.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/lists/**"
+      - "data/overrides.json"
+      - "scripts/build-dataset.mjs"
+  workflow_dispatch:
+    inputs:
+      refresh_themes:
+        description: "Znovu stáhnout všechny openingy/endingy"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dataset
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Postavit dataset
+        run: node scripts/build-dataset.mjs ${{ inputs.refresh_themes && '--refresh-themes' || '' }}
+      - name: Nahrát výsledek
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "Žádné změny"
+          else
+            git commit -m "Data: aktualizace anime datasetu"
+            git pull --rebase origin main
+            git push origin main
+          fi
