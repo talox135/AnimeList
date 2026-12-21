@@ -12,9 +12,22 @@ import {
 import { normalize } from "../../shared/text";
 import { dataset, getAnime, matchText } from "../data";
 
+/** Podmínka zadání. Ukládá se do stavu (JSON), takže žádné funkce, jen data. */
+type Rule =
+  | { t: "studio"; v: string }
+  | { t: "genre"; v: string }
+  | { t: "tag"; v: string }
+  | { t: "year"; min?: number; max?: number }
+  | { t: "format"; v: string }
+  | { t: "episodes"; gt?: number; le?: number }
+  | { t: "source"; v: string[] }
+  | { t: "score"; ge?: number; lt?: number }
+  | { t: "person"; v: string };
+
 interface Prompt {
   kind: string;
   text: string;
+  rule?: Rule;
   valid: number[]; // platná anime z naší databáze, od nejpopulárnějšího
 }
 
@@ -22,6 +35,14 @@ interface Answer {
   by: string;
   label: string;
   animeId: number | null; // null = nenašli jsme v databázi
+  contested?: boolean; // hráč trvá na odpovědi, kterou databáze odmítla, rozhodne master
+}
+
+interface Reject {
+  by: string;
+  label: string;
+  animeId: number;
+  reason: string;
 }
 
 export interface KrillionState {
@@ -36,6 +57,7 @@ export interface KrillionState {
   remainingMs: number | null;
   answers: Record<string, Answer>;
   overrides: Record<string, boolean>; // master: tým -> platí / neplatí
+  rejects?: Record<string, Reject[]>; // odmítnuté pokusy v aktuálním zadání (vidí jen svůj tým)
   results: Record<string, { points: number; tier: number | null; dupes: number }> | null;
   lastPoints: Record<string, number> | null;
   gameScores: Record<string, number>;
@@ -133,38 +155,132 @@ const TAGS: Record<string, string> = {
   Cooking: "o vaření",
 };
 
+const shortStudio = (st: string) => st.replace(/^Studio /i, "");
+
+function fits(r: Rule, a: Anime): boolean {
+  switch (r.t) {
+    case "studio":
+      return a.studios.includes(r.v);
+    case "genre":
+      return a.genres.includes(r.v);
+    case "tag":
+      return a.tags.includes(r.v);
+    case "year":
+      return !!a.year && (r.min === undefined || a.year >= r.min) && (r.max === undefined || a.year <= r.max);
+    case "format":
+      return a.format === r.v;
+    case "episodes":
+      if (r.gt !== undefined) return (a.episodes ?? 0) > r.gt;
+      return !!a.episodes && a.episodes <= (r.le ?? 0) && a.format !== "MOVIE";
+    case "source":
+      return !!a.source && r.v.includes(a.source);
+    case "score":
+      if (r.ge !== undefined) return (a.score ?? 0) >= r.ge;
+      return !!a.score && a.score < (r.lt ?? 0);
+    case "person":
+      return a.seenBy.includes(r.v);
+  }
+}
+
+const FORMAT_CZ: Record<string, string> = {
+  TV: "seriál",
+  TV_SHORT: "krátký seriál",
+  MOVIE: "film",
+  ONA: "ONA (vyšlo na webu)",
+  OVA: "OVA",
+  SPECIAL: "speciál",
+  MUSIC: "hudební klip",
+};
+
+const SOURCE_CZ: Record<string, string> = {
+  MANGA: "podle mangy",
+  LIGHT_NOVEL: "podle light novely",
+  NOVEL: "podle románu",
+  WEB_NOVEL: "podle web novely",
+  VISUAL_NOVEL: "podle visual novely",
+  VIDEO_GAME: "podle hry",
+  GAME: "podle hry",
+  ORIGINAL: "originální, bez předlohy",
+  DOUJINSHI: "podle doujinshi",
+  COMIC: "podle komiksu",
+  LIVE_ACTION: "podle hraného filmu",
+  MULTIMEDIA_PROJECT: "z multimediálního projektu",
+  PICTURE_BOOK: "podle obrázkové knížky",
+};
+
+function dilu(n: number) {
+  if (n === 1) return "1 díl";
+  if (n >= 2 && n <= 4) return `${n} díly`;
+  return `${n} dílů`;
+}
+
+const czGenres = (a: Anime) =>
+  a.genres
+    .slice(0, 4)
+    .map((g) => GENRES[g]?.replace(/ \(.*\)$/, "") ?? g)
+    .join(", ");
+
+/** Lidsky čitelný důvod, proč anime nesplňuje zadání (podle dat z AniListu). */
+function whyNot(r: Rule | undefined, a: Anime): string {
+  const n = a.title;
+  if (!r) return `${n} sem podle naší databáze nepatří.`;
+  switch (r.t) {
+    case "studio":
+      return a.studios.length
+        ? `${n} je od studia ${a.studios.map(shortStudio).join(" a ")}, ne od ${shortStudio(r.v)}.`
+        : `U ${n} AniList neuvádí studio ${shortStudio(r.v)}.`;
+    case "genre":
+      return `${n} podle AniListu není ${GENRES[r.v]?.replace(/ \(.*\)$/, "") ?? r.v}.${a.genres.length ? ` Žánry má: ${czGenres(a)}.` : ""}`;
+    case "tag":
+      return `Podle AniListu ${n} není anime ${TAGS[r.v] ?? r.v}.`;
+    case "year":
+      return a.year ? `${n} vyšlo v roce ${a.year}.` : `U ${n} neznáme rok vydání.`;
+    case "format":
+      return `${n} není ${FORMAT_CZ[r.v] ?? r.v}, je to ${FORMAT_CZ[a.format ?? ""] ?? a.format ?? "něco jiného"}.`;
+    case "episodes":
+      if (a.format === "MOVIE") return `${n} je film, ne seriál.`;
+      return a.episodes ? `${n} má ${dilu(a.episodes)}.` : `U ${n} neznáme počet dílů.`;
+    case "source":
+      return `${n} je ${SOURCE_CZ[a.source ?? ""] ?? "podle jiné předlohy"}.`;
+    case "score":
+      return a.score ? `${n} má na AniListu ${a.score} %.` : `${n} nemá na AniListu hodnocení.`;
+    case "person":
+      return `${r.v} nemá ${n} v listu.`;
+  }
+}
+
 function promptCandidates(): Prompt[] {
   const all = dataset.anime;
   const out: Prompt[] = [];
-  const add = (kind: string, text: string, pred: (a: Anime) => boolean) => {
-    const valid = all.filter(pred).sort((a, b) => b.popularity - a.popularity);
-    if (valid.length >= 4) out.push({ kind, text, valid: valid.map((a) => a.id) });
+  const add = (text: string, rule: Rule) => {
+    const valid = all.filter((a) => fits(rule, a)).sort((a, b) => b.popularity - a.popularity);
+    if (valid.length >= 4) out.push({ kind: rule.t === "format" || rule.t === "episodes" ? "format" : rule.t, text, rule, valid: valid.map((a) => a.id) });
   };
 
   const studios = new Map<string, number>();
-  for (const a of all) for (const s of a.studios) studios.set(s, (studios.get(s) ?? 0) + 1);
-  for (const [s, n] of studios) if (n >= 4) add("studio", `Anime od studia ${s.replace(/^Studio /i, "")}`, (a) => a.studios.includes(s));
+  for (const a of all) for (const st of a.studios) studios.set(st, (studios.get(st) ?? 0) + 1);
+  for (const [st, n] of studios) if (n >= 4) add(`Anime od studia ${shortStudio(st)}`, { t: "studio", v: st });
 
-  for (const [g, cz] of Object.entries(GENRES)) add("genre", `Anime, které je ${cz}`, (a) => a.genres.includes(g));
-  for (const [t, cz] of Object.entries(TAGS)) add("tag", `Anime ${cz}`, (a) => a.tags.includes(t));
+  for (const [g, cz] of Object.entries(GENRES)) add(`Anime, které je ${cz}`, { t: "genre", v: g });
+  for (const [t, cz] of Object.entries(TAGS)) add(`Anime ${cz}`, { t: "tag", v: t });
 
-  add("year", "Anime, které vyšlo před rokem 2010", (a) => !!a.year && a.year < 2010);
-  add("year", "Anime z let 2010–2014", (a) => !!a.year && a.year >= 2010 && a.year <= 2014);
-  add("year", "Anime z let 2015–2018", (a) => !!a.year && a.year >= 2015 && a.year <= 2018);
-  add("year", "Anime z let 2019–2021", (a) => !!a.year && a.year >= 2019 && a.year <= 2021);
-  for (const y of [2022, 2023, 2024]) add("year", `Anime z roku ${y}`, (a) => a.year === y);
-  add("year", "Anime z roku 2025 nebo novější", (a) => !!a.year && a.year >= 2025);
+  add("Anime, které vyšlo před rokem 2010", { t: "year", max: 2009 });
+  add("Anime z let 2010–2014", { t: "year", min: 2010, max: 2014 });
+  add("Anime z let 2015–2018", { t: "year", min: 2015, max: 2018 });
+  add("Anime z let 2019–2021", { t: "year", min: 2019, max: 2021 });
+  for (const y of [2022, 2023, 2024]) add(`Anime z roku ${y}`, { t: "year", min: y, max: y });
+  add("Anime z roku 2025 nebo novější", { t: "year", min: 2025 });
 
-  add("format", "Anime film", (a) => a.format === "MOVIE");
-  add("format", "Anime, které vyšlo jako ONA (na webu, Netflixu…)", (a) => a.format === "ONA");
-  add("episodes", "Anime s víc než 40 díly", (a) => (a.episodes ?? 0) > 40);
-  add("episodes", "Anime, které má nejvýš 12 dílů", (a) => !!a.episodes && a.episodes <= 12 && a.format !== "MOVIE");
-  add("source", "Anime podle light novely", (a) => a.source === "LIGHT_NOVEL");
-  add("source", "Anime bez předlohy (originální)", (a) => a.source === "ORIGINAL");
-  add("source", "Anime podle hry nebo visual novely", (a) => a.source === "VIDEO_GAME" || a.source === "VISUAL_NOVEL");
-  add("score", "Anime s hodnocením aspoň 85 % na AniListu", (a) => (a.score ?? 0) >= 85);
-  add("score", "Anime s hodnocením pod 70 % na AniListu", (a) => !!a.score && a.score < 70);
-  for (const p of dataset.people) add("person", `Anime, které má v listu ${p}`, (a) => a.seenBy.includes(p));
+  add("Anime film", { t: "format", v: "MOVIE" });
+  add("Anime, které vyšlo jako ONA (na webu, Netflixu…)", { t: "format", v: "ONA" });
+  add("Anime s víc než 40 díly", { t: "episodes", gt: 40 });
+  add("Anime, které má nejvýš 12 dílů", { t: "episodes", le: 12 });
+  add("Anime podle light novely", { t: "source", v: ["LIGHT_NOVEL"] });
+  add("Anime bez předlohy (originální)", { t: "source", v: ["ORIGINAL"] });
+  add("Anime podle hry nebo visual novely", { t: "source", v: ["VIDEO_GAME", "VISUAL_NOVEL"] });
+  add("Anime s hodnocením aspoň 85 % na AniListu", { t: "score", ge: 85 });
+  add("Anime s hodnocením pod 70 % na AniListu", { t: "score", lt: 70 });
+  for (const p of dataset.people) add(`Anime, které má v listu ${p}`, { t: "person", v: p });
 
   return out;
 }
@@ -237,20 +353,48 @@ export function krillionAddTime(s: KrillionState, seconds: number, now: number) 
   else if (s.remainingMs !== null) s.remainingMs += ms;
 }
 
-export function krillionAnswer(s: KrillionState, teamId: string, playerId: string, msg: { animeId?: number; text?: string }, now: number): boolean {
+/**
+ * Odpověď týmu. Anime z naší databáze, které zadání nesplňuje, se rovnou odmítne
+ * i s důvodem a tým může zkusit jiné (nebo na odpovědi trvat, pak rozhodne master).
+ * Vrací true, když se stav změnil (přijatá odpověď nebo odmítnutí).
+ */
+export function krillionAnswer(
+  s: KrillionState,
+  teamId: string,
+  playerId: string,
+  msg: { animeId?: number; text?: string; force?: boolean },
+  now: number,
+): boolean {
   if (s.stage !== "question" || s.deadline === null || now > s.deadline) return false;
   if (s.answers[teamId]) return false;
+  let anime: Anime | null = null;
+  let label = "";
   if (msg.animeId !== undefined) {
-    const a = getAnime(Number(msg.animeId));
-    if (!a) return false;
-    s.answers[teamId] = { by: playerId, label: a.title, animeId: a.id };
+    anime = getAnime(Number(msg.animeId)) ?? null;
+    if (!anime) return false;
+  } else {
+    label = String(msg.text ?? "").trim().slice(0, 100);
+    if (!label) return false;
+    const m = matchText(label);
+    if (m && m.score >= 0.8) anime = m.anime;
+  }
+  if (!anime) {
+    s.answers[teamId] = { by: playerId, label, animeId: null };
     return true;
   }
-  const text = String(msg.text ?? "").trim().slice(0, 100);
-  if (!text) return false;
-  const m = matchText(text);
-  s.answers[teamId] =
-    m && m.score >= 0.8 ? { by: playerId, label: m.anime.title, animeId: m.anime.id } : { by: playerId, label: text, animeId: null };
+  const p = s.prompts[s.index];
+  if (p.valid.includes(anime.id)) {
+    s.answers[teamId] = { by: playerId, label: anime.title, animeId: anime.id };
+    return true;
+  }
+  if (msg.force) {
+    s.answers[teamId] = { by: playerId, label: anime.title, animeId: anime.id, contested: true };
+    return true;
+  }
+  s.rejects ??= {};
+  const list = (s.rejects[teamId] ??= []);
+  if (!list.some((r) => r.animeId === anime.id)) list.push({ by: playerId, label: anime.title, animeId: anime.id, reason: whyNot(p.rule, anime) });
+  else list.push(list.splice(list.findIndex((r) => r.animeId === anime.id), 1)[0]); // znovu stejné: posuneme ho na konec
   return true;
 }
 
@@ -259,7 +403,7 @@ export function krillionAllAnswered(s: KrillionState, activeTeamIds: string[]): 
 }
 
 function baseStatus(s: KrillionState, a: Answer): "valid" | "invalid" | "pending" {
-  if (a.animeId === null) return "pending";
+  if (a.animeId === null || a.contested) return "pending";
   return s.prompts[s.index].valid.includes(a.animeId) ? "valid" : "invalid";
 }
 
@@ -353,6 +497,7 @@ export function krillionNext(s: KrillionState, now: number) {
   s.overrides = {};
   s.results = null;
   s.lastPoints = null;
+  s.rejects = {};
 }
 
 export function krillionView(s: KrillionState, opts: { myTeamId: string | null; nameOf: (id: string) => string }): KrillionView {
@@ -370,6 +515,7 @@ export function krillionView(s: KrillionState, opts: { myTeamId: string | null; 
           by: a ? opts.nameOf(a.by) : null,
           status,
           overridden: s.overrides[t] !== undefined,
+          contested: !!a?.contested,
           tier: r?.tier ?? null,
           dupes: r?.dupes ?? 0,
           points: r?.points ?? 0,
@@ -388,6 +534,10 @@ export function krillionView(s: KrillionState, opts: { myTeamId: string | null; 
     myTeamId: opts.myTeamId,
     myAnswer: mine ? { label: mine.label, by: opts.nameOf(mine.by) } : null,
     answeredTeamIds: Object.keys(s.answers),
+    myRejects:
+      opts.myTeamId && s.stage === "question"
+        ? (s.rejects?.[opts.myTeamId] ?? []).map((r) => ({ label: r.label, animeId: r.animeId, reason: r.reason, by: opts.nameOf(r.by) }))
+        : [],
     reveal: revealed
       ? {
           results,

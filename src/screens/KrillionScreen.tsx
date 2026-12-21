@@ -118,7 +118,11 @@ function MyResult({ mine }: { mine: KrillionResult }) {
   const delay = mine.tier !== null ? mine.tier * LAYER_DELAY + 500 : 300;
   const shown = useCountUp(mine.points, 1100, delay);
   if (mine.status === "pending")
-    return <div className="k-my pending">❔ Tvoje anime nemáme v databázi, rozhodne master</div>;
+    return (
+      <div className="k-my pending">
+        {mine.contested ? "🙋 Trváš na svém, rozhodne master" : "❔ Tvoje anime nemáme v databázi, rozhodne master"}
+      </div>
+    );
   if (!mine.points) return <div className="k-my none">😭 {mine.status === "none" ? "Bez odpovědi" : "Neplatí"}</div>;
   const tier = mine.tier ?? 0;
   return (
@@ -136,6 +140,39 @@ function MyResult({ mine }: { mine: KrillionResult }) {
         </span>
       )}
       {tier === 4 && <span className="whale" style={{ animationDelay: `${delay}ms` }}>🐋</span>}
+    </div>
+  );
+}
+
+function Rejects({ g, conn, canAnswer }: { g: KrillionView; conn: RoomConn; canAnswer: boolean }) {
+  const last = g.myRejects[g.myRejects.length - 1];
+  const count = g.myRejects.length;
+  useEffect(() => {
+    if (count) navigator.vibrate?.(120);
+  }, [count]);
+  if (!last) return null;
+  const older = g.myRejects.slice(0, -1);
+  return (
+    <div className="k-rejects">
+      <div key={count} className="k-reject">
+        <b>❌ {last.label} sem nepasuje</b>
+        <span>{last.reason}</span>
+        <span className="muted small">Zkus jiné anime, čas běží dál.</span>
+        {canAnswer && (
+          <button className="btn ghost small" onClick={() => conn.send({ t: "game.answer", animeId: last.animeId, force: true })}>
+            🙋 Trvám na svém, ať rozhodne master
+          </button>
+        )}
+      </div>
+      {older.length > 0 && (
+        <div className="k-reject-old">
+          {older.map((r) => (
+            <span key={r.animeId} title={r.reason}>
+              ✗ {r.label}
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -198,7 +235,9 @@ function ResultRow({ x, view, isMaster, conn, delay }: { x: KrillionResult; view
         <span className="k-meta">
           <TierBadge tier={x.tier} />
           {x.dupes > 0 && <span className="k-dupe">👥 stejně odpověděl{x.dupes > 1 ? "i" : ""} {x.dupes}</span>}
-          {x.status === "pending" && <span className="muted small">mimo naši databázi, rozhodne master</span>}
+          {x.status === "pending" && (
+            <span className="muted small">{x.contested ? "🙋 databáze nesouhlasí, tým trvá na svém, rozhodne master" : "mimo naši databázi, rozhodne master"}</span>
+          )}
         </span>
       </span>
       <b className="rr-points">{x.points ? `+${x.points}` : "0"}</b>
@@ -248,8 +287,15 @@ export function KrillionScreen({ view, conn }: { view: RoomView; conn: RoomConn 
         <>
           {!g.myAnswer && playing && (
             <>
-              <p className="muted small center">Platí jakékoli správné anime. Čím míň známé, tím víc bodů, ale když napíšete stejné jako ostatní, všichni ztratíte.</p>
-              <TitleInput disabled={!canAnswer} conn={conn} submitLabel="Odeslat" />
+              <p className="muted small center">Čím míň známé anime, tím víc bodů. Když nesedí, hned uvidíš proč a zkusíš jiné. Stejná odpověď jako ostatní bere všem body.</p>
+              <TitleInput
+                key={g.myRejects.length}
+                disabled={!canAnswer}
+                conn={conn}
+                submitLabel="Odeslat"
+                exclude={g.myRejects.map((r) => r.animeId)}
+              />
+              <Rejects g={g} conn={conn} canAnswer={canAnswer} />
             </>
           )}
           {g.myAnswer && (

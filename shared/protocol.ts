@@ -281,6 +281,7 @@ export interface KrillionResult {
   by: string | null;
   status: "valid" | "invalid" | "pending" | "none"; // pending = anime mimo naši databázi, rozhodne master
   overridden: boolean;
+  contested: boolean; // databáze odpověď odmítla, ale tým na ní trval
   tier: number | null; // index do KRILLION_TIERS
   dupes: number; // kolik dalších týmů dalo stejnou odpověď
   points: number;
@@ -298,6 +299,8 @@ export interface KrillionView {
   myTeamId: string | null;
   myAnswer: { label: string; by: string } | null;
   answeredTeamIds: string[];
+  /** Odmítnuté pokusy mého týmu v aktuálním zadání (poslední je nejnovější). */
+  myRejects: { label: string; animeId: number; reason: string; by: string }[];
   reveal: {
     results: KrillionResult[];
     krillion: string | null; // ta nejvzácnější platná odpověď z naší databáze
@@ -359,7 +362,7 @@ export type ClientMsg =
   | { t: "teams.lock"; teamId: string; locked: boolean }
   | { t: "teams.rename"; teamId: string; name: string }
   | { t: "game.start"; settings: GameStartSettings }
-  | { t: "game.answer"; choice?: number; animeId?: number; text?: string }
+  | { t: "game.answer"; choice?: number; animeId?: number; text?: string; force?: boolean }
   | { t: "game.bonus"; choice: number | null }
   | { t: "game.accept"; teamId: string }
   | { t: "game.replay" }

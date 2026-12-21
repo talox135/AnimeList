@@ -545,3 +545,13 @@ input::placeholder { color: #6c6699; }
 @media (prefers-reduced-motion: reduce) {
   .bubble, .ocean-rays, .k-prompt.bob, .diver, .splash, .k-row, .k-my, .burst i, .whale, .swim, .depth-layer.d4.has { animation: none !important; }
 }
+
+/* Krillion: odmítnutá odpověď */
+.k-rejects { display: flex; flex-direction: column; gap: 8px; }
+.k-reject { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--ink); background: #3a1424; box-shadow: var(--hard); border-left: 6px solid var(--red, #ff4b3e); animation: shake .45s ease both; }
+.k-reject b { color: #ffb3ab; }
+.k-reject button { align-self: flex-start; margin-top: 4px; }
+@keyframes shake { 0%, 100% { transform: none; } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+.k-reject-old { display: flex; flex-wrap: wrap; gap: 6px; }
+.k-reject-old span { font-size: .8rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgb(255 75 62 / 0.15); color: #ffb3ab; text-decoration: line-through; }
+@media (prefers-reduced-motion: reduce) { .k-reject { animation: none; } }

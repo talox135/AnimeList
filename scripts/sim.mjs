@@ -429,11 +429,29 @@ async function main() {
   await km.waitFor((v) => v.game?.kind === "krillion" && v.game.stage === "question", "start");
   check(km.view.game.total === 3 && km.view.game.prompt.length > 5, `zadání: „${km.view.game.prompt}“`);
   const X = idx.anime[0].id;
+  const tOf0 = () => kp[0].view.game.myTeamId;
   const Y = idx.anime[1].id;
-  kp[0].send({ t: "game.answer", animeId: X });
-  kp[1].send({ t: "game.answer", animeId: X });
+  // Odpověď, která zadání nesplňuje, se odmítne s důvodem a dá se zkusit znovu.
+  let rejected = false;
+  for (const a of idx.anime.slice(0, 60)) {
+    kp[0].send({ t: "game.answer", animeId: a.id });
+    await kp[0].waitFor((v) => v.game.answeredTeamIds.includes(v.game.myTeamId) || v.game.myRejects.some((r) => r.animeId === a.id), "odpověď nebo odmítnutí");
+    if (kp[0].view.game.answeredTeamIds.includes(tOf0())) break;
+    rejected = true;
+  }
+  if (rejected) {
+    const rj = kp[0].view.game.myRejects;
+    check(rj.length > 0 && rj.every((r) => r.reason.length > 10), `nesedící anime odmítnuto s důvodem: „${rj[0].reason}“`);
+    check(km.view.game.myRejects.length === 0, "odmítnutí ostatní nevidí");
+  }
+  if (!kp[0].view.game.answeredTeamIds.includes(tOf0())) {
+    kp[0].send({ t: "game.answer", animeId: kp[0].view.game.myRejects.at(-1).animeId, force: true });
+    await kp[0].waitFor((v) => v.game.answeredTeamIds.includes(v.game.myTeamId), "trvá na svém");
+  }
+  const X2 = idx.anime.find((a) => a.title === kp[0].view.game.myAnswer.label)?.id ?? X;
+  kp[1].send({ t: "game.answer", animeId: X2, force: true });
   kp[2].send({ t: "game.answer", text: "Uplne vymyslene anime ktere neexistuje" });
-  km.send({ t: "game.answer", animeId: Y });
+  km.send({ t: "game.answer", animeId: Y, force: true });
   await km.waitFor((v) => v.game.stage === "reveal", "vyhodnocení po odpovědích všech");
   const tOf = (p) => p.view.game.myTeamId;
   const res = () => km.view.game.reveal.results;
