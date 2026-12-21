@@ -10,6 +10,13 @@ function randomCode(): string {
   return Array.from(bytes, (b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join("");
 }
 
+// Náhradní obrázek, kdyby AniList zrovna nešel (a pro lokální testy bez internetu).
+const PLACEHOLDER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="460" height="690" viewBox="0 0 460 690">
+<rect width="460" height="690" fill="#1b1740"/><circle cx="230" cy="250" r="150" fill="#ffcf3f"/>
+<rect x="60" y="430" width="340" height="180" rx="30" fill="#ff4b3e"/><circle cx="180" cy="230" r="28" fill="#1b1740"/>
+<circle cx="280" cy="230" r="28" fill="#1b1740"/><path d="M160 300 Q230 360 300 300" stroke="#1b1740" stroke-width="18" fill="none"/>
+<rect x="0" y="640" width="460" height="50" fill="#59c8ff"/></svg>`;
+
 function json(data: unknown, status = 200): Response {
   return Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
 }
@@ -45,6 +52,20 @@ export default {
       // GET /api/rooms/ABCD -> existuje?
       if (parts.length === 3 && request.method === "GET") {
         return json({ exists: await stub.exists() });
+      }
+      // GET /api/rooms/ABCD/img/NONCE -> obrázek pro Odhalovačku (přes nás, ať adresa neprozradí anime)
+      if (parts[3] === "img" && parts[4] && parts.length === 5) {
+        const src = await stub.imageFor(parts[4]);
+        if (!src) return new Response("Not found", { status: 404 });
+        try {
+          const res = await fetch(src, { cf: { cacheEverything: true, cacheTtl: 86400 } });
+          if (!res.ok) throw new Error(String(res.status));
+          return new Response(res.body, {
+            headers: { "Content-Type": res.headers.get("Content-Type") ?? "image/jpeg", "Cache-Control": "private, max-age=3600" },
+          });
+        } catch {
+          return new Response(PLACEHOLDER_SVG, { headers: { "Content-Type": "image/svg+xml", "Cache-Control": "no-store" } });
+        }
       }
       // GET /api/rooms/ABCD/ws -> WebSocket do místnosti
       if (parts[3] === "ws" && parts.length === 4) {

@@ -559,6 +559,35 @@ async function main() {
   check(!!xm.view.game.reveal.title && xm.view.game.reveal.results.length === 2, `odhaleno: ${xm.view.game.reveal.title}`);
   for (const p of [xm, xp1]) p.close();
 
+  console.log("18) Odhalovačka");
+  const r9 = await createRoom("Talox");
+  const vm = await new Phone(r9.code, { token: r9.token }).connect();
+  const vp = await new Phone(r9.code, { name: "Kuba" }).connect();
+  await vm.waitFor((v) => v.players.length === 2, "2 lidi");
+  vm.send({ t: "game.start", settings: { game: "reveal", reveal: { rounds: 3, seconds: 15, source: "mix", effect: "mix" } } });
+  await vm.waitFor((v) => v.game?.kind === "reveal" && v.game.stage === "ready", "odpočet");
+  const gv = vp.view.game;
+  check(!JSON.stringify(gv).includes("anilist") && gv.reveal === null, "klient nedostane název ani adresu z AniListu");
+  const img = await fetch(`${BASE}${gv.image}`);
+  const bad = await fetch(`${BASE}/api/rooms/${r9.code}/img/spatny`);
+  check(img.status === 200 && bad.status === 404, "obrázek jde jen přes správný odkaz");
+  vp.send({ t: "game.answer", text: "nesmysl" });
+  await sleep(300);
+  check(!vp.view.game.mine.tries.length, "během odpočtu se netipuje");
+  await vm.waitFor((v) => v.game.stage === "question", "začátek odkrývání", 6000);
+  for (const t of ["aaa", "bbb", "ccc", "ddd"]) vp.send({ t: "game.answer", text: t });
+  await vp.waitFor((v) => v.game.mine.triesLeft === 0, "3 pokusy");
+  check(vp.view.game.mine.tries.length === 3, "jen 3 pokusy");
+  vm.send({ t: "game.answer", text: "nesmysl" });
+  vm.send({ t: "game.reveal" });
+  await vm.waitFor((v) => v.game.stage === "reveal", "vyhodnocení");
+  check(!!vm.view.game.reveal.title && vm.view.game.reveal.results.length === 2, `odhaleno: ${vm.view.game.reveal.title}${vm.view.game.reveal.character ? ` (${vm.view.game.reveal.character})` : ""}`);
+  const oldImg = vm.view.game.image;
+  vm.send({ t: "game.next" });
+  await vm.waitFor((v) => v.game.index === 1 && v.game.stage === "ready", "další obrázek");
+  check((await fetch(`${BASE}${oldImg}`)).status === 404 && vm.view.game.image !== oldImg, "starý odkaz na obrázek už nefunguje");
+  for (const p of [vm, vp]) p.close();
+
   console.log(failures === 0 ? "\n🎉 Všechno prošlo" : `\n💥 ${failures} kontrol selhalo`);
   process.exit(failures === 0 ? 0 : 1);
 }

@@ -10,6 +10,7 @@ import { WhoAmIScreen } from "./WhoAmIScreen";
 import { AnimedleScreen } from "./AnimedleScreen";
 import { KrillionScreen } from "./KrillionScreen";
 import { EmojiScreen } from "./EmojiScreen";
+import { RevealScreen } from "./RevealScreen";
 import { TvScreen } from "./TvScreen";
 import type { RoomView } from "../../shared/protocol";
 import type { RoomConn } from "../net";
@@ -115,6 +116,8 @@ export function RoomScreen({ code, asScreen }: { code: string; asScreen: boolean
           <KrillionScreen view={view} conn={conn} />
         ) : view.game.kind === "emoji" ? (
           <EmojiScreen view={view} conn={conn} />
+        ) : view.game.kind === "reveal" ? (
+          <RevealScreen view={view} conn={conn} />
         ) : (
           <QuizScreen view={view} conn={conn} />
         )

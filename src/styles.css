@@ -605,3 +605,25 @@ input::placeholder { color: #6c6699; }
 .compose-wait.big b { font-size: 3rem; }
 .compose-wait.big .typing { font-size: 4rem; gap: 24px; }
 @media (prefers-reduced-motion: reduce) { .emoji-tile, .emoji-tile.hidden, .compose-wait-av, .typing span, .compose-preview span { animation: none; } }
+
+/* ---------- Odhalovačka ---------- */
+.rv-frame { position: relative; width: min(100%, 320px); aspect-ratio: 2 / 3; margin: 0 auto; border: 3px solid var(--ink); border-radius: 16px; overflow: hidden; background: #1b1740; box-shadow: 6px 6px 0 var(--ink), 0 0 0 3px var(--gold) inset; }
+.rv-canvas { display: block; width: 100%; height: 100%; }
+.rv-frame.done { animation: flash .6s ease; }
+@keyframes flash { 0% { filter: brightness(2.2); } 100% { filter: none; } }
+.rv-over { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2.4rem; color: var(--paper); background: rgb(11 10 31 / 0.4); text-align: center; padding: 10px; }
+.rv-over.small { font-size: 1rem; font-weight: 800; }
+.rv-over.ready { display: flex; flex-direction: column; justify-content: center; gap: 6px; background: rgb(11 10 31 / 0.82); font-weight: 800; }
+.rv-over.ready b { font-family: var(--display); font-weight: 400; font-size: 5rem; line-height: 1; color: var(--gold); animation: popin .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+.rv-title { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; }
+.rv-title b { font-family: var(--display); font-weight: 400; font-size: 1.4rem; color: var(--gold); line-height: 1.15; text-wrap: balance; }
+.rv-results { display: flex; flex-direction: column; gap: 12px; }
+.rv-tv { display: flex; gap: 4vw; align-items: flex-start; justify-content: center; width: 100%; }
+.rv-tv .rv-frame.big { width: auto; height: 66vh; margin: 0; flex-shrink: 0; border-width: 4px; box-shadow: 10px 10px 0 var(--ink), 0 0 0 4px var(--gold) inset; }
+.rv-tv-side { flex: 1; max-width: 640px; display: flex; flex-direction: column; justify-content: center; min-height: 40vh; }
+.rv-results.big .rv-title b { font-size: 2.6rem; }
+.rv-results.big .rv-title .muted { font-size: 1.3rem; }
+.rv-results.big .rv-title { align-items: flex-start; text-align: left; }
+.rv-tv .rv-over.ready b { font-size: 9rem; }
+.rv-tv .rv-over.ready { font-size: 1.6rem; }
+@media (prefers-reduced-motion: reduce) { .rv-frame.done, .rv-over.ready b { animation: none; } }

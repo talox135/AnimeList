@@ -3,7 +3,7 @@
 export type Role = "player" | "screen";
 export type Phase = "lobby" | "game" | "ended";
 export type TeamSize = 1 | 2 | 3;
-export type GameKind = "quiz" | "opening" | "whoami" | "animedle" | "krillion" | "emoji";
+export type GameKind = "quiz" | "opening" | "whoami" | "animedle" | "krillion" | "emoji" | "reveal";
 
 export interface PublicPlayer {
   id: string;
@@ -371,7 +371,58 @@ export interface EmojiView {
   gameScores: Record<string, number>;
 }
 
-export type GameView = QuizView | OpeningView | WhoAmIView | AnimedleView | KrillionView | EmojiView;
+// ---------- Odhalovačka ----------
+
+export type RevealEffect = "pixel" | "zoom" | "tiles";
+
+export interface RevealSettings {
+  source: "cover" | "character" | "mix"; // obal anime / postava / střídání
+  effect: RevealEffect | "mix";
+  rounds: number;
+  seconds: number;
+  tiers: Tier[];
+}
+
+export const DEFAULT_REVEAL: RevealSettings = {
+  source: "mix",
+  effect: "mix",
+  rounds: 10,
+  seconds: 30,
+  tiers: ["known", "mid", "niche"],
+};
+
+export const REVEAL_TRIES = 3;
+
+export interface RevealResult {
+  teamId: string;
+  correct: boolean;
+  by: string | null;
+  tries: string[];
+  ms: number | null;
+  points: number;
+}
+
+export interface RevealView {
+  kind: "reveal";
+  stage: "ready" | "question" | "reveal" | "final";
+  index: number;
+  total: number;
+  source: "cover" | "character";
+  effect: RevealEffect;
+  seed: number;
+  image: string; // cesta přes náš server (neprozradí, o jaké anime jde)
+  durationMs: number;
+  deadline: number | null;
+  remainingMs: number | null;
+  myTeamId: string | null;
+  mine: { correct: boolean; tries: string[]; triesLeft: number; points: number; label: string | null } | null;
+  guessedTeamIds: string[];
+  reveal: { title: string; character: string | null; cover: string | null; results: RevealResult[] } | null;
+  lastPoints: Record<string, number> | null;
+  gameScores: Record<string, number>;
+}
+
+export type GameView = QuizView | OpeningView | WhoAmIView | AnimedleView | KrillionView | EmojiView | RevealView;
 
 export interface GameStartSettings {
   game: GameKind;
@@ -381,6 +432,7 @@ export interface GameStartSettings {
   animedle?: Partial<AnimedleSettings>;
   krillion?: Partial<KrillionSettings>;
   emoji?: Partial<EmojiSettings>;
+  reveal?: Partial<RevealSettings>;
 }
 
 /** Zjednodušený seznam anime pro našeptávač a nastavení (GET /api/anime). */

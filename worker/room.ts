@@ -22,6 +22,7 @@ import { cleanWhoAmISettings, startWhoAmI } from "./games/whoami";
 import { cleanAnimedleSettings, startAnimedle } from "./games/animedle";
 import { cleanKrillionSettings, startKrillion } from "./games/krillion";
 import { cleanEmojiSettings, emojiCompose, emojiReroll, startEmoji } from "./games/emoji";
+import { cleanRevealSettings, revealImageUrl, startReveal } from "./games/reveal";
 import { dataset } from "./data";
 import {
   gameAccept,
@@ -173,6 +174,12 @@ export class Room extends DurableObject<Env> {
     this.save();
     await this.scheduleAlarm();
     return { ok: true, token: master.token, playerId: master.id };
+  }
+
+  /** Odhalovačka: adresa obrázku aktuálního kola (jen se správným nonce). */
+  async imageFor(n: string): Promise<string | null> {
+    const g = this.state?.game;
+    return g?.kind === "reveal" ? revealImageUrl(g, n) : null;
   }
 
   async exists(): Promise<boolean> {
@@ -492,6 +499,13 @@ export class Room extends DurableObject<Env> {
             return;
           }
           s.game = started;
+        } else if (msg.settings?.game === "reveal") {
+          const started = startReveal(cleanRevealSettings(msg.settings.reveal), s.teams.map((t) => t.id), now);
+          if ("error" in started) {
+            this.sendTo(ws, { t: "error", code: "game_error", message: started.error });
+            return;
+          }
+          s.game = started;
         } else if (msg.settings?.game === "emoji") {
           const started = startEmoji(cleanEmojiSettings(msg.settings.emoji), s.teams.map((t) => t.id), this.teamLists(), now);
           if ("error" in started) {
@@ -785,6 +799,7 @@ export class Room extends DurableObject<Env> {
           masterPlays: s.masterPlays,
           isAudioDevice,
           isScreen: viewer?.role === "screen",
+          code: s.code,
           teamIds: s.teams.map((t) => t.id),
           nameOf,
         })
