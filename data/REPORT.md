@@ -1,10 +1,10 @@
 # Report párování anime listů
 
-Vygenerováno: 2026-12-21T18:35:18.602Z
+Vygenerováno: 2026-12-21T18:37:35.224Z
 
-Lidé: BULLYPRIME, Kubax, Mikey, talox · Anime celkem: **173** · s openingy/endingy: **167**
+Lidé: BULLYPRIME, Kubax, Mikey, talox · Anime celkem: **175** · s openingy/endingy: **170**
 
-Obtížnost: niche (1 člověk) **93** · střední (2–3) **71** · známé (4+) **9**
+Obtížnost: niche (1 člověk) **95** · střední (2–3) **71** · známé (4+) **9**
 
 Špatné spárování opravíš v `data/overrides.json`: název z listu → AniList ID (z adresy anilist.co/anime/ID), nebo `null` = přeskočit.
 
@@ -89,7 +89,7 @@ Obtížnost: niche (1 člověk) **93** · střední (2–3) **71** · známé (4
 | Frieren: Beyond Journey's End | [Frieren: Beyond Journey’s End](https://anilist.co/anime/154587) (2023, TV) | 1.05 |
 | Wind Breaker | [WIND BREAKER](https://anilist.co/anime/163270) (2024, TV) | 1.07 |
 | Kaiju No. 8 | [Kaiju No. 8](https://anilist.co/anime/153288) (2024, TV) | 1.07 |
-| God's Games We Play | — | ❌ nenalezeno |
+| God's Games We Play | [Gods' Games We Play](https://anilist.co/anime/144176) (2024, TV) | ✍️ ručně |
 | Alya Sometimes Hides Her Feelings in Russian | [Alya Sometimes Hides Her Feelings in Russian](https://anilist.co/anime/162804) (2024, TV) | 1.07 |
 | That Time I Got Reincarnated as a Slime | [That Time I Got Reincarnated as a Slime](https://anilist.co/anime/101280) (2018, TV) | 1.07 |
 | Ao Ashi | [Aoashi](https://anilist.co/anime/134732) (2022, TV) | 0.92 |
@@ -158,9 +158,9 @@ Obtížnost: niche (1 člověk) **93** · střední (2–3) **71** · známé (4
 | Domestic Girlfriend | [Domestic Girlfriend](https://anilist.co/anime/103139) (2019, TV) | 1.07 |
 | FX Fighter Kurumi-chan | [FX Fighter Kurumi-chan](https://anilist.co/anime/206401) (2026, TV) | 1.07 |
 | Frieren: Beyond Journey's End | [Frieren: Beyond Journey’s End](https://anilist.co/anime/154587) (2023, TV) | 1.05 |
-| Fruits Basket | [Fruits Basket](https://anilist.co/anime/120) (2001, TV) | 1.07 |
+| Fruits Basket | [Fruits Basket (2019)](https://anilist.co/anime/105334) (2019, TV) | ✍️ ručně |
 | Gachiakuta | [Gachiakuta](https://anilist.co/anime/178025) (2025, TV) | 1.07 |
-| Golden Time | [Golden Time](https://anilist.co/anime/102755) (2013, MOVIE) | 1.06 |
+| Golden Time | [Golden Time](https://anilist.co/anime/17895) (2013, TV) | ✍️ ručně |
 | Haibara's Teenage New Game+ | [Haibara's Teenage New Game+](https://anilist.co/anime/195333) (2026, TV) | 1.07 |
 | Haikyuu!! | [HAIKYU!!](https://anilist.co/anime/20464) (2014, TV) | 1.07 |
 | Hell's Paradise | [Hell’s Paradise](https://anilist.co/anime/128893) (2023, TV) | 1.07 |
@@ -219,7 +219,7 @@ Obtížnost: niche (1 člověk) **93** · střední (2–3) **71** · známé (4
 | Chillin' in Another World with Level 2 Super Cheat Powers | [Chillin' in Another World with Level 2 Super Cheat Powers](https://anilist.co/anime/170130) (2024, TV) | 1.07 |
 | Classroom of the Elite | [Classroom of the Elite](https://anilist.co/anime/98659) (2017, TV) | 1.07 |
 | Code Geass: Lelouch of the Rebellion | [Code Geass: Lelouch of the Rebellion](https://anilist.co/anime/1575) (2006, TV) | 1.07 |
-| Code Geass: Rozé of the Recapture | — | ❌ nenalezeno |
+| Code Geass: Rozé of the Recapture | [Code Geass: Rozé of the Recapture](https://anilist.co/anime/126830) (2024, ONA) | ✍️ ručně |
 | Cyberpunk: Edgerunners | [Cyberpunk: Edgerunners](https://anilist.co/anime/120377) (2022, ONA) | 1.05 |
 | Dan Da Dan | [DAN DA DAN](https://anilist.co/anime/171018) (2024, TV) | 1.07 |
 | Death Note | [Death Note](https://anilist.co/anime/1535) (2006, TV) | 1.07 |
@@ -255,7 +255,7 @@ Obtížnost: niche (1 člověk) **93** · střední (2–3) **71** · známé (4
 | Erased | [ERASED](https://anilist.co/anime/21234) (2016, TV) | 1.07 |
 | Frieren: Beyond Journey's End | [Frieren: Beyond Journey’s End](https://anilist.co/anime/154587) (2023, TV) | 1.05 |
 | Gachiakuta | [Gachiakuta](https://anilist.co/anime/178025) (2025, TV) | 1.07 |
-| Golden Time | [Golden Time](https://anilist.co/anime/102755) (2013, MOVIE) | 1.06 |
+| Golden Time | [Golden Time](https://anilist.co/anime/17895) (2013, TV) | ✍️ ručně |
 | Haibara's Teenage New Game+ | [Haibara's Teenage New Game+](https://anilist.co/anime/195333) (2026, TV) | 1.07 |
 | Hell's Paradise | [Hell’s Paradise](https://anilist.co/anime/128893) (2023, TV) | 1.07 |
 | Hunter x Hunter | [Hunter x Hunter (2011)](https://anilist.co/anime/11061) (2011, TV) | ✍️ ručně |
@@ -331,8 +331,3 @@ Obtížnost: niche (1 člověk) **93** · střední (2–3) **71** · známé (4
 | Clannad: After Story | [Clannad: After Story](https://anilist.co/anime/4181) (2008, TV) | 1.07 |
 | My Hero Academia | [My Hero Academia](https://anilist.co/anime/21459) (2016, TV) | 1.07 |
 | Bungo Stray Dogs | [Bungo Stray Dogs](https://anilist.co/anime/21311) (2016, TV) | 1.07 |
-
-## ⚠️ K ověření
-
-- **God's Games We Play** (BULLYPRIME) → nic
-- **Code Geass: Rozé of the Recapture** (Mikey) → nic
