@@ -1,7 +1,7 @@
 // Velká obrazovka (notebook / TV). Jen ukazuje, nic se na ní neklikat nemusí.
 import type { QuizView, RoomView } from "../../shared/protocol";
 import type { RoomConn } from "../net";
-import { ConnBadge, Countdown, Podium, Qr } from "../components/ui";
+import { ConnBadge, Countdown, Logo, Podium, Qr } from "../components/ui";
 import { joinUrl } from "./Lobby";
 import { SHAPES, teamStandings } from "./QuizScreen";
 
@@ -18,9 +18,7 @@ export function TvScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
       {(!g || view.phase !== "game") && (
         <div className="tv-lobby">
           <div>
-            <h1 className="logo">
-              ANIME <span>SILVESTR</span>
-            </h1>
+            <Logo />
             <div className="tv-join">
               <Qr text={joinUrl(view.code)} size={260} />
               <div>
@@ -45,8 +43,9 @@ export function TvScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
       {g && view.phase === "game" && g.stage !== "final" && (
         <div className="tv-quiz">
           <div className="tv-head">
-            <span>
-              Otázka {g.index + 1}/{g.total}
+            <span className="q-index">
+              {g.index + 1}
+              <span>/{g.total}</span>
             </span>
             {g.stage === "question" && (
               <span>

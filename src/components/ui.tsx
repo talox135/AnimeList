@@ -125,3 +125,15 @@ export function Toast({ text }: { text: string | null }) {
   if (!text) return null;
   return <div className="toast">{text}</div>;
 }
+
+export function Logo({ sub = true }: { sub?: boolean }) {
+  return (
+    <div className="logo-wrap">
+      <h1 className="logo" aria-label="Anime Silvestr">
+        <span className="logo-top">ANIME</span>
+        <span className="logo-bottom">SILVESTR</span>
+      </h1>
+      {sub && <div className="logo-sub" lang="ja">アニメ大晦日</div>}
+    </div>
+  );
+}

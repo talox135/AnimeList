@@ -32,8 +32,9 @@ export function QuizScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
       {g.stage !== "final" && (
         <>
           <div className="quiz-head">
-            <span className="muted">
-              Otázka {g.index + 1}/{g.total}
+            <span className="q-index">
+              Otázka {g.index + 1}
+              <span> z {g.total}</span>
             </span>
             {teamMode && myTeam && (
               <span className="team-tag" style={{ background: myTeam.color }}>

@@ -37,7 +37,7 @@ export function Lobby({ view, conn }: { view: RoomView; conn: RoomConn }) {
             <div className="big-code">{view.code}</div>
             <div className="muted small">
               {players.length} {players.length === 1 ? "hráč" : players.length < 5 ? "hráči" : "hráčů"}
-              {screens > 0 && ` · 📺 ${screens}`}
+              {screens > 0 && `, ${screens} ${screens === 1 ? "obrazovka" : "obrazovky"}`}
             </div>
           </div>
           <button className="btn small ghost" onClick={() => setShowQr((v) => !v)}>
@@ -53,7 +53,9 @@ export function Lobby({ view, conn }: { view: RoomView; conn: RoomConn }) {
       </Card>
 
       <Card>
-        <h3>Hráči</h3>
+        <h3>
+          Hráči <span className="count">{players.length}</span>
+        </h3>
         <div className="chips">
           {players.map((p) => (
             <PlayerChip key={p.id} p={p} team={view.teamSize > 1 ? view.teams.find((t) => t.id === p.teamId) : undefined} />
@@ -64,7 +66,8 @@ export function Lobby({ view, conn }: { view: RoomView; conn: RoomConn }) {
 
       {anyScore && (
         <Card>
-          <Podium rows={standings} title="Celkové pořadí večera" />
+          <h3>Pořadí večera</h3>
+          <Podium rows={standings} />
         </Card>
       )}
 
@@ -114,32 +117,34 @@ function GamePicker({ conn }: { conn: RoomConn }) {
           </div>
         </div>
         <label className="row">
-          Otázek: <b>{count}</b>
+          Počet otázek: <b>{count}</b>
           <input type="range" min={3} max={10} value={count} onChange={(e) => setCount(Number(e.target.value))} />
         </label>
-        <div className="row">
-          Čas:
-          {[10, 15, 20, 30].map((s) => (
-            <button key={s} className={`pill ${seconds === s ? "on" : ""}`} onClick={() => setSeconds(s)}>
-              {s} s
-            </button>
-          ))}
+        <div className="setting">
+          Čas na otázku
+          <div className="pill-row">
+            {[10, 15, 20, 30].map((s) => (
+              <button key={s} className={`pill ${seconds === s ? "on" : ""}`} onClick={() => setSeconds(s)}>
+                {s} s
+              </button>
+            ))}
+          </div>
         </div>
         <button className="btn primary wide" onClick={() => conn.send({ t: "game.start", settings: { game: "quiz", quiz: { count, seconds } } })}>
           ▶ Spustit
         </button>
       </div>
-      {UPCOMING.map((g) => (
-        <div key={g.name} className="game-card disabled">
-          <div className="game-head">
-            <span className="game-icon">{g.icon}</span>
-            <div>
-              <b>{g.name}</b>
-              <div className="muted small">Už brzy</div>
+      <h3>Připravujeme</h3>
+      <div className="games-soon">
+        {UPCOMING.map((g) => (
+          <div key={g.name} className="game-card disabled">
+            <div className="game-head">
+              <span className="game-icon">{g.icon}</span>
+              <span>{g.name}</span>
             </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }

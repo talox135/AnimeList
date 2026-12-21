@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { AVATARS, CODE_ALPHABET } from "../../shared/protocol";
-import { AvatarPicker } from "../components/ui";
+import { AvatarPicker, Logo } from "../components/ui";
 import { navigate, store } from "../storage";
 
 type Mode = "join" | "create" | "tv";
@@ -70,16 +70,13 @@ export function Home() {
   return (
     <main className="page home">
       <header className="hero">
-        <div className="hero-spark">🎆</div>
-        <h1 className="logo">
-          ANIME <span>SILVESTR</span>
-        </h1>
-        <p className="muted">Party kvíz pro naši partu</p>
+        <Logo />
+        <p className="muted">Silvestrovský anime kvíz pro naši partu</p>
       </header>
 
       {last && (
         <button className="btn ghost wide" onClick={() => navigate(`/r/${last}`)}>
-          ↩︎ Vrátit se do místnosti <b>{last}</b>
+          Vrátit se do místnosti <b>{last}</b>
         </button>
       )}
 

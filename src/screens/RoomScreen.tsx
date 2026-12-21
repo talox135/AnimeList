@@ -1,7 +1,7 @@
 import { useEffect, useMemo, type ReactNode } from "react";
 import { useRoom, useTicker, useWakeLock, type HelloInfo } from "../net";
 import { navigate, store } from "../storage";
-import { ConnBadge, Podium, Toast } from "../components/ui";
+import { ConnBadge, Logo, Podium, Toast } from "../components/ui";
 import { pendingKey } from "./Home";
 import { Lobby } from "./Lobby";
 import { QuizScreen } from "./QuizScreen";
@@ -54,10 +54,10 @@ export function RoomScreen({ code, asScreen }: { code: string; asScreen: boolean
   if (conn.ended)
     return (
       <main className="page">
-        <h1 className="logo center">
-          KONEC <span>VEČERA</span>
-        </h1>
-        <p className="center muted">Místnost je smazaná. Díky za hru! 🎆</p>
+        <header className="hero">
+          <Logo sub={false} />
+          <p className="muted">Konec večera. Místnost je smazaná, díky za hru! 🎆</p>
+        </header>
         <Podium rows={conn.ended} />
         <button className="btn primary wide" onClick={() => navigate("/")}>
           Na úvod
