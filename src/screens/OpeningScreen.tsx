@@ -143,16 +143,34 @@ export function OpeningScreen({ view, conn }: { view: RoomView; conn: RoomConn }
   );
 }
 
-function TitleInput({ disabled, conn }: { disabled: boolean; conn: RoomConn }) {
+export function TitleInput({
+  disabled,
+  conn,
+  clearAfterSend = false,
+  exclude = [],
+  submitLabel = "Odeslat",
+}: {
+  disabled: boolean;
+  conn: RoomConn;
+  clearAfterSend?: boolean;
+  exclude?: number[];
+  submitLabel?: string;
+}) {
   const index = useAnimeIndex();
   const [text, setText] = useState("");
-  const list = suggest(index, text);
+  const list = suggest(index, text).filter((x) => !exclude.includes(x.id));
 
+  const sendPick = (id: number) => {
+    conn.send({ t: "game.answer", animeId: id });
+    if (clearAfterSend) setText("");
+  };
   const submitText = () => {
     const t = text.trim();
     if (!t) return;
     const exact = list.find((s) => s.title.toLowerCase() === t.toLowerCase());
-    conn.send(exact ? { t: "game.answer", animeId: exact.id } : { t: "game.answer", text: t });
+    if (exact) return sendPick(exact.id);
+    conn.send({ t: "game.answer", text: t });
+    if (clearAfterSend) setText("");
   };
 
   return (
@@ -179,7 +197,7 @@ function TitleInput({ disabled, conn }: { disabled: boolean; conn: RoomConn }) {
         <ul className="suggestions">
           {list.map((s) => (
             <li key={s.id}>
-              <button type="button" disabled={disabled} onClick={() => conn.send({ t: "game.answer", animeId: s.id })}>
+              <button type="button" disabled={disabled} onClick={() => sendPick(s.id)}>
                 <b>{s.title}</b>
                 {s.hint && <span className="muted small">{s.hint}</span>}
               </button>
@@ -188,7 +206,7 @@ function TitleInput({ disabled, conn }: { disabled: boolean; conn: RoomConn }) {
         </ul>
       )}
       <button className="btn primary wide" disabled={disabled || !text.trim()}>
-        Odeslat
+        {submitLabel}
       </button>
       <p className="muted small">Nejjistější je vybrat název z nabídky. Velká písmena, háčky ani drobné překlepy nevadí.</p>
     </form>

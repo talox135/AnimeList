@@ -19,6 +19,7 @@ import { moveToTeam, normalizeTeams, shuffleTeams, type TeamsInput } from "./tea
 import { startQuiz } from "./games/quiz";
 import { cleanOpeningSettings, startOpening } from "./games/opening";
 import { cleanWhoAmISettings, startWhoAmI } from "./games/whoami";
+import { cleanAnimedleSettings, startAnimedle } from "./games/animedle";
 import { dataset } from "./data";
 import {
   gameAccept,
@@ -30,6 +31,7 @@ import {
   gameCanReveal,
   gameDeadline,
   gameGiveUp,
+  gameGuessAnime,
   gameGuessed,
   gameNext,
   gameOnDeadline,
@@ -480,6 +482,13 @@ export class Room extends DurableObject<Env> {
             return;
           }
           s.game = started;
+        } else if (msg.settings?.game === "animedle") {
+          const started = startAnimedle(cleanAnimedleSettings(msg.settings.animedle), s.teams.map((t) => t.id), now);
+          if ("error" in started) {
+            this.sendTo(ws, { t: "error", code: "game_error", message: started.error });
+            return;
+          }
+          s.game = started;
         } else if (msg.settings?.game === "whoami") {
           const teamLists: Record<string, string[]> = {};
           for (const t of s.teams) {
@@ -501,7 +510,13 @@ export class Room extends DurableObject<Env> {
         if (!g || s.paused || player.role !== "player") return;
         const teamId = this.teamOf(player.id);
         if (!teamId) return;
-        if (!gameAnswer(g, teamId, player.id, msg, now)) return;
+        if (g.kind === "animedle") {
+          const err = gameGuessAnime(g, teamId, player.id, msg);
+          if (err) {
+            this.sendTo(ws, { t: "error", code: "bad_guess", message: err });
+            return;
+          }
+        } else if (!gameAnswer(g, teamId, player.id, msg, now)) return;
         if (gameAllAnswered(g, this.activeTeamIds())) this.reveal();
         break;
       }

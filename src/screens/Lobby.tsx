@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { DEFAULT_OPENING, DEFAULT_WHOAMI, type OpeningSettings, type RoomView, type TeamSize, type Tier, type WhoAmISettings } from "../../shared/protocol";
+import { DEFAULT_ANIMEDLE, DEFAULT_OPENING, DEFAULT_WHOAMI, type AnimedleSettings, type OpeningSettings, type RoomView, type TeamSize, type Tier, type WhoAmISettings } from "../../shared/protocol";
 import { useAnimeIndex } from "../animeIndex";
 import type { RoomConn } from "../net";
 import { Card, PlayerChip, Podium, Qr } from "../components/ui";
@@ -7,7 +7,6 @@ import { Card, PlayerChip, Podium, Qr } from "../components/ui";
 type Tab = "game" | "teams" | "people" | "evening";
 
 const UPCOMING = [
-  { icon: "🔍", name: "Animedle" },
   { icon: "🦐", name: "Anime Krillion" },
   { icon: "😀", name: "Emoji kvíz" },
   { icon: "👤", name: "Odhalovačka" },
@@ -103,7 +102,7 @@ export function Lobby({ view, conn }: { view: RoomView; conn: RoomConn }) {
   );
 }
 
-type GameId = "opening" | "whoami" | "quiz";
+type GameId = "opening" | "whoami" | "animedle" | "quiz";
 
 function GamePicker({ conn }: { conn: RoomConn }) {
   const [open, setOpen] = useState<GameId>("opening");
@@ -114,6 +113,9 @@ function GamePicker({ conn }: { conn: RoomConn }) {
       </GameCard>
       <GameCard id="whoami" open={open} setOpen={setOpen} icon="🧠" name="Kdo jsem?" desc="Hádáš postavu, kterou vidí jen ostatní. Horká židle nebo všichni najednou.">
         <WhoAmISettingsForm conn={conn} />
+      </GameCard>
+      <GameCard id="animedle" open={open} setOpen={setOpen} icon="🔍" name="Animedle" desc="Hádáte tajné anime. Každý tip ukáže, jestli je hledané novější, lepší, delší… jako Wordle.">
+        <AnimedleSettingsForm conn={conn} />
       </GameCard>
       <GameCard id="quiz" open={open} setOpen={setOpen} icon="❓" name="Zkušební kvíz" desc="Pár anime otázek se 4 možnostmi. Na otestování, že všechno funguje.">
         <QuizSettingsForm conn={conn} />
@@ -302,6 +304,93 @@ function OpeningSettingsForm({ conn }: { conn: RoomConn }) {
         onClick={() => conn.send({ t: "game.start", settings: { game: "opening", opening: st } })}
       >
         ▶ Spustit ({index ? `${Math.min(st.rounds, pool)} kol z ${pool} anime` : "…"})
+      </button>
+    </div>
+  );
+}
+
+const ANIMEDLE_KEY = "as:animedle-settings";
+
+function AnimedleSettingsForm({ conn }: { conn: RoomConn }) {
+  const [st, setSt] = useState<AnimedleSettings>(() => {
+    try {
+      const raw = localStorage.getItem(ANIMEDLE_KEY);
+      if (raw) return { ...DEFAULT_ANIMEDLE, ...JSON.parse(raw) };
+    } catch {
+      /* nic */
+    }
+    return DEFAULT_ANIMEDLE;
+  });
+  const set = <K extends keyof AnimedleSettings>(k: K, v: AnimedleSettings[K]) => {
+    const next = { ...st, [k]: v };
+    setSt(next);
+    try {
+      localStorage.setItem(ANIMEDLE_KEY, JSON.stringify(next));
+    } catch {
+      /* nic */
+    }
+  };
+  const tiers: { v: Tier; label: string }[] = [
+    { v: "known", label: "Známé" },
+    { v: "mid", label: "Střední" },
+    { v: "niche", label: "Niche" },
+  ];
+  return (
+    <div className="settings">
+      <div className="setting">
+        Režim
+        <Pills
+          value={st.mode}
+          options={[
+            { v: "race", label: "🏁 Závod" },
+            { v: "coop", label: "🤝 Společně" },
+          ]}
+          onChange={(v) => set("mode", v)}
+        />
+        <span className="muted small">
+          {st.mode === "race"
+            ? "Každý tým tipuje sám. Méně tipů = víc bodů, první uhodnutí bonus."
+            : "Jedna společná tabulka tipů (hodí se na TV). Kdo trefí, má nejvíc bodů, ostatní taky něco."}
+        </span>
+      </div>
+      <div className="setting">
+        Z jakých anime
+        <div className="pill-row">
+          {tiers.map((t) => {
+            const on = st.tiers.includes(t.v);
+            return (
+              <button
+                key={t.v}
+                className={`pill ${on ? "on" : ""}`}
+                onClick={() => {
+                  const next = on ? st.tiers.filter((x) => x !== t.v) : [...st.tiers, t.v];
+                  if (next.length) set("tiers", next);
+                }}
+              >
+                {t.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <div className="setting">
+        Počet kol
+        <Pills value={st.rounds} options={[1, 3, 5].map((n) => ({ v: n, label: `${n}` }))} onChange={(v) => set("rounds", v)} />
+      </div>
+      <div className="setting">
+        Čas na kolo
+        <Pills value={st.seconds} options={[180, 300, 420, 600].map((n) => ({ v: n, label: `${n / 60} min` }))} onChange={(v) => set("seconds", v)} />
+      </div>
+      <div className="setting">
+        Maximum tipů
+        <Pills value={st.maxGuesses} options={[8, 10, 12, 15].map((n) => ({ v: n, label: `${n}` }))} onChange={(v) => set("maxGuesses", v)} />
+      </div>
+      <label className="switch-row">
+        <input type="checkbox" checked={st.hints} onChange={(e) => set("hints", e.target.checked)} />
+        <span>Nápovědy (po 3 tipech obal, po 5 postava, po 7 písmena)</span>
+      </label>
+      <button className="btn primary wide" onClick={() => conn.send({ t: "game.start", settings: { game: "animedle", animedle: st } })}>
+        ▶ Spustit
       </button>
     </div>
   );

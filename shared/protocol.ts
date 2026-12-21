@@ -3,7 +3,7 @@
 export type Role = "player" | "screen";
 export type Phase = "lobby" | "game" | "ended";
 export type TeamSize = 1 | 2 | 3;
-export type GameKind = "quiz" | "opening" | "whoami";
+export type GameKind = "quiz" | "opening" | "whoami" | "animedle";
 
 export interface PublicPlayer {
   id: string;
@@ -198,13 +198,73 @@ export interface WhoAmIView {
   gameScores: Record<string, number>;
 }
 
-export type GameView = QuizView | OpeningView | WhoAmIView;
+// ---------- Animedle ----------
+
+export interface AnimedleSettings {
+  mode: "race" | "coop"; // závod týmů / všichni společně
+  tiers: Tier[];
+  rounds: number;
+  seconds: number;
+  maxGuesses: number;
+  hints: boolean;
+}
+
+export const DEFAULT_ANIMEDLE: AnimedleSettings = {
+  mode: "race",
+  tiers: ["known", "mid", "niche"],
+  rounds: 3,
+  seconds: 300,
+  maxGuesses: 10,
+  hints: true,
+};
+
+export type AnimedleVerdict = "match" | "close" | "partial" | "miss" | "unknown";
+
+export interface AnimedleCell {
+  key: "year" | "format" | "episodes" | "score" | "studio" | "source" | "genres";
+  label: string;
+  value: string;
+  verdict: AnimedleVerdict;
+  arrow: "up" | "down" | null; // hledané anime má hodnotu vyšší / nižší
+}
+
+export interface AnimedleGuess {
+  animeId: number;
+  title: string;
+  by: string; // jméno hráče
+  teamId: string;
+  correct: boolean;
+  cells: AnimedleCell[];
+}
+
+export interface AnimedleView {
+  kind: "animedle";
+  mode: "race" | "coop";
+  stage: "playing" | "reveal" | "final";
+  index: number;
+  total: number;
+  durationMs: number;
+  deadline: number | null;
+  remainingMs: number | null;
+  maxGuesses: number;
+  myTeamId: string | null;
+  guesses: AnimedleGuess[]; // závod: moje (tým), společně: všechny
+  myStatus: "playing" | "solved" | "failed" | null;
+  hints: { cover: string | null; character: string | null; letters: string | null; next: number | null };
+  progress: { teamId: string; guesses: number; status: "playing" | "solved" | "failed" }[];
+  reveal: { title: string; cover: string | null; year: number | null; studios: string[]; genres: string[]; solvedBy: string[] } | null;
+  lastPoints: Record<string, number> | null;
+  gameScores: Record<string, number>;
+}
+
+export type GameView = QuizView | OpeningView | WhoAmIView | AnimedleView;
 
 export interface GameStartSettings {
   game: GameKind;
   quiz?: QuizSettings;
   opening?: Partial<OpeningSettings>;
   whoami?: Partial<WhoAmISettings>;
+  animedle?: Partial<AnimedleSettings>;
 }
 
 /** Zjednodušený seznam anime pro našeptávač a nastavení (GET /api/anime). */

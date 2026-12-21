@@ -16,6 +16,18 @@ import {
   type OpeningState,
 } from "./opening";
 import {
+  animedleAddTime,
+  animedleDeadline,
+  animedleGuess,
+  animedleNext,
+  animedlePause,
+  animedleResume,
+  animedleReveal,
+  animedleRoundOver,
+  animedleView,
+  type AnimedleState,
+} from "./animedle";
+import {
   whoamiAccept,
   whoamiAddTime,
   whoamiDeadline,
@@ -41,7 +53,7 @@ import {
   type QuizState,
 } from "./quiz";
 
-export type GameState = QuizState | OpeningState | WhoAmIState;
+export type GameState = QuizState | OpeningState | WhoAmIState | AnimedleState;
 
 export interface ViewContext {
   myTeamId: string | null;
@@ -56,13 +68,14 @@ export interface ViewContext {
 export function gameDeadline(g: GameState): number | null {
   if (g.kind === "opening") return openingDeadline(g);
   if (g.kind === "whoami") return whoamiDeadline(g);
+  if (g.kind === "animedle") return animedleDeadline(g);
   return g.stage === "question" ? g.deadline : null;
 }
 
 /** Zavolá se, když vyprší deadline. "reveal" = místnost má odhalit odpověď. */
 export function gameOnDeadline(g: GameState, now: number): "reveal" | "changed" | null {
   if (g.kind === "opening") return openingOnDeadline(g, now);
-  if (g.kind === "whoami") return g.stage === "playing" && g.deadline !== null && now >= g.deadline ? "reveal" : null;
+  if (g.kind === "whoami" || g.kind === "animedle") return g.stage === "playing" && g.deadline !== null && now >= g.deadline ? "reveal" : null;
   if (g.stage === "question" && g.deadline !== null && now >= g.deadline) return "reveal";
   return null;
 }
@@ -70,24 +83,27 @@ export function gameOnDeadline(g: GameState, now: number): "reveal" | "changed" 
 export function gamePause(g: GameState, now: number) {
   if (g.kind === "opening") openingPause(g, now);
   else if (g.kind === "whoami") whoamiPause(g, now);
+  else if (g.kind === "animedle") animedlePause(g, now);
   else quizPause(g, now);
 }
 
 export function gameResume(g: GameState, now: number) {
   if (g.kind === "opening") openingResume(g, now);
   else if (g.kind === "whoami") whoamiResume(g, now);
+  else if (g.kind === "animedle") animedleResume(g, now);
   else quizResume(g, now);
 }
 
 export function gameAddTime(g: GameState, seconds: number, now: number) {
   if (g.kind === "opening") openingAddTime(g, seconds, now);
   else if (g.kind === "whoami") whoamiAddTime(g, seconds, now);
+  else if (g.kind === "animedle") animedleAddTime(g, seconds, now);
   else quizAddTime(g, seconds, now);
 }
 
 export function gameAnswer(g: GameState, teamId: string, playerId: string, msg: Extract<ClientMsg, { t: "game.answer" }>, now: number): boolean {
   if (g.kind === "opening") return openingAnswer(g, teamId, playerId, msg, now);
-  if (g.kind === "whoami") return false;
+  if (g.kind === "whoami" || g.kind === "animedle") return false;
   return quizAnswer(g, teamId, playerId, Number(msg.choice), now);
 }
 
@@ -99,11 +115,17 @@ export function gameBonus(g: GameState, teamId: string, playerId: string, choice
 export function gameAllAnswered(g: GameState, activeTeamIds: string[]): boolean {
   if (g.kind === "opening") return openingAllAnswered(g, activeTeamIds);
   if (g.kind === "whoami") return whoamiRoundOver(g, activeTeamIds);
+  if (g.kind === "animedle") return animedleRoundOver(g, activeTeamIds);
   return quizAllAnswered(g, activeTeamIds);
 }
 
 export function gameCanReveal(g: GameState): boolean {
-  return g.stage === "question" || (g.kind === "whoami" && g.stage === "playing");
+  return g.stage === "question" || ((g.kind === "whoami" || g.kind === "animedle") && g.stage === "playing");
+}
+
+/** Animedle: tip. Vrací chybovou hlášku, nebo null. */
+export function gameGuessAnime(g: GameState, teamId: string, playerId: string, msg: { animeId?: number; text?: string }): string | null {
+  return g.kind === "animedle" ? animedleGuess(g, teamId, playerId, msg) : "Tahle hra tipy nebere.";
 }
 
 /** Kdo jsem?: někdo uhodl. */
@@ -119,6 +141,7 @@ export function gameGiveUp(g: GameState, actor: { teamId: string | null; isMaste
 export function gameReveal(g: GameState): Record<string, number> {
   if (g.kind === "opening") return openingReveal(g);
   if (g.kind === "whoami") return whoamiReveal(g);
+  if (g.kind === "animedle") return animedleReveal(g);
   return quizReveal(g);
 }
 
@@ -139,6 +162,7 @@ export function gameReplay(g: GameState) {
 export function gameNext(g: GameState, now: number) {
   if (g.kind === "opening") openingNext(g, now);
   else if (g.kind === "whoami") whoamiNext(g, now);
+  else if (g.kind === "animedle") animedleNext(g, now);
   else quizNext(g, now);
 }
 
@@ -147,6 +171,7 @@ export function gameView(g: GameState, ctx: ViewContext): GameView {
     return openingView(g, { myTeamId: ctx.myTeamId, isAudioDevice: ctx.isAudioDevice, nameOf: ctx.nameOf, teamIds: ctx.teamIds });
   }
   if (g.kind === "whoami") return whoamiView(g, { myTeamId: ctx.myTeamId, isScreen: ctx.isScreen });
+  if (g.kind === "animedle") return animedleView(g, { myTeamId: ctx.myTeamId, isScreen: ctx.isScreen, nameOf: ctx.nameOf });
   return quizView(g, { myTeamId: ctx.myTeamId, showCorrect: ctx.isMaster && !ctx.masterPlays, nameOf: ctx.nameOf });
 }
 

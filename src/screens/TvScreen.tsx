@@ -1,5 +1,5 @@
 // Velká obrazovka (notebook / TV). Jen ukazuje, nic se na ní neklikat nemusí.
-import type { OpeningView, QuizView, RoomView, WhoAmIView } from "../../shared/protocol";
+import type { AnimedleView, OpeningView, QuizView, RoomView, WhoAmIView } from "../../shared/protocol";
 import type { RoomConn } from "../net";
 import { useTicker } from "../net";
 import { ConnBadge, Countdown, Logo, Podium, Qr } from "../components/ui";
@@ -7,6 +7,7 @@ import { joinUrl } from "./Lobby";
 import { SHAPES, teamStandings } from "./QuizScreen";
 import { Equalizer, OpeningReveal, TIER_NAME, openingStandings, teamLabel } from "./OpeningScreen";
 import { CharacterCard } from "./WhoAmIScreen";
+import { AnimedleHints, AnimedleReveal, GuessRow } from "./AnimedleScreen";
 import { isAudioUnlocked, unlockAudio, useOpeningAudio } from "../audio";
 
 export function TvScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
@@ -14,6 +15,7 @@ export function TvScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
   const opening = view.game?.kind === "opening" && view.phase === "game" ? (view.game as OpeningView) : null;
   const g = view.game?.kind === "quiz" ? (view.game as QuizView) : null;
   const whoami = view.game?.kind === "whoami" && view.phase === "game" ? (view.game as WhoAmIView) : null;
+  const animedle = view.game?.kind === "animedle" && view.phase === "game" ? (view.game as AnimedleView) : null;
 
   return (
     <main className="tv">
@@ -23,8 +25,9 @@ export function TvScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
 
       {opening && <TvOpening view={view} g={opening} conn={conn} />}
       {whoami && <TvWhoAmI view={view} g={whoami} conn={conn} />}
+      {animedle && <TvAnimedle view={view} g={animedle} conn={conn} />}
 
-      {!opening && !whoami && (!g || view.phase !== "game") && (
+      {!opening && !whoami && !animedle && (!g || view.phase !== "game") && (
         <div className="tv-lobby">
           <div>
             <Logo />
@@ -236,6 +239,56 @@ function TvWhoAmI({ view, g, conn }: { view: RoomView; g: WhoAmIView; conn: Room
               </div>
             );
           })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TvAnimedle({ view, g, conn }: { view: RoomView; g: AnimedleView; conn: RoomConn }) {
+  if (g.stage === "final") {
+    return (
+      <div className="tv-final">
+        <Podium rows={openingStandings(view, g)} title="🏆 Výsledky: Animedle" />
+      </div>
+    );
+  }
+  return (
+    <div className="tv-quiz tv-animedle">
+      <div className="tv-head">
+        <span className="q-index">
+          {g.index + 1}
+          <span>/{g.total}</span>
+        </span>
+        <span>Animedle {g.mode === "coop" ? "společně" : "závod"}</span>
+      </div>
+      {g.stage === "playing" && <Countdown big deadline={g.deadline} remainingMs={g.remainingMs} durationMs={g.durationMs} now={conn.now} />}
+      {g.stage === "reveal" && <AnimedleReveal view={view} g={g} big />}
+      {g.stage === "playing" && g.mode === "race" && (
+        <div className="tv-char-grid">
+          {g.progress.map((p) => {
+            const t = teamLabel(view, p.teamId);
+            return (
+              <div key={p.teamId} className="char-slot">
+                <div className="char-owner">
+                  {t.avatar} {t.name}
+                </div>
+                <div className={`tv-status ${p.status === "solved" ? "guessed" : p.status === "failed" ? "gaveup" : ""}`}>
+                  {p.status === "solved" ? "✅" : p.status === "failed" ? "❌" : `${p.guesses}/${g.maxGuesses}`}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {g.stage === "playing" && g.mode === "coop" && (
+        <div className="tv-dle">
+          <AnimedleHints g={g} />
+          <div className="dle-list">
+            {[...g.guesses].reverse().map((x) => (
+              <GuessRow key={x.animeId} g={x} showBy />
+            ))}
+          </div>
         </div>
       )}
     </div>

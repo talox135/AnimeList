@@ -353,6 +353,72 @@ async function main() {
   check((lp[teamOfP(wm)] ?? 0) === 0, "kdo se vzdal, má 0");
   for (const p of [wm, ...wp, wtv]) p.close();
 
+  console.log("13) Animedle – závod");
+  const idx = await (await fetch(`${BASE}/api/anime`)).json();
+  const knownIds = idx.anime.filter((a) => a.tier === "known").map((a) => a.id);
+  const r5 = await createRoom("Talox");
+  const am = await new Phone(r5.code, { token: r5.token }).connect();
+  const ap = [];
+  for (const n of ["Kuba", "Mikey"]) ap.push(await new Phone(r5.code, { name: n }).connect());
+  await am.waitFor((v) => v.players.length === 3, "3 lidi");
+  am.send({ t: "game.start", settings: { game: "animedle", animedle: { mode: "race", tiers: ["known"], rounds: 2, seconds: 120, maxGuesses: 12 } } });
+  await am.waitFor((v) => v.game?.kind === "animedle" && v.game.stage === "playing", "start");
+  const solve = async (p) => {
+    for (const id of knownIds) {
+      if (p.view.game.myStatus !== "playing") break;
+      const before = p.view.game.guesses.length;
+      p.send({ t: "game.answer", animeId: id });
+      await p.waitFor((v) => v.game.guesses.length > before || v.game.stage !== "playing", "tip", 3000);
+    }
+  };
+  await solve(ap[0]);
+  const myG = ap[0].view.game.guesses;
+  check(ap[0].view.game.myStatus === "solved", `Kuba uhodl na ${myG.length}. tip`);
+  check(myG.every((x) => x.cells.length === 7) && myG[myG.length - 1].correct, "každý tip má 7 porovnání, poslední je správně");
+  check(myG.slice(0, -1).every((x) => !x.correct), "předchozí tipy jsou špatně");
+  const yearCell = myG[0].cells.find((c) => c.key === "year");
+  check(["match", "close", "miss", "unknown"].includes(yearCell.verdict), `porovnání roku funguje (${yearCell.value} ${yearCell.arrow ?? ""})`);
+  check(ap[1].view.game.guesses.length === 0, "v závodě Mikey nevidí Kubovy tipy");
+  check(ap[1].view.game.progress.find((p) => p.teamId === ap[0].view.game.myTeamId).status === "solved", "ale vidí, že Kuba už má hotovo");
+  ap[1].send({ t: "game.answer", text: "tohle neni zadne anime" });
+  await sleep(300);
+  check(ap[1].msgs.some((m) => m.t === "error" && m.code === "bad_guess"), "neznámý název odmítnut s hláškou");
+  ap[1].send({ t: "game.answer", text: "attack on titan" });
+  await ap[1].waitFor((v) => v.game.guesses.length === 1, "tip textem");
+  check(ap[1].view.game.guesses[0].title === "Attack on Titan", "tip napsaný textem se spároval");
+  ap[1].send({ t: "game.answer", animeId: ap[1].view.game.guesses[0].animeId });
+  await sleep(300);
+  check(ap[1].msgs.filter((m) => m.code === "bad_guess").length === 2, "stejný tip dvakrát nejde");
+  await solve(ap[1]);
+  await solve(am);
+  await am.waitFor((v) => v.game.stage === "reveal", "odhalení, když všichni skončili");
+  const lp5 = am.view.game.lastPoints;
+  const kubaT = ap[0].view.game.myTeamId;
+  check(am.view.game.reveal.solvedBy[0] === kubaT && lp5[kubaT] >= 250, `body: Kuba ${lp5[kubaT]} (první s bonusem)`);
+  am.send({ t: "game.next" });
+  await am.waitFor((v) => v.game.index === 1 && v.game.stage === "playing", "2. kolo");
+  check(am.view.game.guesses.length === 0, "nové kolo začíná bez tipů");
+  am.send({ t: "game.stop" });
+  await am.waitFor((v) => v.phase === "lobby", "lobby");
+
+  console.log("14) Animedle – společně");
+  am.send({ t: "game.start", settings: { game: "animedle", animedle: { mode: "coop", tiers: ["known"], rounds: 1, seconds: 120, maxGuesses: 12 } } });
+  await am.waitFor((v) => v.game?.kind === "animedle" && v.game.mode === "coop", "start společně");
+  ap[0].send({ t: "game.answer", animeId: knownIds[0] });
+  await ap[1].waitFor((v) => v.game.guesses.length === 1, "sdílený tip");
+  check(ap[1].view.game.guesses[0].by === "Kuba", "společně vidí všichni tipy všech");
+  for (const id of knownIds.slice(1)) {
+    if (ap[1].view.game.stage !== "playing") break;
+    const before = ap[1].view.game.guesses.length;
+    ap[1].send({ t: "game.answer", animeId: id });
+    await ap[1].waitFor((v) => v.game.guesses.length > before || v.game.stage !== "playing", "tip", 3000);
+  }
+  await am.waitFor((v) => v.game.stage === "reveal", "uhodnuto společně");
+  const lp6 = am.view.game.lastPoints;
+  const solver = am.view.game.reveal.solvedBy[0];
+  check(!!solver && lp6[solver] === 600 && Object.values(lp6).filter((x) => x === 150).length === 2, "kdo trefil 600, ostatní 150");
+  for (const p of [am, ...ap]) p.close();
+
   console.log(failures === 0 ? "\n🎉 Všechno prošlo" : `\n💥 ${failures} kontrol selhalo`);
   process.exit(failures === 0 ? 0 : 1);
 }
