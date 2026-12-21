@@ -419,3 +419,19 @@ input::placeholder { color: #6c6699; }
 .tv-dle .dle-cells { grid-template-columns: repeat(6, 1fr); }
 .tv-dle .dle-cell.genres { grid-column: auto; grid-column: span 6; }
 @media (min-width: 900px) { .page.room .dle-cells { grid-template-columns: repeat(6, 1fr); } .page.room .dle-cell.genres { grid-column: span 6; } }
+
+/* Souhrn "Co zatím víš" – drží se nahoře */
+.dle-summary { position: sticky; top: 52px; z-index: 4; display: flex; flex-direction: column; gap: 6px; padding: 10px; background: var(--ink); border: 2px solid var(--gold); border-radius: 12px; box-shadow: var(--hard-sm); }
+.dle-summary-head { display: flex; justify-content: space-between; align-items: baseline; color: var(--gold); }
+.dle-summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; align-items: start; }
+.dle-known { display: flex; flex-direction: column; padding: 4px 7px; border-radius: 8px; border: 2px solid var(--line); background: var(--night-deep); min-width: 0; }
+.dle-known.exact { background: var(--ok); color: var(--ink); border-color: var(--ink); }
+.dle-known.range { background: var(--gold); color: var(--ink); border-color: var(--ink); }
+.dle-known .dle-value { font-size: .85rem; }
+.dle-genres { display: flex; flex-wrap: wrap; gap: 4px 8px; font-weight: 800; font-size: .82rem; }
+.g-hit { color: var(--ok); }
+.g-miss { color: var(--muted); text-decoration: line-through; }
+.tv-dle-side { display: flex; flex-direction: column; gap: 12px; }
+.tv-dle .dle-summary { position: static; }
+.tv-dle .dle-summary-grid { grid-template-columns: 1fr 1fr; }
+@media (min-width: 900px) { .page.room .dle-summary-grid { grid-template-columns: repeat(6, 1fr); } }

@@ -76,6 +76,8 @@ export function AnimedleScreen({ view, conn }: { view: RoomView; conn: RoomConn 
         <span className="muted small">{coop ? "Společně" : "Závod"}</span>
       </div>
 
+      {g.stage === "playing" && <AnimedleSummary guesses={g.guesses} />}
+
       {g.stage === "playing" && (
         <>
           <Countdown deadline={g.deadline} remainingMs={g.remainingMs} durationMs={g.durationMs} now={conn.now} />
@@ -198,6 +200,96 @@ function AnimedleMasterBar({ g, conn }: { g: AnimedleView; conn: RoomConn }) {
           ✕
         </button>
       )}
+    </div>
+  );
+}
+
+// ---------- Souhrn "Co zatím víš" ----------
+
+type Known = { text: string; state: "exact" | "range" | "none" };
+
+function rangeOf(guesses: AnimedleGuess[], key: AnimedleCell["key"], unit = ""): Known {
+  let lo = -Infinity;
+  let hi = Infinity;
+  for (const g of guesses) {
+    const c = g.cells.find((x) => x.key === key);
+    if (!c || c.verdict === "unknown") continue;
+    if (c.lo !== undefined && c.lo !== null) lo = Math.max(lo, c.lo);
+    if (c.hi !== undefined && c.hi !== null) hi = Math.min(hi, c.hi);
+  }
+  if (lo === -Infinity && hi === Infinity) return { text: "?", state: "none" };
+  if (lo === hi) return { text: `${lo}${unit}`, state: "exact" };
+  if (lo === -Infinity) return { text: `≤ ${hi}${unit}`, state: "range" };
+  if (hi === Infinity) return { text: `≥ ${lo}${unit}`, state: "range" };
+  return { text: `${lo}–${hi}${unit}`, state: "range" };
+}
+
+function categoryOf(guesses: AnimedleGuess[], key: AnimedleCell["key"]): Known {
+  const no = new Set<string>();
+  for (const g of guesses) {
+    const c = g.cells.find((x) => x.key === key);
+    if (!c || !c.raw?.length) continue;
+    if (c.verdict === "match") return { text: `✓ ${c.raw.join(", ")}`, state: "exact" };
+    if (c.verdict === "miss") c.raw.forEach((r) => no.add(r));
+  }
+  if (!no.size) return { text: "?", state: "none" };
+  const list = [...no];
+  const shown = list.slice(-2).join(", ");
+  return { text: `není ${shown}${list.length > 2 ? ` +${list.length - 2}` : ""}`, state: "range" };
+}
+
+export function AnimedleSummary({ guesses }: { guesses: AnimedleGuess[] }) {
+  if (!guesses.length) return null;
+  const solved = guesses.find((g) => g.correct);
+  const hits = new Set<string>();
+  const misses = new Set<string>();
+  let allGenres: string[] | null = null;
+  for (const g of guesses) {
+    const c = g.cells.find((x) => x.key === "genres");
+    if (!c) continue;
+    c.hits?.forEach((x) => hits.add(x));
+    c.misses?.forEach((x) => misses.add(x));
+    if (c.verdict === "match") allGenres = c.hits ?? null;
+  }
+  const items: [string, Known][] = [
+    ["Rok", rangeOf(guesses, "year")],
+    ["Díly", rangeOf(guesses, "episodes")],
+    ["Hodnocení", rangeOf(guesses, "score", " %")],
+    ["Formát", categoryOf(guesses, "format")],
+    ["Studio", categoryOf(guesses, "studio")],
+    ["Předloha", categoryOf(guesses, "source")],
+  ];
+  return (
+    <div className="dle-summary">
+      <div className="dle-summary-head">
+        <b>{solved ? `✅ ${solved.title}` : "Co zatím víš"}</b>
+        <span className="muted small">z {guesses.length} tipů</span>
+      </div>
+      <div className="dle-summary-grid">
+        {items.map(([label, k]) => (
+          <div key={label} className={`dle-known ${k.state}`}>
+            <span className="dle-label">{label}</span>
+            <span className="dle-value">{k.text}</span>
+          </div>
+        ))}
+      </div>
+      <div className="dle-known genres">
+        <span className="dle-label">Žánry{allGenres ? " (všechny)" : ""}</span>
+        <span className="dle-genres">
+          {[...hits].map((x) => (
+            <span key={x} className="g-hit">
+              ✓ {x}
+            </span>
+          ))}
+          {!allGenres &&
+            [...misses].map((x) => (
+              <span key={x} className="g-miss">
+                ✗ {x}
+              </span>
+            ))}
+          {!hits.size && !misses.size && <span className="muted">?</span>}
+        </span>
+      </div>
     </div>
   );
 }

@@ -226,6 +226,12 @@ export interface AnimedleCell {
   value: string;
   verdict: AnimedleVerdict;
   arrow: "up" | "down" | null; // hledané anime má hodnotu vyšší / nižší
+  // Pro souhrn "Co zatím víš":
+  lo?: number | null; // čísla: hledaná hodnota je aspoň tolik
+  hi?: number | null; // ... a nejvýš tolik
+  raw?: string[]; // formát / studio / předloha: hodnoty tipu
+  hits?: string[]; // žánry, které hledané anime má
+  misses?: string[]; // žánry, které nemá
 }
 
 export interface AnimedleGuess {

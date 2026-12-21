@@ -7,7 +7,7 @@ import { joinUrl } from "./Lobby";
 import { SHAPES, teamStandings } from "./QuizScreen";
 import { Equalizer, OpeningReveal, TIER_NAME, openingStandings, teamLabel } from "./OpeningScreen";
 import { CharacterCard } from "./WhoAmIScreen";
-import { AnimedleHints, AnimedleReveal, GuessRow } from "./AnimedleScreen";
+import { AnimedleHints, AnimedleReveal, AnimedleSummary, GuessRow } from "./AnimedleScreen";
 import { isAudioUnlocked, unlockAudio, useOpeningAudio } from "../audio";
 
 export function TvScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
@@ -283,7 +283,10 @@ function TvAnimedle({ view, g, conn }: { view: RoomView; g: AnimedleView; conn: 
       )}
       {g.stage === "playing" && g.mode === "coop" && (
         <div className="tv-dle">
-          <AnimedleHints g={g} />
+          <div className="tv-dle-side">
+            <AnimedleSummary guesses={g.guesses} />
+            <AnimedleHints g={g} />
+          </div>
           <div className="dle-list">
             {[...g.guesses].reverse().map((x) => (
               <GuessRow key={x.animeId} g={x} showBy />

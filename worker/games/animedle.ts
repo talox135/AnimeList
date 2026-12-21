@@ -107,14 +107,13 @@ const SOURCE: Record<string, string> = {
 
 function numCell(key: AnimedleCell["key"], label: string, guess: number | null, target: number | null, closeWithin: number, fmt = (n: number) => String(n)): AnimedleCell {
   if (guess === null || target === null) return { key, label, value: guess === null ? "?" : fmt(guess), verdict: "unknown", arrow: null };
-  if (guess === target) return { key, label, value: fmt(guess), verdict: "match", arrow: null };
-  return {
-    key,
-    label,
-    value: fmt(guess),
-    verdict: Math.abs(guess - target) <= closeWithin ? "close" : "miss",
-    arrow: target > guess ? "up" : "down",
-  };
+  if (guess === target) return { key, label, value: fmt(guess), verdict: "match", arrow: null, lo: guess, hi: guess };
+  const close = Math.abs(guess - target) <= closeWithin;
+  const up = target > guess;
+  // Co z tipu plyne pro hledanou hodnotu (vč. "blízko" = do closeWithin).
+  const lo = up ? (close ? guess + 1 : guess + closeWithin + 1) : close ? guess - closeWithin : null;
+  const hi = up ? (close ? guess + closeWithin : null) : close ? guess - 1 : guess - closeWithin - 1;
+  return { key, label, value: fmt(guess), verdict: close ? "close" : "miss", arrow: up ? "up" : "down", lo, hi };
 }
 
 export function compare(g: Anime, t: Anime): AnimedleCell[] {
@@ -129,6 +128,7 @@ export function compare(g: Anime, t: Anime): AnimedleCell[] {
       value: g.format ? FORMAT[g.format] ?? g.format : "?",
       verdict: !g.format || !t.format ? "unknown" : g.format === t.format ? "match" : "miss",
       arrow: null,
+      raw: g.format ? [FORMAT[g.format] ?? g.format] : [],
     },
     numCell("episodes", "Díly", g.episodes, t.episodes, Math.max(2, Math.round((t.episodes ?? 0) * 0.25))),
     numCell("score", "Hodnocení", g.score, t.score, 3, (n) => `${n} %`),
@@ -138,6 +138,7 @@ export function compare(g: Anime, t: Anime): AnimedleCell[] {
       value: g.studios[0] ?? "?",
       verdict: !g.studios.length || !t.studios.length ? "unknown" : studioHit ? "match" : "miss",
       arrow: null,
+      raw: studioHit ? g.studios.filter((x) => t.studios.includes(x)) : g.studios,
     },
     {
       key: "source",
@@ -145,6 +146,7 @@ export function compare(g: Anime, t: Anime): AnimedleCell[] {
       value: g.source ? SOURCE[g.source] ?? g.source.toLowerCase() : "?",
       verdict: !g.source || !t.source ? "unknown" : g.source === t.source ? "match" : "miss",
       arrow: null,
+      raw: g.source ? [SOURCE[g.source] ?? g.source.toLowerCase()] : [],
     },
     {
       key: "genres",
@@ -152,6 +154,8 @@ export function compare(g: Anime, t: Anime): AnimedleCell[] {
       value: g.genres.map((x) => (t.genres.includes(x) ? `✓ ${x}` : x)).join(", ") || "?",
       verdict: sameGenres ? "match" : genreHits.length ? "partial" : "miss",
       arrow: null,
+      hits: genreHits,
+      misses: g.genres.filter((x) => !t.genres.includes(x)),
     },
   ];
 }
