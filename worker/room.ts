@@ -1,0 +1,667 @@
+// Jedna místnost = jeden Durable Object. Drží celý stav hry, WebSocket spojení
+// všech hráčů a sám se smaže, když všichni odejdou.
+import { DurableObject } from "cloudflare:workers";
+import {
+  AVATARS,
+  MAX_PLAYERS,
+  type ClientMsg,
+  type PauseInfo,
+  type Phase,
+  type PublicPlayer,
+  type Role,
+  type RoomView,
+  type ServerMsg,
+  type Standing,
+  type Team,
+  type TeamSize,
+} from "../shared/protocol";
+import { moveToTeam, normalizeTeams, shuffleTeams, type TeamsInput } from "./teams";
+import {
+  quizAddTime,
+  quizAllAnswered,
+  quizAnswer,
+  quizNext,
+  quizPause,
+  quizResume,
+  quizReveal,
+  quizView,
+  startQuiz,
+  type QuizState,
+} from "./games/quiz";
+
+export interface Env {
+  ROOM: DurableObjectNamespace<Room>;
+  CLEANUP_MS?: string; // jak dlouho počkat, než se prázdná místnost smaže
+  CLAIM_MS?: string; // po jak dlouhé nepřítomnosti mastera může roli převzít někdo jiný
+  TTL_MS?: string; // maximální životnost místnosti
+}
+
+interface Player {
+  id: string;
+  token: string;
+  name: string;
+  avatar: string;
+  role: Role;
+  score: number;
+  joinedAt: number;
+}
+
+type GameState = QuizState;
+
+interface RoomState {
+  code: string;
+  createdAt: number;
+  phase: Phase;
+  masterId: string | null;
+  masterAwaySince: number | null;
+  masterPlays: boolean;
+  players: Record<string, Player>;
+  teamSize: TeamSize;
+  teams: Team[];
+  paused: PauseInfo | null;
+  game: GameState | null;
+  emptySince: number | null;
+}
+
+interface Attachment {
+  playerId: string | null;
+}
+
+function token(): string {
+  const bytes = new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function cleanName(raw: unknown): string {
+  return String(raw ?? "")
+    .replace(/[\u0000-\u001f]/g, "")
+    .trim()
+    .slice(0, 20);
+}
+
+function cleanAvatar(raw: unknown): string {
+  const a = String(raw ?? "");
+  return AVATARS.includes(a) ? a : AVATARS[Math.floor(Math.random() * AVATARS.length)];
+}
+
+export class Room extends DurableObject<Env> {
+  private state: RoomState | null = null;
+
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    this.ensureTable();
+    this.state = this.load();
+    // Klient posílá "ping" každých pár sekund. Odpovídá runtime sám, aniž by budil objekt.
+    this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
+  }
+
+  // ---------- Úložiště ----------
+
+  private ensureTable() {
+    this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL)");
+  }
+
+  private load(): RoomState | null {
+    const rows = this.ctx.storage.sql.exec<{ v: string }>("SELECT v FROM kv WHERE k = 'state'").toArray();
+    return rows.length ? (JSON.parse(rows[0].v) as RoomState) : null;
+  }
+
+  private save() {
+    if (!this.state) return;
+    this.ensureTable();
+    this.ctx.storage.sql.exec(
+      "INSERT INTO kv (k, v) VALUES ('state', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v",
+      JSON.stringify(this.state),
+    );
+  }
+
+  private get cleanupMs() {
+    return Number(this.env.CLEANUP_MS ?? 15 * 60_000);
+  }
+  private get claimMs() {
+    return Number(this.env.CLAIM_MS ?? 60_000);
+  }
+  private get ttlMs() {
+    return Number(this.env.TTL_MS ?? 24 * 3600_000);
+  }
+
+  // ---------- RPC z Workeru ----------
+
+  async create(code: string, name: string, avatar: string): Promise<{ ok: true; token: string; playerId: string } | { ok: false }> {
+    if (this.state && this.state.phase !== "ended") return { ok: false };
+    const now = Date.now();
+    const master: Player = {
+      id: crypto.randomUUID().slice(0, 8),
+      token: token(),
+      name: cleanName(name) || "Master",
+      avatar: cleanAvatar(avatar),
+      role: "player",
+      score: 0,
+      joinedAt: now,
+    };
+    this.state = {
+      code,
+      createdAt: now,
+      phase: "lobby",
+      masterId: master.id,
+      masterAwaySince: now, // dokud se nepřipojí přes WebSocket
+      masterPlays: true,
+      players: { [master.id]: master },
+      teamSize: 1,
+      teams: [],
+      paused: null,
+      game: null,
+      emptySince: now,
+    };
+    this.refreshTeams();
+    this.save();
+    await this.scheduleAlarm();
+    return { ok: true, token: master.token, playerId: master.id };
+  }
+
+  async exists(): Promise<boolean> {
+    return !!this.state && this.state.phase !== "ended";
+  }
+
+  // ---------- WebSockety ----------
+
+  async fetch(request: Request): Promise<Response> {
+    if (request.headers.get("Upgrade") !== "websocket") {
+      return new Response("Expected WebSocket", { status: 426 });
+    }
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+    this.ctx.acceptWebSocket(server);
+    server.serializeAttachment({ playerId: null } satisfies Attachment);
+    if (!this.state || this.state.phase === "ended") {
+      this.sendTo(server, { t: "error", code: "room_not_found", message: "Místnost neexistuje nebo už skončila.", fatal: true });
+      server.close(4004, "room_not_found");
+    }
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer) {
+    if (typeof raw !== "string" || raw.length > 4096) return;
+    let msg: ClientMsg;
+    try {
+      msg = JSON.parse(raw);
+    } catch {
+      return;
+    }
+    if (!this.state || this.state.phase === "ended") {
+      this.sendTo(ws, { t: "error", code: "room_not_found", message: "Místnost neexistuje nebo už skončila.", fatal: true });
+      ws.close(4004, "room_not_found");
+      return;
+    }
+    const att = (ws.deserializeAttachment() as Attachment | null) ?? { playerId: null };
+
+    if (msg.t === "hello") {
+      await this.onHello(ws, msg);
+      return;
+    }
+    const player = att.playerId ? this.state.players[att.playerId] : undefined;
+    if (!player) {
+      this.sendTo(ws, { t: "error", code: "not_joined", message: "Nejdřív se připoj do místnosti." });
+      return;
+    }
+    await this.onAction(player, msg, ws);
+  }
+
+  async webSocketClose(ws: WebSocket, code: number) {
+    try {
+      if (code >= 1000 && code < 5000 && ![1004, 1005, 1006, 1015].includes(code)) ws.close(code, "bye");
+      else ws.close();
+    } catch {
+      /* už zavřeno */
+    }
+    await this.onDisconnect(ws);
+  }
+
+  async webSocketError(ws: WebSocket) {
+    await this.onDisconnect(ws);
+  }
+
+  // ---------- Alarm: konec kola, úklid, životnost ----------
+
+  async alarm() {
+    const s = this.state;
+    if (!s) return;
+    const now = Date.now();
+    if (now >= s.createdAt + this.ttlMs) {
+      await this.destroy();
+      return;
+    }
+    if (s.emptySince !== null && this.openSockets().length === 0 && now >= s.emptySince + this.cleanupMs) {
+      await this.destroy();
+      return;
+    }
+    if (s.game && s.game.stage === "question" && s.game.deadline !== null && now >= s.game.deadline) {
+      this.reveal();
+      this.save();
+      this.broadcast();
+    }
+    await this.scheduleAlarm();
+  }
+
+  private async scheduleAlarm() {
+    const s = this.state;
+    if (!s) return;
+    const times = [s.createdAt + this.ttlMs];
+    if (s.emptySince !== null) times.push(s.emptySince + this.cleanupMs);
+    if (s.game && s.game.stage === "question" && s.game.deadline !== null) times.push(s.game.deadline);
+    await this.ctx.storage.setAlarm(Math.max(Date.now() + 50, Math.min(...times)));
+  }
+
+  // ---------- Logika připojení ----------
+
+  private openSockets(exclude?: WebSocket): WebSocket[] {
+    return this.ctx.getWebSockets().filter((w) => w !== exclude && w.readyState === WebSocket.OPEN);
+  }
+
+  private connectedIds(exclude?: WebSocket): Set<string> {
+    const ids = new Set<string>();
+    for (const w of this.openSockets(exclude)) {
+      const a = w.deserializeAttachment() as Attachment | null;
+      if (a?.playerId) ids.add(a.playerId);
+    }
+    return ids;
+  }
+
+  private async onHello(ws: WebSocket, msg: Extract<ClientMsg, { t: "hello" }>) {
+    const s = this.state!;
+    const now = Date.now();
+    let player: Player | undefined;
+
+    // Klient si token generuje sám už při prvním připojení, takže opakované
+    // připojení (i před odpovědí serveru) nikdy nevytvoří dvojníka.
+    const given = typeof msg.token === "string" && /^[A-Za-z0-9-]{16,100}$/.test(msg.token) ? msg.token : null;
+    if (given) {
+      player = Object.values(s.players).find((p) => p.token === given);
+      if (!player && !msg.name && !msg.asScreen) {
+        this.sendTo(ws, { t: "error", code: "unknown_token", message: "Tohle zařízení v místnosti neznám, připoj se znovu.", fatal: true });
+        ws.close(4001, "unknown_token");
+        return;
+      }
+    }
+
+    if (!player) {
+      const playerCount = Object.values(s.players).filter((p) => p.role === "player").length;
+      if (msg.asScreen) {
+        player = { id: crypto.randomUUID().slice(0, 8), token: given ?? token(), name: "Obrazovka", avatar: "📺", role: "screen", score: 0, joinedAt: now };
+      } else {
+        if (playerCount >= MAX_PLAYERS) {
+          this.sendTo(ws, { t: "error", code: "full", message: "Místnost je plná.", fatal: true });
+          ws.close(4002, "full");
+          return;
+        }
+        let name = cleanName(msg.name);
+        if (!name) {
+          this.sendTo(ws, { t: "error", code: "bad_name", message: "Zadej přezdívku.", fatal: true });
+          ws.close(4003, "bad_name");
+          return;
+        }
+        const taken = new Set(Object.values(s.players).map((p) => p.name.toLowerCase()));
+        if (taken.has(name.toLowerCase())) {
+          let i = 2;
+          while (taken.has(`${name} ${i}`.toLowerCase())) i++;
+          name = `${name} ${i}`;
+        }
+        player = { id: crypto.randomUUID().slice(0, 8), token: given ?? token(), name, avatar: cleanAvatar(msg.avatar), role: "player", score: 0, joinedAt: now };
+      }
+      s.players[player.id] = player;
+    }
+
+    // Starší spojení stejného hráče (např. po obnovení stránky) zavřeme.
+    for (const other of this.ctx.getWebSockets()) {
+      if (other === ws) continue;
+      const a = other.deserializeAttachment() as Attachment | null;
+      if (a?.playerId === player.id) {
+        try {
+          other.close(4005, "replaced");
+        } catch {
+          /* nic */
+        }
+      }
+    }
+
+    ws.serializeAttachment({ playerId: player.id } satisfies Attachment);
+    s.emptySince = null;
+    if (player.id === s.masterId) s.masterAwaySince = null;
+    this.refreshTeams();
+    this.save();
+    this.sendTo(ws, { t: "welcome", token: player.token, playerId: player.id });
+    this.broadcast();
+    await this.scheduleAlarm();
+  }
+
+  private async onDisconnect(ws: WebSocket) {
+    const s = this.state;
+    if (!s || s.phase === "ended") return;
+    const a = ws.deserializeAttachment() as Attachment | null;
+    const connected = this.connectedIds(ws);
+    const now = Date.now();
+
+    if (a?.playerId && a.playerId === s.masterId && !connected.has(a.playerId)) {
+      s.masterAwaySince = now;
+      if (s.phase === "game" && !s.paused) this.pause("master_left");
+    }
+    if (this.openSockets(ws).length === 0) s.emptySince = now;
+    this.save();
+    this.broadcast(ws);
+    await this.scheduleAlarm();
+  }
+
+  // ---------- Akce hráčů ----------
+
+  private async onAction(player: Player, msg: ClientMsg, ws: WebSocket) {
+    const s = this.state!;
+    const now = Date.now();
+    const isMaster = player.id === s.masterId;
+    const masterOnly = () => {
+      if (!isMaster) this.sendTo(ws, { t: "error", code: "not_master", message: "Tohle může jen master." });
+      return isMaster;
+    };
+
+    switch (msg.t) {
+      case "profile": {
+        if (player.role !== "player") return;
+        const name = cleanName(msg.name);
+        if (name) player.name = name;
+        if (msg.avatar) player.avatar = cleanAvatar(msg.avatar);
+        this.refreshTeams();
+        break;
+      }
+      case "kick": {
+        if (!masterOnly()) return;
+        const target = s.players[msg.playerId];
+        if (!target || target.id === s.masterId) return;
+        for (const w of this.ctx.getWebSockets()) {
+          const a = w.deserializeAttachment() as Attachment | null;
+          if (a?.playerId === target.id) {
+            this.sendTo(w, { t: "kicked" });
+            try {
+              w.close(4006, "kicked");
+            } catch {
+              /* nic */
+            }
+          }
+        }
+        delete s.players[target.id];
+        this.refreshTeams();
+        break;
+      }
+      case "transferMaster": {
+        if (!masterOnly()) return;
+        const target = s.players[msg.playerId];
+        if (!target || target.role !== "player") return;
+        s.masterId = target.id;
+        s.masterAwaySince = this.connectedIds().has(target.id) ? null : now;
+        this.refreshTeams();
+        break;
+      }
+      case "claimMaster": {
+        if (player.role !== "player" || isMaster) return;
+        const masterOnline = s.masterId ? this.connectedIds().has(s.masterId) : false;
+        const awayLongEnough = s.masterAwaySince !== null && now - s.masterAwaySince >= this.claimMs;
+        if (masterOnline || !(awayLongEnough || !s.masterId)) {
+          this.sendTo(ws, { t: "error", code: "cannot_claim", message: "Mastera zatím převzít nejde." });
+          return;
+        }
+        s.masterId = player.id;
+        s.masterAwaySince = null;
+        this.refreshTeams();
+        break;
+      }
+      case "setMasterPlays": {
+        if (!masterOnly() || s.phase !== "lobby") return;
+        s.masterPlays = !!msg.value;
+        this.refreshTeams();
+        break;
+      }
+      case "teams.size": {
+        if (!masterOnly() || s.phase !== "lobby") return;
+        if (![1, 2, 3].includes(msg.size)) return;
+        s.teamSize = msg.size;
+        s.teams = shuffleTeams({ ...this.teamsInput(), teams: [] });
+        break;
+      }
+      case "teams.shuffle": {
+        if (!masterOnly() || s.phase !== "lobby") return;
+        s.teams = shuffleTeams(this.teamsInput());
+        break;
+      }
+      case "teams.move": {
+        if (!masterOnly() || s.phase !== "lobby") return;
+        if (!s.players[msg.playerId]) return;
+        s.teams = moveToTeam(this.teamsInput(), msg.playerId, msg.teamId);
+        break;
+      }
+      case "teams.lock": {
+        if (!masterOnly() || s.phase !== "lobby") return;
+        const t = s.teams.find((x) => x.id === msg.teamId);
+        if (t && s.teamSize > 1) t.locked = !!msg.locked;
+        break;
+      }
+      case "teams.rename": {
+        if (!masterOnly()) return;
+        const t = s.teams.find((x) => x.id === msg.teamId);
+        const name = cleanName(msg.name);
+        if (t && name && s.teamSize > 1) t.name = name;
+        break;
+      }
+      case "game.start": {
+        if (!masterOnly() || s.phase !== "lobby") return;
+        if (msg.settings?.game !== "quiz") return;
+        const q = msg.settings.quiz ?? { count: 5, seconds: 20 };
+        s.game = startQuiz({ count: Number(q.count) || 5, seconds: Number(q.seconds) || 20 }, now);
+        s.phase = "game";
+        s.paused = null;
+        break;
+      }
+      case "game.answer": {
+        const g = s.game;
+        if (!g || s.paused || player.role !== "player") return;
+        const teamId = this.teamOf(player.id);
+        if (!teamId) return;
+        if (!quizAnswer(g, teamId, player.id, Number(msg.choice), now)) return;
+        if (quizAllAnswered(g, this.activeTeamIds())) this.reveal();
+        break;
+      }
+      case "game.reveal": {
+        if (!masterOnly() || !s.game) return;
+        this.reveal();
+        break;
+      }
+      case "game.next": {
+        if (!masterOnly() || !s.game) return;
+        if (s.game.stage === "final") {
+          s.game = null;
+          s.phase = "lobby";
+          s.paused = null;
+          this.refreshTeams();
+        } else {
+          quizNext(s.game, now);
+        }
+        break;
+      }
+      case "game.addTime": {
+        if (!masterOnly() || !s.game) return;
+        quizAddTime(s.game, Number(msg.seconds) || 10, now);
+        break;
+      }
+      case "game.stop": {
+        if (!masterOnly() || !s.game) return;
+        s.game = null;
+        s.phase = "lobby";
+        s.paused = null;
+        this.refreshTeams();
+        break;
+      }
+      case "pause": {
+        if (!masterOnly() || s.phase !== "game" || s.paused) return;
+        this.pause("manual");
+        break;
+      }
+      case "resume": {
+        if (!masterOnly() || !s.paused) return;
+        s.paused = null;
+        if (s.game) quizResume(s.game, now);
+        break;
+      }
+      case "resetScores": {
+        if (!masterOnly() || s.phase !== "lobby") return;
+        for (const p of Object.values(s.players)) p.score = 0;
+        break;
+      }
+      case "endRoom": {
+        if (!masterOnly()) return;
+        await this.destroy();
+        return;
+      }
+      default:
+        return;
+    }
+    this.save();
+    this.broadcast();
+    await this.scheduleAlarm();
+  }
+
+  // ---------- Pomocné ----------
+
+  private pause(reason: PauseInfo["reason"]) {
+    const s = this.state!;
+    s.paused = { reason, since: Date.now() };
+    if (s.game) quizPause(s.game, Date.now());
+  }
+
+  private reveal() {
+    const s = this.state!;
+    if (!s.game || s.game.stage !== "question") return;
+    const points = quizReveal(s.game);
+    for (const [teamId, p] of Object.entries(points)) {
+      const team = s.teams.find((t) => t.id === teamId);
+      for (const id of team?.memberIds ?? []) {
+        const pl = s.players[id];
+        if (pl) pl.score += p;
+      }
+    }
+  }
+
+  private participantIds(): string[] {
+    const s = this.state!;
+    return Object.values(s.players)
+      .filter((p) => p.role === "player" && (s.masterPlays || p.id !== s.masterId))
+      .sort((a, b) => a.joinedAt - b.joinedAt)
+      .map((p) => p.id);
+  }
+
+  private teamsInput(): TeamsInput {
+    const s = this.state!;
+    const names: Record<string, string> = {};
+    for (const p of Object.values(s.players)) names[p.id] = p.name;
+    return { participantIds: this.participantIds(), names, size: s.teamSize, teams: s.teams };
+  }
+
+  private refreshTeams() {
+    const s = this.state!;
+    s.teams = normalizeTeams(this.teamsInput());
+  }
+
+  private teamOf(playerId: string): string | null {
+    return this.state!.teams.find((t) => t.memberIds.includes(playerId))?.id ?? null;
+  }
+
+  /** Týmy, které mají aspoň jednoho připojeného člena (na ty se čeká s odpovědí). */
+  private activeTeamIds(): string[] {
+    const connected = this.connectedIds();
+    return this.state!.teams.filter((t) => t.memberIds.some((id) => connected.has(id))).map((t) => t.id);
+  }
+
+  private standings(): Standing[] {
+    return Object.values(this.state?.players ?? {})
+      .filter((p) => p.role === "player")
+      .sort((a, b) => b.score - a.score)
+      .map((p) => ({ name: p.name, avatar: p.avatar, score: p.score }));
+  }
+
+  private async destroy() {
+    const standings = this.standings();
+    if (this.state) this.state.phase = "ended";
+    for (const w of this.ctx.getWebSockets()) {
+      this.sendTo(w, { t: "ended", standings });
+      try {
+        w.close(4000, "ended");
+      } catch {
+        /* nic */
+      }
+    }
+    this.state = null;
+    await this.ctx.storage.deleteAlarm();
+    await this.ctx.storage.deleteAll();
+  }
+
+  private sendTo(ws: WebSocket, msg: ServerMsg) {
+    try {
+      ws.send(JSON.stringify(msg));
+    } catch {
+      /* spojení už neexistuje */
+    }
+  }
+
+  private broadcast(exclude?: WebSocket) {
+    const connected = this.connectedIds(exclude);
+    for (const w of this.openSockets(exclude)) {
+      const a = w.deserializeAttachment() as Attachment | null;
+      if (!a?.playerId) continue;
+      this.sendTo(w, { t: "state", view: this.viewFor(a.playerId, connected) });
+    }
+  }
+
+  private viewFor(viewerId: string, connected: Set<string>): RoomView {
+    const s = this.state!;
+    const viewer = s.players[viewerId];
+    const isMaster = viewerId === s.masterId;
+    const teamIdOf = new Map<string, string>();
+    for (const t of s.teams) for (const id of t.memberIds) teamIdOf.set(id, t.id);
+
+    const players: PublicPlayer[] = Object.values(s.players)
+      .sort((a, b) => a.joinedAt - b.joinedAt)
+      .map((p) => ({
+        id: p.id,
+        name: p.name,
+        avatar: p.avatar,
+        role: p.role,
+        connected: connected.has(p.id),
+        isMaster: p.id === s.masterId,
+        score: p.score,
+        teamId: teamIdOf.get(p.id) ?? null,
+      }));
+
+    const nameOf = (id: string) => s.players[id]?.name ?? "?";
+    const game = s.game
+      ? quizView(s.game, {
+          myTeamId: viewer?.role === "player" ? teamIdOf.get(viewerId) ?? null : null,
+          showCorrect: isMaster && !s.masterPlays,
+          nameOf,
+        })
+      : null;
+
+    return {
+      code: s.code,
+      phase: s.phase,
+      serverNow: Date.now(),
+      me: viewer ? { id: viewer.id, role: viewer.role, name: viewer.name, avatar: viewer.avatar, isMaster } : null,
+      masterId: s.masterId,
+      masterConnected: !!s.masterId && connected.has(s.masterId),
+      masterAwaySince: s.masterAwaySince,
+      claimAfterMs: this.claimMs,
+      masterPlays: s.masterPlays,
+      players,
+      teamSize: s.teamSize,
+      teams: s.teams,
+      paused: s.paused,
+      game,
+    };
+  }
+}

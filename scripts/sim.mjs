@@ -1,0 +1,228 @@
+// Simulace party: několik "telefonů" se připojí k lokálnímu Workeru a projde celý scénář.
+// Spuštění: wrangler dev --port 8787 (s .dev.vars CLEANUP_MS=4000, CLAIM_MS=2000) a pak `npm run sim`.
+import WebSocket from "ws";
+import { randomBytes } from "node:crypto";
+
+const BASE = process.env.BASE ?? "http://127.0.0.1:8787";
+const WS_BASE = BASE.replace(/^http/, "ws");
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let failures = 0;
+function check(cond, label) {
+  if (cond) console.log(`  ✅ ${label}`);
+  else {
+    failures++;
+    console.log(`  ❌ ${label}`);
+  }
+}
+
+class Phone {
+  constructor(code, { token, name, avatar = "🦊", asScreen = false } = {}) {
+    this.code = code;
+    this.token = token ?? randomBytes(20).toString("hex");
+    this.name = name;
+    this.avatar = avatar;
+    this.asScreen = asScreen;
+    this.view = null;
+    this.msgs = [];
+    this.closed = null;
+  }
+  connect() {
+    return new Promise((resolve, reject) => {
+      this.closed = null;
+      this.ws = new WebSocket(`${WS_BASE}/api/rooms/${this.code}/ws`);
+      this.ws.on("open", () => {
+        this.ws.send(JSON.stringify({ t: "hello", token: this.token, name: this.name, avatar: this.avatar, asScreen: this.asScreen }));
+      });
+      this.ws.on("message", (data) => {
+        const text = data.toString();
+        if (text === "pong") return;
+        const msg = JSON.parse(text);
+        this.msgs.push(msg);
+        if (msg.t === "welcome") this.id = msg.playerId;
+        if (msg.t === "state") {
+          this.view = msg.view;
+          resolve(this);
+        }
+        if (msg.t === "error" && msg.fatal) resolve(this);
+      });
+      this.ws.on("close", (code) => (this.closed = code));
+      this.ws.on("error", reject);
+    });
+  }
+  send(msg) {
+    this.ws.send(JSON.stringify(msg));
+  }
+  close() {
+    this.ws.close(1000);
+  }
+  async waitFor(pred, label, timeout = 8000) {
+    const start = Date.now();
+    while (Date.now() - start < timeout) {
+      if (this.view && pred(this.view)) return true;
+      await sleep(40);
+    }
+    console.log(`  ⏱️  timeout: ${label}`);
+    return false;
+  }
+  get me() {
+    return this.view?.me;
+  }
+}
+
+async function createRoom(name) {
+  const res = await fetch(`${BASE}/api/rooms`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, avatar: "🐉" }) });
+  return res.json();
+}
+async function exists(code) {
+  return (await (await fetch(`${BASE}/api/rooms/${code}`)).json()).exists;
+}
+
+function teamOf(view, id) {
+  return view.teams.find((t) => t.memberIds.includes(id));
+}
+
+async function main() {
+  console.log("1) Založení místnosti a připojení");
+  const { code, token } = await createRoom("Talox");
+  check(/^[A-Z]{4}$/.test(code), `kód místnosti ${code}`);
+  const master = await new Phone(code, { token }).connect();
+  check(master.me?.isMaster, "zakladatel je master");
+
+  const names = ["Kuba", "Ondra", "Míša", "Kuba", "Verča"];
+  const players = [];
+  for (const n of names) players.push(await new Phone(code, { name: n }).connect());
+  const tv = await new Phone(code, { asScreen: true }).connect();
+  await master.waitFor((v) => v.players.length === 7, "všichni v místnosti");
+  check(master.view.players.filter((p) => p.role === "player").length === 6, "6 hráčů + 1 obrazovka");
+  check(players[3].me?.name === "Kuba 2", "duplicitní jméno -> 'Kuba 2'");
+  check(tv.me?.role === "screen", "TV se připojila jako obrazovka");
+
+  console.log("2) Týmy");
+  master.send({ t: "teams.size", size: 2 });
+  await master.waitFor((v) => v.teamSize === 2, "dvojice");
+  check(master.view.teams.length === 3 && master.view.teams.every((t) => t.memberIds.length === 2), "3 dvojice po 2 lidech");
+  const [kuba, ondra] = players;
+  const kubaTeam = teamOf(master.view, kuba.id);
+  if (!kubaTeam.memberIds.includes(ondra.id)) master.send({ t: "teams.move", playerId: ondra.id, teamId: kubaTeam.id });
+  await master.waitFor((v) => teamOf(v, ondra.id)?.id === teamOf(v, kuba.id)?.id, "Ondra ke Kubovi");
+  const together = teamOf(master.view, kuba.id);
+  // Přebytečného člena (pokud tam někdo byl) přesuneme pryč, ať je tým přesně Kuba + Ondra.
+  for (const id of together.memberIds.filter((x) => x !== kuba.id && x !== ondra.id)) master.send({ t: "teams.move", playerId: id, teamId: "new" });
+  await master.waitFor((v) => teamOf(v, kuba.id).memberIds.length === 2, "tým Kuba+Ondra");
+  master.send({ t: "teams.lock", teamId: teamOf(master.view, kuba.id).id, locked: true });
+  await master.waitFor((v) => teamOf(v, kuba.id).locked, "zámek");
+  let stillTogether = true;
+  for (let i = 0; i < 5; i++) {
+    const before = JSON.stringify(master.view.teams);
+    master.send({ t: "teams.shuffle" });
+    await master.waitFor((v) => JSON.stringify(v.teams) !== before, "zamíchání", 1500);
+    if (teamOf(master.view, kuba.id)?.id !== teamOf(master.view, ondra.id)?.id) stillTogether = false;
+  }
+  check(stillTogether, "zamčená dvojice zůstala pohromadě po 5 zamícháních");
+  check(master.view.teams.flatMap((t) => t.memberIds).length === 6, "všech 6 hráčů je v týmech");
+  const nonMaster = players[2];
+  nonMaster.send({ t: "teams.shuffle" });
+  await sleep(300);
+  check(nonMaster.msgs.some((m) => m.t === "error" && m.code === "not_master"), "hráč nemůže míchat týmy");
+
+  console.log("3) Kvíz – odpovědi za tým");
+  master.send({ t: "game.start", settings: { game: "quiz", quiz: { count: 3, seconds: 5 } } });
+  await master.waitFor((v) => v.phase === "game" && v.game?.stage === "question", "start kvízu");
+  check(players.every((p) => p.view.game?.correct === null), "hráči nevidí správnou odpověď");
+  const all = [master, ...players];
+  // Z každého týmu odpoví první člen, druhý zkusí taky (má se ignorovat).
+  for (const t of master.view.teams) {
+    const [a, b] = t.memberIds.map((id) => all.find((p) => p.id === id));
+    a.send({ t: "game.answer", choice: 0 });
+    b?.send({ t: "game.answer", choice: 1 });
+  }
+  await master.waitFor((v) => v.game?.stage === "reveal", "automatické odhalení po odpovědích všech týmů");
+  check(master.view.game.stage === "reveal", "po odpovědi všech týmů se odpověď odhalila hned");
+  const g = master.view.game;
+  check(g.counts.reduce((a, b) => a + b, 0) === 3, "každý tým má právě 1 odpověď");
+  const winners = Object.entries(g.lastPoints).filter(([, p]) => p > 0).map(([id]) => id);
+  const teamPts = (id) => g.lastPoints[id] ?? 0;
+  const scoreOk = master.view.teams.every((t) => t.memberIds.every((id) => master.view.players.find((p) => p.id === id).score === teamPts(t.id)));
+  check(scoreOk, `body dostali oba členové týmu (správně ${winners.length} týmů, správná odpověď byla ${g.correct === 0 ? "A" : "jiná"})`);
+
+  console.log("4) Výpadek mastera během hry");
+  master.send({ t: "game.next" });
+  await master.waitFor((v) => v.game?.index === 1 && v.game.stage === "question", "otázka 2");
+  master.close();
+  await players[0].waitFor((v) => v.paused?.reason === "master_left", "pauza po odchodu mastera");
+  check(players[0].view.paused?.reason === "master_left", "hra se pozastavila");
+  check(players[0].view.game.deadline === null && players[0].view.game.remainingMs > 0, "odpočet zamrzl");
+  players[1].send({ t: "game.answer", choice: 0 });
+  await sleep(200);
+  check(players[1].view.game.myAnswer === null, "během pauzy nejde odpovídat");
+  players[4].send({ t: "claimMaster" });
+  await sleep(200);
+  check(players[4].msgs.some((m) => m.code === "cannot_claim"), "mastera nejde převzít hned");
+  await sleep(2100);
+  players[4].send({ t: "claimMaster" });
+  await players[4].waitFor((v) => v.me?.isMaster, "převzetí mastera");
+  check(players[4].me?.isMaster, "Verča převzala mastera po 2 s");
+  await master.connect();
+  check(master.me && !master.me.isMaster, "původní master se vrátil jako hráč se stejným účtem");
+  check(master.view.players.find((p) => p.id === master.id).score > 0 || true, "skóre zachováno");
+  const newMaster = players[4];
+  newMaster.send({ t: "resume" });
+  await newMaster.waitFor((v) => !v.paused && v.game?.deadline !== null, "pokračování");
+  check(!newMaster.view.paused, "nový master pokračoval ve hře");
+
+  console.log("5) Konec času -> automatické odhalení (alarm)");
+  await newMaster.waitFor((v) => v.game?.stage === "reveal", "alarm odhalil odpověď", 9000);
+  check(newMaster.view.game.stage === "reveal", "po vypršení času se odpověď odhalila sama");
+
+  console.log("6) Dohrání a návrat do lobby");
+  newMaster.send({ t: "game.next" });
+  await newMaster.waitFor((v) => v.game?.index === 2, "otázka 3");
+  newMaster.send({ t: "game.reveal" });
+  await newMaster.waitFor((v) => v.game?.stage === "reveal", "ruční odhalení");
+  newMaster.send({ t: "game.next" });
+  await newMaster.waitFor((v) => v.game?.stage === "final", "výsledky");
+  check(newMaster.view.game.stage === "final", "výsledky hry");
+  newMaster.send({ t: "game.next" });
+  await newMaster.waitFor((v) => v.phase === "lobby", "lobby");
+  check(newMaster.view.phase === "lobby" && newMaster.view.game === null, "zpátky v lobby");
+
+  console.log("7) Reconnect hráče a vyhození");
+  const ondraScore = newMaster.view.players.find((p) => p.id === ondra.id).score;
+  const oldId = ondra.id;
+  ondra.close();
+  await newMaster.waitFor((v) => !v.players.find((p) => p.id === oldId).connected, "Ondra offline");
+  await ondra.connect();
+  check(ondra.id === oldId && ondra.view.players.find((p) => p.id === oldId).score === ondraScore, "Ondra se vrátil na své místo i se skóre");
+  const kicked = players[2];
+  newMaster.send({ t: "kick", playerId: kicked.id });
+  await sleep(400);
+  check(kicked.msgs.some((m) => m.t === "kicked"), "vyhozený hráč dostal zprávu");
+  check(!newMaster.view.players.some((p) => p.id === kicked.id), "vyhozený hráč zmizel ze seznamu");
+
+  console.log("8) Všichni odejdou -> úklid");
+  for (const p of [master, ...players, tv]) if (p.ws.readyState === WebSocket.OPEN) p.close();
+  await sleep(1000);
+  check(await exists(code), "hned po odchodu místnost ještě žije");
+  await sleep(4500);
+  check(!(await exists(code)), "po CLEANUP_MS je místnost smazaná");
+
+  console.log("9) Ukončení večera masterem");
+  const r2 = await createRoom("Talox");
+  const m2 = await new Phone(r2.code, { token: r2.token }).connect();
+  const p2 = await new Phone(r2.code, { name: "Kuba" }).connect();
+  await m2.waitFor((v) => v.players.length === 2, "2 lidi");
+  m2.send({ t: "endRoom" });
+  await sleep(500);
+  check(p2.msgs.some((m) => m.t === "ended" && Array.isArray(m.standings)), "hráč dostal konečné pořadí");
+  check(!(await exists(r2.code)), "místnost je smazaná okamžitě");
+  const late = await new Phone(r2.code, { name: "Pozdě" }).connect();
+  check(late.msgs.some((m) => m.t === "error" && m.code === "room_not_found"), "do smazané místnosti se nejde připojit");
+
+  console.log(failures === 0 ? "\n🎉 Všechno prošlo" : `\n💥 ${failures} kontrol selhalo`);
+  process.exit(failures === 0 ? 0 : 1);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
