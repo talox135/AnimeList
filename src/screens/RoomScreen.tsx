@@ -8,6 +8,7 @@ import { QuizScreen } from "./QuizScreen";
 import { OpeningScreen } from "./OpeningScreen";
 import { WhoAmIScreen } from "./WhoAmIScreen";
 import { AnimedleScreen } from "./AnimedleScreen";
+import { KrillionScreen } from "./KrillionScreen";
 import { TvScreen } from "./TvScreen";
 import type { RoomView } from "../../shared/protocol";
 import type { RoomConn } from "../net";
@@ -109,6 +110,8 @@ export function RoomScreen({ code, asScreen }: { code: string; asScreen: boolean
           <WhoAmIScreen view={view} conn={conn} />
         ) : view.game.kind === "animedle" ? (
           <AnimedleScreen view={view} conn={conn} />
+        ) : view.game.kind === "krillion" ? (
+          <KrillionScreen view={view} conn={conn} />
         ) : (
           <QuizScreen view={view} conn={conn} />
         )

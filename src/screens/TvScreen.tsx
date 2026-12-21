@@ -1,5 +1,5 @@
 // Velká obrazovka (notebook / TV). Jen ukazuje, nic se na ní neklikat nemusí.
-import type { AnimedleView, OpeningView, QuizView, RoomView, WhoAmIView } from "../../shared/protocol";
+import type { AnimedleView, KrillionView, OpeningView, QuizView, RoomView, WhoAmIView } from "../../shared/protocol";
 import type { RoomConn } from "../net";
 import { useTicker } from "../net";
 import { ConnBadge, Countdown, Logo, Podium, Qr } from "../components/ui";
@@ -8,6 +8,7 @@ import { SHAPES, teamStandings } from "./QuizScreen";
 import { Equalizer, OpeningReveal, TIER_NAME, openingStandings, teamLabel } from "./OpeningScreen";
 import { CharacterCard } from "./WhoAmIScreen";
 import { AnimedleHints, AnimedleReveal, AnimedleSummary, GuessRow } from "./AnimedleScreen";
+import { KrillionResults } from "./KrillionScreen";
 import { isAudioUnlocked, unlockAudio, useOpeningAudio } from "../audio";
 
 export function TvScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
@@ -16,6 +17,7 @@ export function TvScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
   const g = view.game?.kind === "quiz" ? (view.game as QuizView) : null;
   const whoami = view.game?.kind === "whoami" && view.phase === "game" ? (view.game as WhoAmIView) : null;
   const animedle = view.game?.kind === "animedle" && view.phase === "game" ? (view.game as AnimedleView) : null;
+  const krillion = view.game?.kind === "krillion" && view.phase === "game" ? (view.game as KrillionView) : null;
 
   return (
     <main className="tv">
@@ -26,8 +28,9 @@ export function TvScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
       {opening && <TvOpening view={view} g={opening} conn={conn} />}
       {whoami && <TvWhoAmI view={view} g={whoami} conn={conn} />}
       {animedle && <TvAnimedle view={view} g={animedle} conn={conn} />}
+      {krillion && <TvKrillion view={view} g={krillion} conn={conn} />}
 
-      {!opening && !whoami && !animedle && (!g || view.phase !== "game") && (
+      {!opening && !whoami && !animedle && !krillion && (!g || view.phase !== "game") && (
         <div className="tv-lobby">
           <div>
             <Logo />
@@ -294,6 +297,35 @@ function TvAnimedle({ view, g, conn }: { view: RoomView; g: AnimedleView; conn: 
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function TvKrillion({ view, g, conn }: { view: RoomView; g: KrillionView; conn: RoomConn }) {
+  if (g.stage === "final") {
+    return (
+      <div className="tv-final">
+        <Podium rows={openingStandings(view, g)} title="🏆 Výsledky: Anime Krillion" />
+      </div>
+    );
+  }
+  return (
+    <div className="tv-quiz tv-krillion">
+      <div className="tv-head">
+        <span className="q-index">
+          {g.index + 1}
+          <span>/{g.total}</span>
+        </span>
+        <span>🦐 Anime Krillion</span>
+      </div>
+      {g.stage === "question" && <Countdown big deadline={g.deadline} remainingMs={g.remainingMs} durationMs={g.durationMs} now={conn.now} />}
+      <div className="k-prompt k-big">{g.prompt}</div>
+      {g.stage === "question" && (
+        <div className="tv-answered">
+          Odpovědělo {g.answeredTeamIds.length}/{view.teams.length}
+        </div>
+      )}
+      {g.stage === "reveal" && g.reveal && <KrillionResults view={view} g={g} big />}
     </div>
   );
 }

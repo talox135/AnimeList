@@ -16,6 +16,19 @@ import {
   type OpeningState,
 } from "./opening";
 import {
+  krillionAccept,
+  krillionAddTime,
+  krillionAllAnswered,
+  krillionAnswer,
+  krillionDeadline,
+  krillionNext,
+  krillionPause,
+  krillionResume,
+  krillionReveal,
+  krillionView,
+  type KrillionState,
+} from "./krillion";
+import {
   animedleAddTime,
   animedleDeadline,
   animedleGuess,
@@ -53,7 +66,7 @@ import {
   type QuizState,
 } from "./quiz";
 
-export type GameState = QuizState | OpeningState | WhoAmIState | AnimedleState;
+export type GameState = QuizState | OpeningState | WhoAmIState | AnimedleState | KrillionState;
 
 export interface ViewContext {
   myTeamId: string | null;
@@ -69,6 +82,7 @@ export function gameDeadline(g: GameState): number | null {
   if (g.kind === "opening") return openingDeadline(g);
   if (g.kind === "whoami") return whoamiDeadline(g);
   if (g.kind === "animedle") return animedleDeadline(g);
+  if (g.kind === "krillion") return krillionDeadline(g);
   return g.stage === "question" ? g.deadline : null;
 }
 
@@ -84,6 +98,7 @@ export function gamePause(g: GameState, now: number) {
   if (g.kind === "opening") openingPause(g, now);
   else if (g.kind === "whoami") whoamiPause(g, now);
   else if (g.kind === "animedle") animedlePause(g, now);
+  else if (g.kind === "krillion") krillionPause(g, now);
   else quizPause(g, now);
 }
 
@@ -91,6 +106,7 @@ export function gameResume(g: GameState, now: number) {
   if (g.kind === "opening") openingResume(g, now);
   else if (g.kind === "whoami") whoamiResume(g, now);
   else if (g.kind === "animedle") animedleResume(g, now);
+  else if (g.kind === "krillion") krillionResume(g, now);
   else quizResume(g, now);
 }
 
@@ -98,12 +114,14 @@ export function gameAddTime(g: GameState, seconds: number, now: number) {
   if (g.kind === "opening") openingAddTime(g, seconds, now);
   else if (g.kind === "whoami") whoamiAddTime(g, seconds, now);
   else if (g.kind === "animedle") animedleAddTime(g, seconds, now);
+  else if (g.kind === "krillion") krillionAddTime(g, seconds, now);
   else quizAddTime(g, seconds, now);
 }
 
 export function gameAnswer(g: GameState, teamId: string, playerId: string, msg: Extract<ClientMsg, { t: "game.answer" }>, now: number): boolean {
   if (g.kind === "opening") return openingAnswer(g, teamId, playerId, msg, now);
   if (g.kind === "whoami" || g.kind === "animedle") return false;
+  if (g.kind === "krillion") return krillionAnswer(g, teamId, playerId, msg, now);
   return quizAnswer(g, teamId, playerId, Number(msg.choice), now);
 }
 
@@ -116,6 +134,7 @@ export function gameAllAnswered(g: GameState, activeTeamIds: string[]): boolean 
   if (g.kind === "opening") return openingAllAnswered(g, activeTeamIds);
   if (g.kind === "whoami") return whoamiRoundOver(g, activeTeamIds);
   if (g.kind === "animedle") return animedleRoundOver(g, activeTeamIds);
+  if (g.kind === "krillion") return krillionAllAnswered(g, activeTeamIds);
   return quizAllAnswered(g, activeTeamIds);
 }
 
@@ -142,6 +161,7 @@ export function gameReveal(g: GameState): Record<string, number> {
   if (g.kind === "opening") return openingReveal(g);
   if (g.kind === "whoami") return whoamiReveal(g);
   if (g.kind === "animedle") return animedleReveal(g);
+  if (g.kind === "krillion") return krillionReveal(g);
   return quizReveal(g);
 }
 
@@ -152,6 +172,7 @@ export function gameAccept(g: GameState, teamId: string): Record<string, number>
     return d ? { [teamId]: d } : {};
   }
   if (g.kind === "whoami") return whoamiAccept(g, teamId);
+  if (g.kind === "krillion") return krillionAccept(g, teamId);
   return {};
 }
 
@@ -163,6 +184,7 @@ export function gameNext(g: GameState, now: number) {
   if (g.kind === "opening") openingNext(g, now);
   else if (g.kind === "whoami") whoamiNext(g, now);
   else if (g.kind === "animedle") animedleNext(g, now);
+  else if (g.kind === "krillion") krillionNext(g, now);
   else quizNext(g, now);
 }
 
@@ -172,6 +194,7 @@ export function gameView(g: GameState, ctx: ViewContext): GameView {
   }
   if (g.kind === "whoami") return whoamiView(g, { myTeamId: ctx.myTeamId, isScreen: ctx.isScreen });
   if (g.kind === "animedle") return animedleView(g, { myTeamId: ctx.myTeamId, isScreen: ctx.isScreen, nameOf: ctx.nameOf });
+  if (g.kind === "krillion") return krillionView(g, { myTeamId: ctx.myTeamId, nameOf: ctx.nameOf });
   return quizView(g, { myTeamId: ctx.myTeamId, showCorrect: ctx.isMaster && !ctx.masterPlays, nameOf: ctx.nameOf });
 }
 

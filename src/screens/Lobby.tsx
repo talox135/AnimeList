@@ -7,7 +7,6 @@ import { Card, PlayerChip, Podium, Qr } from "../components/ui";
 type Tab = "game" | "teams" | "people" | "evening";
 
 const UPCOMING = [
-  { icon: "🦐", name: "Anime Krillion" },
   { icon: "😀", name: "Emoji kvíz" },
   { icon: "👤", name: "Odhalovačka" },
   { icon: "⚔️", name: "Anime War" },
@@ -102,7 +101,7 @@ export function Lobby({ view, conn }: { view: RoomView; conn: RoomConn }) {
   );
 }
 
-type GameId = "opening" | "whoami" | "animedle" | "quiz";
+type GameId = "opening" | "whoami" | "animedle" | "krillion" | "quiz";
 
 function GamePicker({ conn }: { conn: RoomConn }) {
   const [open, setOpen] = useState<GameId>("opening");
@@ -116,6 +115,9 @@ function GamePicker({ conn }: { conn: RoomConn }) {
       </GameCard>
       <GameCard id="animedle" open={open} setOpen={setOpen} icon="🔍" name="Animedle" desc="Hádáte tajné anime. Každý tip ukáže, jestli je hledané novější, lepší, delší… jako Wordle.">
         <AnimedleSettingsForm conn={conn} />
+      </GameCard>
+      <GameCard id="krillion" open={open} setOpen={setOpen} icon="🦐" name="Anime Krillion" desc="Zadání typu „anime od studia MAPPA“. Platí cokoli správného, ale čím vzácnější, tím víc bodů.">
+        <KrillionSettingsForm conn={conn} />
       </GameCard>
       <GameCard id="quiz" open={open} setOpen={setOpen} icon="❓" name="Zkušební kvíz" desc="Pár anime otázek se 4 možnostmi. Na otestování, že všechno funguje.">
         <QuizSettingsForm conn={conn} />
@@ -304,6 +306,34 @@ function OpeningSettingsForm({ conn }: { conn: RoomConn }) {
         onClick={() => conn.send({ t: "game.start", settings: { game: "opening", opening: st } })}
       >
         ▶ Spustit ({index ? `${Math.min(st.rounds, pool)} kol z ${pool} anime` : "…"})
+      </button>
+    </div>
+  );
+}
+
+function KrillionSettingsForm({ conn }: { conn: RoomConn }) {
+  const [prompts, setPrompts] = useState(7);
+  const [seconds, setSeconds] = useState(25);
+  return (
+    <div className="settings">
+      <div className="k-tiers-info">
+        <span className="k-tier t0">🦐 Plankton 100</span>
+        <span className="k-tier t1">🐟 Hejno 300</span>
+        <span className="k-tier t2">🐠 Vzácné 600</span>
+        <span className="k-tier t3">🦑 Hlubina 850</span>
+        <span className="k-tier t4">🐋 Jeden z krillionu 1000</span>
+      </div>
+      <span className="muted small">Stejná odpověď od víc týmů = všem o stupeň méně. Anime mimo naši databázi schvaluješ ty (✔ = hlubina).</span>
+      <div className="setting">
+        Počet zadání
+        <Pills value={prompts} options={[5, 7, 10].map((n) => ({ v: n, label: `${n}` }))} onChange={setPrompts} />
+      </div>
+      <div className="setting">
+        Čas na odpověď
+        <Pills value={seconds} options={[20, 25, 35, 45].map((n) => ({ v: n, label: `${n} s` }))} onChange={setSeconds} />
+      </div>
+      <button className="btn primary wide" onClick={() => conn.send({ t: "game.start", settings: { game: "krillion", krillion: { prompts, seconds } } })}>
+        ▶ Spustit
       </button>
     </div>
   );

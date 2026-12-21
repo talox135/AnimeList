@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { UpdateBanner } from "./components/UpdateBanner";
 import { Home } from "./screens/Home";
 import { RoomScreen } from "./screens/RoomScreen";
 
@@ -17,6 +18,10 @@ export function App() {
   }, []);
 
   const route = parsePath(path);
-  if (route.kind === "room") return <RoomScreen key={`${route.code}-${route.screen}`} code={route.code} asScreen={route.screen} />;
-  return <Home />;
+  return (
+    <>
+      {route.kind === "room" ? <RoomScreen key={`${route.code}-${route.screen}`} code={route.code} asScreen={route.screen} /> : <Home />}
+      <UpdateBanner />
+    </>
+  );
 }

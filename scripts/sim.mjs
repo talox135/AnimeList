@@ -419,6 +419,48 @@ async function main() {
   check(!!solver && lp6[solver] === 600 && Object.values(lp6).filter((x) => x === 150).length === 2, "kdo trefil 600, ostatní 150");
   for (const p of [am, ...ap]) p.close();
 
+  console.log("15) Anime Krillion");
+  const r6 = await createRoom("Talox");
+  const km = await new Phone(r6.code, { token: r6.token }).connect();
+  const kp = [];
+  for (const n of ["Kuba", "Mikey", "Bully"]) kp.push(await new Phone(r6.code, { name: n }).connect());
+  await km.waitFor((v) => v.players.length === 4, "4 lidi");
+  km.send({ t: "game.start", settings: { game: "krillion", krillion: { prompts: 3, seconds: 12 } } });
+  await km.waitFor((v) => v.game?.kind === "krillion" && v.game.stage === "question", "start");
+  check(km.view.game.total === 3 && km.view.game.prompt.length > 5, `zadání: „${km.view.game.prompt}“`);
+  const X = idx.anime[0].id;
+  const Y = idx.anime[1].id;
+  kp[0].send({ t: "game.answer", animeId: X });
+  kp[1].send({ t: "game.answer", animeId: X });
+  kp[2].send({ t: "game.answer", text: "Uplne vymyslene anime ktere neexistuje" });
+  km.send({ t: "game.answer", animeId: Y });
+  await km.waitFor((v) => v.game.stage === "reveal", "vyhodnocení po odpovědích všech");
+  const tOf = (p) => p.view.game.myTeamId;
+  const res = () => km.view.game.reveal.results;
+  const rOf = (p) => res().find((x) => x.teamId === tOf(p));
+  check(rOf(kp[2]).status === "pending" && rOf(kp[2]).points === 0, "anime mimo databázi čeká na mastera (0 bodů)");
+  for (const p of [kp[0], kp[1]]) {
+    if (rOf(p).status !== "valid") {
+      km.send({ t: "game.accept", teamId: tOf(p) });
+      await km.waitFor(() => rOf(p).status === "valid", "uznání");
+    }
+  }
+  check(rOf(kp[0]).dupes === 1 && rOf(kp[1]).dupes === 1, "stejná odpověď u dvou hráčů je označená");
+  check(rOf(kp[0]).points === rOf(kp[1]).points && rOf(kp[0]).points <= 850, `oba dostali stejně a o stupeň míň (${rOf(kp[0]).points})`);
+  const bullyBefore = km.view.players.find((p) => p.id === kp[2].id).score;
+  km.send({ t: "game.accept", teamId: tOf(kp[2]) });
+  await km.waitFor(() => rOf(kp[2]).status === "valid", "schváleno");
+  check(rOf(kp[2]).points === 850 && km.view.players.find((p) => p.id === kp[2].id).score === bullyBefore + 850, "master schválil neznámé anime = hlubina 850");
+  km.send({ t: "game.accept", teamId: tOf(kp[2]) });
+  await km.waitFor(() => rOf(kp[2]).status === "invalid", "zamítnuto");
+  check(rOf(kp[2]).points === 0, "a zase zamítl = 0");
+  check(!!km.view.game.reveal.krillion && km.view.game.reveal.common.length === 3, `ukázáno: jeden z krillionu = ${km.view.game.reveal.krillion}`);
+  km.send({ t: "game.next" });
+  await km.waitFor((v) => v.game.index === 1 && v.game.stage === "question", "2. zadání");
+  await km.waitFor((v) => v.game.stage === "reveal", "konec času", 16000);
+  check(res().every((x) => x.status === "none" && x.points === 0), "bez odpovědí po vypršení času 0 bodů");
+  for (const p of [km, ...kp]) p.close();
+
   console.log(failures === 0 ? "\n🎉 Všechno prošlo" : `\n💥 ${failures} kontrol selhalo`);
   process.exit(failures === 0 ? 0 : 1);
 }

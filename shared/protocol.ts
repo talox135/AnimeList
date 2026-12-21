@@ -3,7 +3,7 @@
 export type Role = "player" | "screen";
 export type Phase = "lobby" | "game" | "ended";
 export type TeamSize = 1 | 2 | 3;
-export type GameKind = "quiz" | "opening" | "whoami" | "animedle";
+export type GameKind = "quiz" | "opening" | "whoami" | "animedle" | "krillion";
 
 export interface PublicPlayer {
   id: string;
@@ -263,7 +263,52 @@ export interface AnimedleView {
   gameScores: Record<string, number>;
 }
 
-export type GameView = QuizView | OpeningView | WhoAmIView | AnimedleView;
+// ---------- Anime Krillion ----------
+
+export interface KrillionSettings {
+  prompts: number; // počet zadání
+  seconds: number;
+}
+
+export const DEFAULT_KRILLION: KrillionSettings = { prompts: 7, seconds: 25 };
+
+export const KRILLION_TIERS = ["Plankton", "Hejno", "Vzácné", "Hlubina", "Jeden z krillionu"] as const;
+export const KRILLION_POINTS = [100, 300, 600, 850, 1000] as const;
+
+export interface KrillionResult {
+  teamId: string;
+  label: string | null;
+  by: string | null;
+  status: "valid" | "invalid" | "pending" | "none"; // pending = anime mimo naši databázi, rozhodne master
+  overridden: boolean;
+  tier: number | null; // index do KRILLION_TIERS
+  dupes: number; // kolik dalších týmů dalo stejnou odpověď
+  points: number;
+}
+
+export interface KrillionView {
+  kind: "krillion";
+  stage: "question" | "reveal" | "final";
+  index: number;
+  total: number;
+  prompt: string;
+  durationMs: number;
+  deadline: number | null;
+  remainingMs: number | null;
+  myTeamId: string | null;
+  myAnswer: { label: string; by: string } | null;
+  answeredTeamIds: string[];
+  reveal: {
+    results: KrillionResult[];
+    krillion: string | null; // ta nejvzácnější platná odpověď z naší databáze
+    common: string[]; // nejběžnější odpovědi (plankton)
+    validCount: number;
+  } | null;
+  lastPoints: Record<string, number> | null;
+  gameScores: Record<string, number>;
+}
+
+export type GameView = QuizView | OpeningView | WhoAmIView | AnimedleView | KrillionView;
 
 export interface GameStartSettings {
   game: GameKind;
@@ -271,6 +316,7 @@ export interface GameStartSettings {
   opening?: Partial<OpeningSettings>;
   whoami?: Partial<WhoAmISettings>;
   animedle?: Partial<AnimedleSettings>;
+  krillion?: Partial<KrillionSettings>;
 }
 
 /** Zjednodušený seznam anime pro našeptávač a nastavení (GET /api/anime). */

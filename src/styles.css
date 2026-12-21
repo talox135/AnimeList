@@ -435,3 +435,25 @@ input::placeholder { color: #6c6699; }
 .tv-dle .dle-summary { position: static; }
 .tv-dle .dle-summary-grid { grid-template-columns: 1fr 1fr; }
 @media (min-width: 900px) { .page.room .dle-summary-grid { grid-template-columns: repeat(6, 1fr); } }
+
+/* ---------- Nová verze ---------- */
+.update-banner { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 50; background: var(--sky); color: var(--ink); font-weight: 800; border: 2px solid var(--ink); border-radius: 999px; padding: 8px 16px; box-shadow: var(--hard-sm); max-width: calc(100vw - 24px); }
+
+/* ---------- Anime Krillion ---------- */
+.k-prompt { font-family: var(--display); font-size: 1.6rem; line-height: 1.2; text-align: center; padding: 18px 14px; background: var(--ink); color: var(--paper); border-radius: 14px; box-shadow: var(--hard); transform: rotate(-.8deg); text-wrap: balance; }
+.k-prompt.k-big { font-size: clamp(2.2rem, 4vw, 3.6rem); padding: 4vh 3vw; }
+.k-tier { display: inline-block; font-size: .78rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; border: 2px solid var(--ink); color: var(--ink); white-space: nowrap; }
+.k-tier.t0 { background: #c9c3ea; }
+.k-tier.t1 { background: var(--sky); }
+.k-tier.t2 { background: var(--ok); }
+.k-tier.t3 { background: #b580ff; }
+.k-tier.t4 { background: var(--gold); }
+.k-tiers-info { display: flex; flex-wrap: wrap; gap: 6px; }
+.k-facts { display: flex; flex-direction: column; gap: 6px; padding: 12px; background: var(--ink); border-radius: 12px; box-shadow: var(--hard-sm); }
+.k-facts > div { display: flex; flex-direction: column; }
+.k-krill { font-family: var(--display); font-weight: 400; color: var(--gold); font-size: 1.15rem; }
+.k-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 2px; }
+.k-dupe { font-size: .78rem; font-weight: 800; color: var(--bad); }
+.k-row.invalid, .k-row.none { opacity: .7; }
+.k-reveal.big .results { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 1100px; margin: 0 auto; width: 100%; }
+.k-reveal.big .k-facts { max-width: 1100px; margin: 0 auto; width: 100%; font-size: 1.3rem; }

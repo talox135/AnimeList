@@ -20,6 +20,7 @@ import { startQuiz } from "./games/quiz";
 import { cleanOpeningSettings, startOpening } from "./games/opening";
 import { cleanWhoAmISettings, startWhoAmI } from "./games/whoami";
 import { cleanAnimedleSettings, startAnimedle } from "./games/animedle";
+import { cleanKrillionSettings, startKrillion } from "./games/krillion";
 import { dataset } from "./data";
 import {
   gameAccept,
@@ -477,6 +478,13 @@ export class Room extends DurableObject<Env> {
           s.game = startQuiz({ count: Number(q.count) || 5, seconds: Number(q.seconds) || 20 }, now);
         } else if (msg.settings?.game === "opening") {
           const started = startOpening(cleanOpeningSettings(msg.settings.opening), now);
+          if ("error" in started) {
+            this.sendTo(ws, { t: "error", code: "game_error", message: started.error });
+            return;
+          }
+          s.game = started;
+        } else if (msg.settings?.game === "krillion") {
+          const started = startKrillion(cleanKrillionSettings(msg.settings.krillion), s.teams.map((t) => t.id), now);
           if ("error" in started) {
             this.sendTo(ws, { t: "error", code: "game_error", message: started.error });
             return;
