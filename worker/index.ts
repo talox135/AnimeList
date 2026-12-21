@@ -57,15 +57,22 @@ export default {
       if (parts[3] === "img" && parts[4] && parts.length === 5) {
         const src = await stub.imageFor(parts[4]);
         if (!src) return new Response("Not found", { status: 404 });
+        let why = "";
         try {
-          const res = await fetch(src, { cf: { cacheEverything: true, cacheTtl: 86400 } });
-          if (!res.ok) throw new Error(String(res.status));
-          return new Response(res.body, {
-            headers: { "Content-Type": res.headers.get("Content-Type") ?? "image/jpeg", "Cache-Control": "private, max-age=3600" },
+          const res = await fetch(src, {
+            headers: { "User-Agent": "Mozilla/5.0 (anime-silvestr party quiz)", Accept: "image/*" },
+            cf: { cacheEverything: true, cacheTtl: 86400 },
           });
-        } catch {
-          return new Response(PLACEHOLDER_SVG, { headers: { "Content-Type": "image/svg+xml", "Cache-Control": "no-store" } });
+          if (res.ok) {
+            return new Response(res.body, {
+              headers: { "Content-Type": res.headers.get("Content-Type") ?? "image/jpeg", "Cache-Control": "private, max-age=3600" },
+            });
+          }
+          why = `HTTP ${res.status}`;
+        } catch (e) {
+          why = String(e).slice(0, 200);
         }
+        return new Response(PLACEHOLDER_SVG, { headers: { "Content-Type": "image/svg+xml", "Cache-Control": "no-store", "X-Img-Error": why } });
       }
       // GET /api/rooms/ABCD/ws -> WebSocket do místnosti
       if (parts[3] === "ws" && parts.length === 4) {
