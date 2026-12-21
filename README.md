@@ -22,6 +22,13 @@ src/                 React web (mobil + TV režim)
 scripts/sim.mjs      simulace party s několika "telefony"
 ```
 
+## Anime listy a dataset
+
+- Každý člověk má svůj list v `data/lists/<Jméno>.txt`: jeden název anime na řádek (čísla na začátku nevadí, řádky s `#` se ignorují).
+- **Přidání nového člověka:** na GitHubu *Add file → Create new file*, název `data/lists/Jmeno.txt`, vložit list a *Commit*. GitHub Action **Anime dataset** pak sama spáruje anime s AniListem a AnimeThemes (pár minut) a nahraje `data/anime.json`. Cloudflare web potom nasadí znovu.
+- Co se s čím spárovalo, je v `data/REPORT.md` (⚠️ = k ověření, ❌ = nenalezeno). Špatné párování se opraví v `data/overrides.json`: `"název z listu": AniList ID` (číslo z adresy anilist.co/anime/ID), nebo `null` = přeskočit.
+- Obtížnost podle počtu lidí, kteří anime viděli: **niche** = 1, **střední** = 2–3, **známé** = 4 a víc (`shared/anime.ts`).
+
 ## Vývoj
 
 ```sh
