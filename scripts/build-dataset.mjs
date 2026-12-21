@@ -26,7 +26,7 @@ const OFFLINE = process.argv.includes("--offline");
 const FORCE_THEMES = process.argv.includes("--refresh-themes");
 const ANILIST = "https://graphql.anilist.co";
 const ANILIST_DELAY = 2200; // AniList někdy pouští jen 30 dotazů/min
-const THEMES_DELAY = 800;
+const THEMES_DELAY = 600;
 const LOW_SCORE = 0.62; // pod tímhle skóre podobnosti dáme do reportu ⚠️
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -244,34 +244,53 @@ function cleanMedia(m) {
   };
 }
 
-// ---------- AnimeThemes ----------
+// ---------- AnimeThemes (GraphQL API, hledání podle AniList ID) ----------
 
-const THEMES_BASES = ["https://api.animethemes.moe", "https://api.animethemes.moe/api"];
-let themesBase = null;
+const THEMES_ENDPOINTS = ["https://graphql.animethemes.moe/", "https://rs.animethemes.moe/graphql"];
+const THEMES_BATCH = 8;
 
-async function themesFetch(pathAndQuery) {
-  const bases = themesBase ? [themesBase] : THEMES_BASES;
-  for (const base of bases) {
-    for (let attempt = 0; attempt < 6; attempt++) {
+const THEMES_Q = `
+query ($ids: [Int!]) {
+  findAnimeByExternalSite(site: ANILIST, id: $ids) {
+    slug
+    resources { nodes { site externalId } }
+    animethemes {
+      type sequence slug
+      song { title { romaji } performances { as artist { name { main } } } }
+      animethemeentries {
+        version episodes spoiler nsfw
+        videos { nodes { basename link resolution nc audio { link } } }
+      }
+    }
+  }
+}`;
+
+async function themesGql(variables) {
+  for (const endpoint of THEMES_ENDPOINTS) {
+    for (let attempt = 0; attempt < 3; attempt++) {
       let res;
       try {
-        res = await fetch(base + pathAndQuery, { headers: { Accept: "application/json", "User-Agent": "anime-silvestr-party-quiz" } });
+        res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json", "User-Agent": "anime-silvestr-party-quiz" },
+          body: JSON.stringify({ query: THEMES_Q, variables }),
+        });
       } catch (e) {
         log(`  AnimeThemes síťová chyba (${e.message})…`);
-        await sleep(4000);
+        await sleep(3000);
         continue;
       }
       if (res.status === 429 || res.status >= 500) {
-        const wait = Number(res.headers.get("retry-after") ?? 20) * 1000 + 500;
+        const wait = Math.min(30, Number(res.headers.get("retry-after") ?? 5)) * 1000;
         log(`  AnimeThemes ${res.status}, čekám ${Math.round(wait / 1000)} s…`);
         await sleep(wait);
         continue;
       }
-      if (res.status === 404) break; // zkusíme jinou základní adresu
-      const json = await res.json();
-      themesBase = base;
+      const json = await res.json().catch(() => null);
       await sleep(THEMES_DELAY);
-      return json;
+      if (json?.data) return json.data;
+      log(`  AnimeThemes chyba: ${JSON.stringify(json?.errors ?? json).slice(0, 200)}`);
+      break;
     }
   }
   return null;
@@ -284,24 +303,18 @@ function pickVideo(videos) {
   return sorted.find((v) => (v.resolution ?? 0) <= 720) ?? sorted[0];
 }
 
-async function fetchThemes(anilistId) {
-  const q =
-    `/anime?filter[has]=resources&filter[site]=AniList&filter[external_id]=${anilistId}` +
-    `&include=animethemes.song.artists,animethemes.animethemeentries.videos.audio`;
-  const json = await themesFetch(q);
-  const anime = json?.anime?.[0];
-  if (!anime) return [];
+function cleanThemes(anime) {
   return (anime.animethemes ?? [])
     .map((t) => {
       const entries = [...(t.animethemeentries ?? [])].sort((a, b) => (a.version ?? 1) - (b.version ?? 1));
       const entry = entries[0];
-      const video = pickVideo(entry?.videos);
+      const video = pickVideo(entry?.videos?.nodes ?? []);
       return {
         type: t.type === "ED" ? "ED" : "OP",
         sequence: t.sequence ?? 1,
         slug: t.slug ?? `${t.type}${t.sequence ?? ""}`,
-        song: t.song?.title ?? null,
-        artists: (t.song?.artists ?? []).map((a) => a.name).filter(Boolean),
+        song: t.song?.title?.romaji ?? null,
+        artists: (t.song?.performances ?? []).map((p) => p.as || p.artist?.name?.main).filter(Boolean),
         episodes: entry?.episodes ?? null,
         spoiler: !!entry?.spoiler,
         nsfw: !!entry?.nsfw,
@@ -310,6 +323,20 @@ async function fetchThemes(anilistId) {
       };
     })
     .filter((t) => (t.type === "OP" || t.type === "ED") && (t.audio || t.video));
+}
+
+/** Vrátí mapu AniList ID -> openingy/endingy. Chybějící ID = AnimeThemes je nemá (prázdné pole). Null = selhalo. */
+async function fetchThemesBatch(ids) {
+  const data = await themesGql({ ids });
+  if (!data) return null;
+  const out = new Map(ids.map((id) => [id, []]));
+  for (const anime of data.findAnimeByExternalSite ?? []) {
+    const themes = cleanThemes(anime);
+    for (const r of anime.resources?.nodes ?? []) {
+      if (r.site === "ANILIST" && out.has(r.externalId)) out.set(r.externalId, [...out.get(r.externalId), ...themes]);
+    }
+  }
+  return out;
 }
 
 // ---------- Hlavní běh ----------
@@ -373,23 +400,27 @@ async function main() {
     for (const m of data?.Page?.media ?? []) details.set(m.id, cleanMedia(m));
   }
 
-  // 4) Openingy a endingy
-  let themed = 0;
-  for (const [i, id] of ids.entries()) {
-    if (!FORCE_THEMES && Array.isArray(themeCache[id])) {
-      if (themeCache[id].length) themed++;
+  // 4) Openingy a endingy (po dávkách; když AnimeThemes nejede, pokračujeme bez nich)
+  const missing = ids.filter((id) => FORCE_THEMES || !Array.isArray(themeCache[id]));
+  let failedInRow = 0;
+  for (let i = 0; i < missing.length; i += THEMES_BATCH) {
+    if (failedInRow >= 3) {
+      log("  ⚠️ AnimeThemes teď neodpovídá, openingy doplním při dalším běhu");
+      break;
+    }
+    const chunk = missing.slice(i, i + THEMES_BATCH);
+    log(`  openingy ${i + 1}–${i + chunk.length}/${missing.length}`);
+    const res = await fetchThemesBatch(chunk);
+    if (!res) {
+      failedInRow++;
       continue;
     }
-    log(`  openingy ${i + 1}/${ids.length} (${details.get(id)?.title ?? id})`);
-    try {
-      themeCache[id] = await fetchThemes(id);
-      if (themeCache[id].length) themed++;
-    } catch (e) {
-      log(`  ⚠️ AnimeThemes selhalo pro ${id}: ${e.message}`);
-    }
-    if (i % 10 === 0) await writeJson(THEME_CACHE, themeCache);
+    failedInRow = 0;
+    for (const [id, themes] of res) themeCache[id] = themes;
+    await writeJson(THEME_CACHE, themeCache);
   }
   await writeJson(THEME_CACHE, themeCache);
+  const themed = ids.filter((id) => themeCache[id]?.length).length;
 
   // 5) Výstup
   const anime = ids

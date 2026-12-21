@@ -34,7 +34,8 @@ jobs:
           node-version: 22
       - name: Postavit dataset
         run: node scripts/build-dataset.mjs ${{ inputs.refresh_themes && '--refresh-themes' || '' }}
-      - name: Nahrát výsledek
+      - name: Nahrát výsledek (i rozpracovaný, ať se postup neztratí)
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
