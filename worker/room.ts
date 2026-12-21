@@ -21,6 +21,7 @@ import { cleanOpeningSettings, startOpening } from "./games/opening";
 import { cleanWhoAmISettings, startWhoAmI } from "./games/whoami";
 import { cleanAnimedleSettings, startAnimedle } from "./games/animedle";
 import { cleanKrillionSettings, startKrillion } from "./games/krillion";
+import { cleanEmojiSettings, emojiCompose, emojiReroll, startEmoji } from "./games/emoji";
 import { dataset } from "./data";
 import {
   gameAccept,
@@ -234,6 +235,14 @@ export class Room extends DurableObject<Env> {
 
   async webSocketError(ws: WebSocket) {
     await this.onDisconnect(ws);
+  }
+
+  /** Anime listy členů každého týmu (podle výběru „Můj anime list“). */
+  private teamLists(): Record<string, string[]> {
+    const s = this.state!;
+    const out: Record<string, string[]> = {};
+    for (const t of s.teams) out[t.id] = t.memberIds.map((id) => s.players[id]?.list).filter((x): x is string => !!x);
+    return out;
   }
 
   // ---------- Alarm: konec kola, úklid, životnost ----------
@@ -483,6 +492,13 @@ export class Room extends DurableObject<Env> {
             return;
           }
           s.game = started;
+        } else if (msg.settings?.game === "emoji") {
+          const started = startEmoji(cleanEmojiSettings(msg.settings.emoji), s.teams.map((t) => t.id), this.teamLists(), now);
+          if ("error" in started) {
+            this.sendTo(ws, { t: "error", code: "game_error", message: started.error });
+            return;
+          }
+          s.game = started;
         } else if (msg.settings?.game === "krillion") {
           const started = startKrillion(cleanKrillionSettings(msg.settings.krillion), s.teams.map((t) => t.id), now);
           if ("error" in started) {
@@ -526,6 +542,23 @@ export class Room extends DurableObject<Env> {
           }
         } else if (!gameAnswer(g, teamId, player.id, msg, now)) return;
         if (gameAllAnswered(g, this.activeTeamIds())) this.reveal();
+        break;
+      }
+      case "game.emoji":
+      case "game.reroll": {
+        const g = s.game;
+        if (!g || g.kind !== "emoji" || s.paused || player.role !== "player") return;
+        const teamId = this.teamOf(player.id);
+        if (!teamId) return;
+        if (msg.t === "game.reroll") {
+          if (!emojiReroll(g, teamId)) return;
+        } else {
+          const err = emojiCompose(g, teamId, msg.emoji, now);
+          if (err) {
+            this.sendTo(ws, { t: "error", code: "bad_emoji", message: err });
+            return;
+          }
+        }
         break;
       }
       case "game.bonus": {

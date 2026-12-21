@@ -3,7 +3,7 @@
 export type Role = "player" | "screen";
 export type Phase = "lobby" | "game" | "ended";
 export type TeamSize = 1 | 2 | 3;
-export type GameKind = "quiz" | "opening" | "whoami" | "animedle" | "krillion";
+export type GameKind = "quiz" | "opening" | "whoami" | "animedle" | "krillion" | "emoji";
 
 export interface PublicPlayer {
   id: string;
@@ -311,7 +311,67 @@ export interface KrillionView {
   gameScores: Record<string, number>;
 }
 
-export type GameView = QuizView | OpeningView | WhoAmIView | AnimedleView | KrillionView;
+// ---------- Emoji kvíz ----------
+
+export interface EmojiSettings {
+  mode: "ours" | "players" | "mix"; // naše sady / vymýšlíte vy / střídání
+  rounds: number; // 5–20
+  seconds: number; // čas na hádání
+  composeSeconds: number; // čas na vymyšlení emoji
+  tiers: Tier[];
+}
+
+export const DEFAULT_EMOJI: EmojiSettings = {
+  mode: "mix",
+  rounds: 10,
+  seconds: 30,
+  composeSeconds: 60,
+  tiers: ["known", "mid", "niche"],
+};
+
+export const EMOJI_TRIES = 3;
+
+export interface EmojiResult {
+  teamId: string;
+  correct: boolean;
+  label: string | null; // uhodnutý název
+  by: string | null;
+  tries: string[]; // špatné tipy
+  ms: number | null; // za jak dlouho uhodli
+  points: number;
+}
+
+export interface EmojiView {
+  kind: "emoji";
+  stage: "compose" | "question" | "reveal" | "final";
+  index: number;
+  total: number;
+  source: "ours" | "players";
+  composerTeamId: string | null;
+  /** Jen pro tým, který vymýšlí: jaké anime má popsat. */
+  compose: { title: string; cover: string | null; rerollsLeft: number } | null;
+  emoji: string[]; // zatím odkrytá emoji
+  emojiTotal: number;
+  nextEmojiAt: number | null;
+  durationMs: number;
+  deadline: number | null;
+  remainingMs: number | null;
+  myTeamId: string | null;
+  mine: { correct: boolean; tries: string[]; triesLeft: number; points: number; label: string | null } | null;
+  guessedTeamIds: string[]; // kdo už uhodl (bez odpovědi)
+  doneTeamIds: string[]; // kdo už nehádá (uhodl nebo došly pokusy)
+  reveal: {
+    title: string;
+    cover: string | null;
+    skipped: boolean; // autor nestihl vymyslet
+    results: EmojiResult[];
+    composerPoints: number;
+  } | null;
+  lastPoints: Record<string, number> | null;
+  gameScores: Record<string, number>;
+}
+
+export type GameView = QuizView | OpeningView | WhoAmIView | AnimedleView | KrillionView | EmojiView;
 
 export interface GameStartSettings {
   game: GameKind;
@@ -320,6 +380,7 @@ export interface GameStartSettings {
   whoami?: Partial<WhoAmISettings>;
   animedle?: Partial<AnimedleSettings>;
   krillion?: Partial<KrillionSettings>;
+  emoji?: Partial<EmojiSettings>;
 }
 
 /** Zjednodušený seznam anime pro našeptávač a nastavení (GET /api/anime). */
@@ -363,6 +424,8 @@ export type ClientMsg =
   | { t: "teams.rename"; teamId: string; name: string }
   | { t: "game.start"; settings: GameStartSettings }
   | { t: "game.answer"; choice?: number; animeId?: number; text?: string; force?: boolean }
+  | { t: "game.emoji"; emoji: string }
+  | { t: "game.reroll" }
   | { t: "game.bonus"; choice: number | null }
   | { t: "game.accept"; teamId: string }
   | { t: "game.replay" }

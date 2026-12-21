@@ -1,3 +1,16 @@
+import {
+  emojiAddTime,
+  emojiAllDone,
+  emojiAnswer,
+  emojiDeadline,
+  emojiNext,
+  emojiOnDeadline,
+  emojiPause,
+  emojiResume,
+  emojiReveal,
+  emojiView,
+  type EmojiState,
+} from "./emoji";
 // Společné rozhraní pro všechny hry, ať místnost nemusí znát detaily jednotlivých her.
 import type { ClientMsg, GameView } from "../../shared/protocol";
 import {
@@ -66,7 +79,7 @@ import {
   type QuizState,
 } from "./quiz";
 
-export type GameState = QuizState | OpeningState | WhoAmIState | AnimedleState | KrillionState;
+export type GameState = QuizState | OpeningState | WhoAmIState | AnimedleState | KrillionState | EmojiState;
 
 export interface ViewContext {
   myTeamId: string | null;
@@ -83,12 +96,14 @@ export function gameDeadline(g: GameState): number | null {
   if (g.kind === "whoami") return whoamiDeadline(g);
   if (g.kind === "animedle") return animedleDeadline(g);
   if (g.kind === "krillion") return krillionDeadline(g);
+  if (g.kind === "emoji") return emojiDeadline(g);
   return g.stage === "question" ? g.deadline : null;
 }
 
 /** Zavolá se, když vyprší deadline. "reveal" = místnost má odhalit odpověď. */
 export function gameOnDeadline(g: GameState, now: number): "reveal" | "changed" | null {
   if (g.kind === "opening") return openingOnDeadline(g, now);
+  if (g.kind === "emoji") return emojiOnDeadline(g, now);
   if (g.kind === "whoami" || g.kind === "animedle") return g.stage === "playing" && g.deadline !== null && now >= g.deadline ? "reveal" : null;
   if (g.stage === "question" && g.deadline !== null && now >= g.deadline) return "reveal";
   return null;
@@ -99,6 +114,7 @@ export function gamePause(g: GameState, now: number) {
   else if (g.kind === "whoami") whoamiPause(g, now);
   else if (g.kind === "animedle") animedlePause(g, now);
   else if (g.kind === "krillion") krillionPause(g, now);
+  else if (g.kind === "emoji") emojiPause(g, now);
   else quizPause(g, now);
 }
 
@@ -107,6 +123,7 @@ export function gameResume(g: GameState, now: number) {
   else if (g.kind === "whoami") whoamiResume(g, now);
   else if (g.kind === "animedle") animedleResume(g, now);
   else if (g.kind === "krillion") krillionResume(g, now);
+  else if (g.kind === "emoji") emojiResume(g, now);
   else quizResume(g, now);
 }
 
@@ -115,6 +132,7 @@ export function gameAddTime(g: GameState, seconds: number, now: number) {
   else if (g.kind === "whoami") whoamiAddTime(g, seconds, now);
   else if (g.kind === "animedle") animedleAddTime(g, seconds, now);
   else if (g.kind === "krillion") krillionAddTime(g, seconds, now);
+  else if (g.kind === "emoji") emojiAddTime(g, seconds, now);
   else quizAddTime(g, seconds, now);
 }
 
@@ -122,6 +140,7 @@ export function gameAnswer(g: GameState, teamId: string, playerId: string, msg: 
   if (g.kind === "opening") return openingAnswer(g, teamId, playerId, msg, now);
   if (g.kind === "whoami" || g.kind === "animedle") return false;
   if (g.kind === "krillion") return krillionAnswer(g, teamId, playerId, msg, now);
+  if (g.kind === "emoji") return emojiAnswer(g, teamId, playerId, msg, now);
   return quizAnswer(g, teamId, playerId, Number(msg.choice), now);
 }
 
@@ -135,11 +154,12 @@ export function gameAllAnswered(g: GameState, activeTeamIds: string[]): boolean 
   if (g.kind === "whoami") return whoamiRoundOver(g, activeTeamIds);
   if (g.kind === "animedle") return animedleRoundOver(g, activeTeamIds);
   if (g.kind === "krillion") return krillionAllAnswered(g, activeTeamIds);
+  if (g.kind === "emoji") return emojiAllDone(g, activeTeamIds);
   return quizAllAnswered(g, activeTeamIds);
 }
 
 export function gameCanReveal(g: GameState): boolean {
-  return g.stage === "question" || ((g.kind === "whoami" || g.kind === "animedle") && g.stage === "playing");
+  return g.stage === "question" || ((g.kind === "whoami" || g.kind === "animedle") && g.stage === "playing") || (g.kind === "emoji" && g.stage === "compose");
 }
 
 /** Animedle: tip. Vrací chybovou hlášku, nebo null. */
@@ -162,6 +182,7 @@ export function gameReveal(g: GameState): Record<string, number> {
   if (g.kind === "whoami") return whoamiReveal(g);
   if (g.kind === "animedle") return animedleReveal(g);
   if (g.kind === "krillion") return krillionReveal(g);
+  if (g.kind === "emoji") return emojiReveal(g);
   return quizReveal(g);
 }
 
@@ -185,6 +206,7 @@ export function gameNext(g: GameState, now: number) {
   else if (g.kind === "whoami") whoamiNext(g, now);
   else if (g.kind === "animedle") animedleNext(g, now);
   else if (g.kind === "krillion") krillionNext(g, now);
+  else if (g.kind === "emoji") emojiNext(g, now);
   else quizNext(g, now);
 }
 
@@ -195,6 +217,7 @@ export function gameView(g: GameState, ctx: ViewContext): GameView {
   if (g.kind === "whoami") return whoamiView(g, { myTeamId: ctx.myTeamId, isScreen: ctx.isScreen });
   if (g.kind === "animedle") return animedleView(g, { myTeamId: ctx.myTeamId, isScreen: ctx.isScreen, nameOf: ctx.nameOf });
   if (g.kind === "krillion") return krillionView(g, { myTeamId: ctx.myTeamId, nameOf: ctx.nameOf });
+  if (g.kind === "emoji") return emojiView(g, { myTeamId: ctx.myTeamId, nameOf: ctx.nameOf });
   return quizView(g, { myTeamId: ctx.myTeamId, showCorrect: ctx.isMaster && !ctx.masterPlays, nameOf: ctx.nameOf });
 }
 

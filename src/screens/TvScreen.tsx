@@ -1,5 +1,5 @@
 // Velká obrazovka (notebook / TV). Jen ukazuje, nic se na ní neklikat nemusí.
-import type { AnimedleView, KrillionView, OpeningView, QuizView, RoomView, WhoAmIView } from "../../shared/protocol";
+import type { AnimedleView, EmojiView, KrillionView, OpeningView, QuizView, RoomView, WhoAmIView } from "../../shared/protocol";
 import type { RoomConn } from "../net";
 import { useTicker } from "../net";
 import { ConnBadge, Countdown, Logo, Podium, Qr } from "../components/ui";
@@ -9,6 +9,7 @@ import { Equalizer, OpeningReveal, TIER_NAME, openingStandings, teamLabel } from
 import { CharacterCard } from "./WhoAmIScreen";
 import { AnimedleHints, AnimedleReveal, AnimedleSummary, GuessRow } from "./AnimedleScreen";
 import { KrillionResults, Ocean } from "./KrillionScreen";
+import { TvEmoji } from "./EmojiScreen";
 import { isAudioUnlocked, unlockAudio, useOpeningAudio } from "../audio";
 
 export function TvScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
@@ -18,6 +19,7 @@ export function TvScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
   const whoami = view.game?.kind === "whoami" && view.phase === "game" ? (view.game as WhoAmIView) : null;
   const animedle = view.game?.kind === "animedle" && view.phase === "game" ? (view.game as AnimedleView) : null;
   const krillion = view.game?.kind === "krillion" && view.phase === "game" ? (view.game as KrillionView) : null;
+  const emoji = view.game?.kind === "emoji" && view.phase === "game" ? (view.game as EmojiView) : null;
 
   return (
     <main className="tv">
@@ -29,8 +31,9 @@ export function TvScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
       {whoami && <TvWhoAmI view={view} g={whoami} conn={conn} />}
       {animedle && <TvAnimedle view={view} g={animedle} conn={conn} />}
       {krillion && <TvKrillion view={view} g={krillion} conn={conn} />}
+      {emoji && <TvEmoji view={view} g={emoji} conn={conn} />}
 
-      {!opening && !whoami && !animedle && !krillion && (!g || view.phase !== "game") && (
+      {!opening && !whoami && !animedle && !krillion && !emoji && (!g || view.phase !== "game") && (
         <div className="tv-lobby">
           <div>
             <Logo />

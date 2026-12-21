@@ -50,3 +50,8 @@ npm run sim
 2. Název Workeru: **`anime-silvestr`** (musí sedět s `name` ve `wrangler.jsonc`).
 3. Build command: `npm run build` · Deploy command: `npx wrangler deploy`.
 4. **Save and Deploy**. Každý další push do `main` se nasadí sám.
+
+## Emoji kvíz: vlastní sady
+
+Sady emoji jsou v `data/emoji.json` (klíč = AniList ID z `data/anime.json`, `e` = 3–5 emoji oddělených mezerou).
+První tři se ukážou hned, čtvrté a páté postupně, takže na konec patří ty nejnápovědnější. Po úpravě se web sám znovu nasadí.

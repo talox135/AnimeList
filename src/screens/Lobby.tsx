@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { DEFAULT_ANIMEDLE, DEFAULT_OPENING, DEFAULT_WHOAMI, type AnimedleSettings, type OpeningSettings, type RoomView, type TeamSize, type Tier, type WhoAmISettings } from "../../shared/protocol";
+import { DEFAULT_ANIMEDLE, DEFAULT_EMOJI, DEFAULT_OPENING, DEFAULT_WHOAMI, type AnimedleSettings, type EmojiSettings, type OpeningSettings, type RoomView, type TeamSize, type Tier, type WhoAmISettings } from "../../shared/protocol";
 import { useAnimeIndex } from "../animeIndex";
 import type { RoomConn } from "../net";
 import { Card, PlayerChip, Podium, Qr } from "../components/ui";
@@ -7,7 +7,6 @@ import { Card, PlayerChip, Podium, Qr } from "../components/ui";
 type Tab = "game" | "teams" | "people" | "evening";
 
 const UPCOMING = [
-  { icon: "😀", name: "Emoji kvíz" },
   { icon: "👤", name: "Odhalovačka" },
   { icon: "⚔️", name: "Anime War" },
 ];
@@ -101,7 +100,7 @@ export function Lobby({ view, conn }: { view: RoomView; conn: RoomConn }) {
   );
 }
 
-type GameId = "opening" | "whoami" | "animedle" | "krillion" | "quiz";
+type GameId = "opening" | "whoami" | "animedle" | "krillion" | "emoji" | "quiz";
 
 function GamePicker({ conn }: { conn: RoomConn }) {
   const [open, setOpen] = useState<GameId>("opening");
@@ -118,6 +117,9 @@ function GamePicker({ conn }: { conn: RoomConn }) {
       </GameCard>
       <GameCard id="krillion" open={open} setOpen={setOpen} icon="🦐" name="Anime Krillion" desc="Zadání typu „anime od studia MAPPA“. Platí cokoli správného, ale čím vzácnější, tím víc bodů.">
         <KrillionSettingsForm conn={conn} />
+      </GameCard>
+      <GameCard id="emoji" open={open} setOpen={setOpen} icon="😀" name="Emoji kvíz" desc="Poznej anime podle 3–5 emoji. Buď naše sady, nebo emoji vymýšlíte vy sami.">
+        <EmojiSettingsForm conn={conn} />
       </GameCard>
       <GameCard id="quiz" open={open} setOpen={setOpen} icon="❓" name="Zkušební kvíz" desc="Pár anime otázek se 4 možnostmi. Na otestování, že všechno funguje.">
         <QuizSettingsForm conn={conn} />
@@ -333,6 +335,95 @@ function KrillionSettingsForm({ conn }: { conn: RoomConn }) {
         <Pills value={seconds} options={[20, 25, 35, 45].map((n) => ({ v: n, label: `${n} s` }))} onChange={setSeconds} />
       </div>
       <button className="btn primary wide" onClick={() => conn.send({ t: "game.start", settings: { game: "krillion", krillion: { prompts, seconds } } })}>
+        ▶ Spustit
+      </button>
+    </div>
+  );
+}
+
+const EMOJI_KEY = "as:emoji-settings";
+
+function EmojiSettingsForm({ conn }: { conn: RoomConn }) {
+  const [st, setSt] = useState<EmojiSettings>(() => {
+    try {
+      const raw = localStorage.getItem(EMOJI_KEY);
+      if (raw) return { ...DEFAULT_EMOJI, ...JSON.parse(raw) };
+    } catch {
+      /* nic */
+    }
+    return DEFAULT_EMOJI;
+  });
+  const set = <K extends keyof EmojiSettings>(k: K, v: EmojiSettings[K]) => {
+    const next = { ...st, [k]: v };
+    setSt(next);
+    try {
+      localStorage.setItem(EMOJI_KEY, JSON.stringify(next));
+    } catch {
+      /* nic */
+    }
+  };
+  const tiers: { v: Tier; label: string }[] = [
+    { v: "known", label: "Známé" },
+    { v: "mid", label: "Střední" },
+    { v: "niche", label: "Niche" },
+  ];
+  return (
+    <div className="settings">
+      <div className="setting">
+        Kdo dělá emoji
+        <Pills
+          value={st.mode}
+          options={[
+            { v: "ours", label: "😀 Naše sady" },
+            { v: "players", label: "✏️ Vymýšlíte vy" },
+            { v: "mix", label: "🔀 Střídání" },
+          ]}
+          onChange={(v) => set("mode", v)}
+        />
+        <span className="muted small">
+          {st.mode === "ours"
+            ? "Nejdřív 3 emoji, postupně přibudou další dvě. Čím dřív uhodnete, tím víc bodů."
+            : st.mode === "players"
+              ? "Týmy se střídají: jeden dostane anime a poskládá 3–5 emoji, ostatní hádají. Autor bere 150 za každý tým, který uhodne."
+              : "Střídá se naše sada a emoji od vás."}
+        </span>
+      </div>
+      <div className="setting">
+        Z jakých anime
+        <div className="pill-row">
+          {tiers.map((t) => {
+            const on = st.tiers.includes(t.v);
+            return (
+              <button
+                key={t.v}
+                className={`pill ${on ? "on" : ""}`}
+                onClick={() => {
+                  const next = on ? st.tiers.filter((x) => x !== t.v) : [...st.tiers, t.v];
+                  if (next.length) set("tiers", next);
+                }}
+              >
+                {t.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <div className="setting">
+        Počet kol
+        <Pills value={st.rounds} options={[5, 10, 15].map((n) => ({ v: n, label: `${n}` }))} onChange={(v) => set("rounds", v)} />
+      </div>
+      <div className="setting">
+        Čas na hádání
+        <Pills value={st.seconds} options={[20, 30, 45].map((n) => ({ v: n, label: `${n} s` }))} onChange={(v) => set("seconds", v)} />
+      </div>
+      {st.mode !== "ours" && (
+        <div className="setting">
+          Čas na vymyšlení
+          <Pills value={st.composeSeconds} options={[45, 60, 90].map((n) => ({ v: n, label: `${n} s` }))} onChange={(v) => set("composeSeconds", v)} />
+        </div>
+      )}
+      <span className="muted small">Každý tým má na kolo 3 pokusy. Uznává se i jiná řada stejného anime.</span>
+      <button className="btn primary wide" onClick={() => conn.send({ t: "game.start", settings: { game: "emoji", emoji: st } })}>
         ▶ Spustit
       </button>
     </div>
