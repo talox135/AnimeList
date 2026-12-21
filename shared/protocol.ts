@@ -3,7 +3,7 @@
 export type Role = "player" | "screen";
 export type Phase = "lobby" | "game" | "ended";
 export type TeamSize = 1 | 2 | 3;
-export type GameKind = "quiz";
+export type GameKind = "quiz" | "opening";
 
 export interface PublicPlayer {
   id: string;
@@ -64,11 +64,95 @@ export interface QuizView {
   gameScores: Record<string, number>; // body v této hře podle týmu
 }
 
-export type GameView = QuizView;
+// ---------- Poznej opening ----------
+
+export type Tier = "niche" | "mid" | "known";
+
+export interface OpeningSettings {
+  rounds: number; // 5–20
+  types: ("OP" | "ED")[];
+  answer: "choice" | "typing" | "mix"; // 4 možnosti / psaní / střídání
+  tiers: Tier[];
+  seconds: number;
+  start: "begin" | "random"; // ukázka od začátku, nebo z náhodného místa
+  bonus: "known" | "all" | "off"; // sázka na název písničky
+  audio: "host" | "all"; // kde hraje zvuk: TV (nebo master) / všechny telefony
+}
+
+export const DEFAULT_OPENING: OpeningSettings = {
+  rounds: 10,
+  types: ["OP"],
+  answer: "mix",
+  tiers: ["known", "mid", "niche"],
+  seconds: 25,
+  start: "begin",
+  bonus: "known",
+  audio: "host",
+};
+
+export type OpeningStage = "ready" | "question" | "reveal" | "final";
+
+export interface OpeningResult {
+  teamId: string;
+  label: string | null; // co tým odpověděl
+  by: string | null;
+  verdict: "correct" | "partial" | "wrong" | "none";
+  accepted: boolean; // master uznal
+  points: number;
+  bonus: "correct" | "wrong" | "skip" | "none";
+  bonusPoints: number;
+}
+
+export interface OpeningView {
+  kind: "opening";
+  stage: OpeningStage;
+  index: number;
+  total: number;
+  mode: "choice" | "typing";
+  themeType: "OP" | "ED";
+  tier: Tier;
+  readyMs: number;
+  durationMs: number;
+  deadline: number | null;
+  remainingMs: number | null;
+  options: string[] | null; // názvy anime (jen v režimu 4 možností)
+  bonus: { options: string[]; win: number; lose: number } | null;
+  answeredTeamIds: string[];
+  myTeamId: string | null;
+  myAnswer: { label: string; by: string } | null;
+  myBonus: number | "skip" | null;
+  // Jen pro zařízení, které pouští zvuk:
+  audio: { src: string | null; alt: string | null; offset: number; startAt: number | null; replay: number } | null;
+  reveal: {
+    animeId: number;
+    title: string;
+    cover: string | null;
+    color: string | null;
+    year: number | null;
+    song: string | null;
+    artists: string[];
+    slug: string;
+    seenBy: string[];
+    correctIndex: number | null;
+    bonusCorrect: number | null;
+    results: OpeningResult[];
+  } | null;
+  lastPoints: Record<string, number> | null;
+  gameScores: Record<string, number>;
+}
+
+export type GameView = QuizView | OpeningView;
 
 export interface GameStartSettings {
   game: GameKind;
   quiz?: QuizSettings;
+  opening?: Partial<OpeningSettings>;
+}
+
+/** Zjednodušený seznam anime pro našeptávač a nastavení (GET /api/anime). */
+export interface AnimeIndex {
+  people: string[];
+  anime: { id: number; title: string; alts: string[]; tier: Tier; op: number; ed: number }[];
 }
 
 // ---------- Stav místnosti, jak ho vidí jeden konkrétní klient ----------
@@ -105,7 +189,10 @@ export type ClientMsg =
   | { t: "teams.lock"; teamId: string; locked: boolean }
   | { t: "teams.rename"; teamId: string; name: string }
   | { t: "game.start"; settings: GameStartSettings }
-  | { t: "game.answer"; choice: number }
+  | { t: "game.answer"; choice?: number; animeId?: number; text?: string }
+  | { t: "game.bonus"; choice: number | null }
+  | { t: "game.accept"; teamId: string }
+  | { t: "game.replay" }
   | { t: "game.reveal" }
   | { t: "game.next" }
   | { t: "game.addTime"; seconds: number }

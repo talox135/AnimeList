@@ -1,13 +1,17 @@
 // Velká obrazovka (notebook / TV). Jen ukazuje, nic se na ní neklikat nemusí.
-import type { QuizView, RoomView } from "../../shared/protocol";
+import type { OpeningView, QuizView, RoomView } from "../../shared/protocol";
 import type { RoomConn } from "../net";
+import { useTicker } from "../net";
 import { ConnBadge, Countdown, Logo, Podium, Qr } from "../components/ui";
 import { joinUrl } from "./Lobby";
 import { SHAPES, teamStandings } from "./QuizScreen";
+import { Equalizer, OpeningReveal, TIER_NAME, openingStandings } from "./OpeningScreen";
+import { isAudioUnlocked, unlockAudio, useOpeningAudio } from "../audio";
 
 export function TvScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
   const players = view.players.filter((p) => p.role === "player");
-  const g = view.game as QuizView | null;
+  const opening = view.game?.kind === "opening" && view.phase === "game" ? (view.game as OpeningView) : null;
+  const g = view.game?.kind === "quiz" ? (view.game as QuizView) : null;
 
   return (
     <main className="tv">
@@ -15,7 +19,9 @@ export function TvScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
         <b>{view.code}</b> <ConnBadge status={conn.status} />
       </div>
 
-      {(!g || view.phase !== "game") && (
+      {opening && <TvOpening view={view} g={opening} conn={conn} />}
+
+      {!opening && (!g || view.phase !== "game") && (
         <div className="tv-lobby">
           <div>
             <Logo />
@@ -97,5 +103,82 @@ export function TvScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
         </div>
       )}
     </main>
+  );
+}
+
+function TvOpening({ view, g, conn }: { view: RoomView; g: OpeningView; conn: RoomConn }) {
+  const audio = useOpeningAudio(g, !!view.paused, conn.now);
+  useTicker(g.stage === "ready", 250);
+  const needsTap = !!g.audio && (!isAudioUnlocked() || audio.blocked);
+  const readyLeft = g.stage === "ready" && g.deadline !== null ? Math.max(1, Math.ceil((g.deadline - conn.now()) / 1000)) : null;
+
+  if (g.stage === "final") {
+    return (
+      <div className="tv-final">
+        <Podium rows={openingStandings(view, g)} title="🏆 Výsledky: Poznej opening" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="tv-quiz tv-opening">
+      <div className="tv-head">
+        <span className="q-index">
+          {g.index + 1}
+          <span>/{g.total}</span>
+        </span>
+        <span>
+          {g.themeType === "OP" ? "Opening" : "Ending"}, {TIER_NAME[g.tier]}
+        </span>
+      </div>
+
+      {g.stage === "ready" && (
+        <div className="tv-ready">
+          <div className="ready-type">Poznej {g.themeType === "OP" ? "opening" : "ending"}</div>
+          <div className="ready-num">{readyLeft ?? "⏸"}</div>
+          <div className="muted">{g.mode === "choice" ? "4 možnosti na mobilu" : "Pište název anime na mobilu"}</div>
+        </div>
+      )}
+
+      {g.stage === "question" && (
+        <>
+          <Countdown big deadline={g.deadline} remainingMs={g.remainingMs} durationMs={g.durationMs} now={conn.now} />
+          <div className="tv-listen">
+            <Equalizer on={!view.paused && audio.playing} />
+          </div>
+          {g.mode === "choice" && g.options ? (
+            <div className="answers tv-answers">
+              {g.options.map((opt, i) => (
+                <div key={i} className={`answer a${i}`}>
+                  <span className="answer-shape">{SHAPES[i]}</span>
+                  <span className="answer-text">{opt}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <h1 className="tv-prompt">Napište název anime</h1>
+          )}
+          <div className="tv-answered">
+            Odpovědělo {g.answeredTeamIds.length}/{view.teams.length}
+          </div>
+        </>
+      )}
+
+      {g.stage === "reveal" && g.reveal && <OpeningReveal view={view} g={g} big />}
+
+      {audio.failed && g.audio && <div className="banner">Ukázku se nepodařilo načíst.</div>}
+
+      {needsTap && (
+        <button
+          className="tap-sound"
+          onClick={() => {
+            unlockAudio();
+            audio.retry();
+          }}
+        >
+          🔊 Klepni sem pro zapnutí zvuku
+        </button>
+      )}
+    </div>
   );
 }

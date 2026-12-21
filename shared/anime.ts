@@ -1,4 +1,6 @@
 // Tvar dat v data/anime.json (generuje scripts/build-dataset.mjs).
+import type { Tier } from "./protocol";
+export type { Tier };
 
 export interface AnimeCharacter {
   id: number;
@@ -62,7 +64,6 @@ export interface AnimeDataset {
 
 // ---------- Obtížnost podle toho, kolik lidí anime vidělo ----------
 
-export type Tier = "niche" | "mid" | "known";
 
 export const TIER_LABEL: Record<Tier, string> = {
   niche: "Niche (viděl 1)",

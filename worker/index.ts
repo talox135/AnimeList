@@ -1,5 +1,6 @@
 import { CODE_ALPHABET, CODE_RE } from "../shared/protocol";
 import { Room, type Env } from "./room";
+import { animeIndex } from "./data";
 
 export { Room };
 
@@ -50,6 +51,11 @@ export default {
         if (request.headers.get("Upgrade") !== "websocket") return json({ error: "Expected WebSocket" }, 426);
         return stub.fetch(request);
       }
+    }
+
+    // GET /api/anime -> seznam anime pro našeptávač a nastavení her
+    if (parts[1] === "anime" && parts.length === 2) {
+      return Response.json(animeIndex(), { headers: { "Cache-Control": "public, max-age=300" } });
     }
 
     if (parts[1] === "health") return json({ ok: true });

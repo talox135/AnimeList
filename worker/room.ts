@@ -16,18 +16,25 @@ import {
   type TeamSize,
 } from "../shared/protocol";
 import { moveToTeam, normalizeTeams, shuffleTeams, type TeamsInput } from "./teams";
+import { startQuiz } from "./games/quiz";
+import { cleanOpeningSettings, startOpening } from "./games/opening";
 import {
-  quizAddTime,
-  quizAllAnswered,
-  quizAnswer,
-  quizNext,
-  quizPause,
-  quizResume,
-  quizReveal,
-  quizView,
-  startQuiz,
-  type QuizState,
-} from "./games/quiz";
+  gameAccept,
+  gameAddTime,
+  gameAllAnswered,
+  gameAnswer,
+  gameAudioMode,
+  gameBonus,
+  gameDeadline,
+  gameNext,
+  gameOnDeadline,
+  gamePause,
+  gameReplay,
+  gameResume,
+  gameReveal,
+  gameView,
+  type GameState,
+} from "./games/engine";
 
 export interface Env {
   ROOM: DurableObjectNamespace<Room>;
@@ -45,8 +52,6 @@ interface Player {
   score: number;
   joinedAt: number;
 }
-
-type GameState = QuizState;
 
 interface RoomState {
   code: string;
@@ -236,10 +241,13 @@ export class Room extends DurableObject<Env> {
       await this.destroy();
       return;
     }
-    if (s.game && s.game.stage === "question" && s.game.deadline !== null && now >= s.game.deadline) {
-      this.reveal();
-      this.save();
-      this.broadcast();
+    if (s.game && !s.paused) {
+      const res = gameOnDeadline(s.game, now);
+      if (res === "reveal") this.reveal();
+      if (res) {
+        this.save();
+        this.broadcast();
+      }
     }
     await this.scheduleAlarm();
   }
@@ -249,7 +257,10 @@ export class Room extends DurableObject<Env> {
     if (!s) return;
     const times = [s.createdAt + this.ttlMs];
     if (s.emptySince !== null) times.push(s.emptySince + this.cleanupMs);
-    if (s.game && s.game.stage === "question" && s.game.deadline !== null) times.push(s.game.deadline);
+    if (s.game && !s.paused) {
+      const d = gameDeadline(s.game);
+      if (d !== null) times.push(d);
+    }
     await this.ctx.storage.setAlarm(Math.max(Date.now() + 50, Math.min(...times)));
   }
 
@@ -452,9 +463,17 @@ export class Room extends DurableObject<Env> {
       }
       case "game.start": {
         if (!masterOnly() || s.phase !== "lobby") return;
-        if (msg.settings?.game !== "quiz") return;
-        const q = msg.settings.quiz ?? { count: 5, seconds: 20 };
-        s.game = startQuiz({ count: Number(q.count) || 5, seconds: Number(q.seconds) || 20 }, now);
+        if (msg.settings?.game === "quiz") {
+          const q = msg.settings.quiz ?? { count: 5, seconds: 20 };
+          s.game = startQuiz({ count: Number(q.count) || 5, seconds: Number(q.seconds) || 20 }, now);
+        } else if (msg.settings?.game === "opening") {
+          const started = startOpening(cleanOpeningSettings(msg.settings.opening), now);
+          if ("error" in started) {
+            this.sendTo(ws, { t: "error", code: "game_error", message: started.error });
+            return;
+          }
+          s.game = started;
+        } else return;
         s.phase = "game";
         s.paused = null;
         break;
@@ -464,8 +483,34 @@ export class Room extends DurableObject<Env> {
         if (!g || s.paused || player.role !== "player") return;
         const teamId = this.teamOf(player.id);
         if (!teamId) return;
-        if (!quizAnswer(g, teamId, player.id, Number(msg.choice), now)) return;
-        if (quizAllAnswered(g, this.activeTeamIds())) this.reveal();
+        if (!gameAnswer(g, teamId, player.id, msg, now)) return;
+        if (gameAllAnswered(g, this.activeTeamIds())) this.reveal();
+        break;
+      }
+      case "game.bonus": {
+        const g = s.game;
+        if (!g || s.paused || player.role !== "player") return;
+        const teamId = this.teamOf(player.id);
+        if (!teamId) return;
+        const choice = msg.choice === null ? null : Number(msg.choice);
+        if (!gameBonus(g, teamId, player.id, choice, now)) return;
+        if (gameAllAnswered(g, this.activeTeamIds())) this.reveal();
+        break;
+      }
+      case "game.accept": {
+        if (!masterOnly() || !s.game) return;
+        const delta = gameAccept(s.game, msg.teamId);
+        if (!delta) return;
+        const team = s.teams.find((t) => t.id === msg.teamId);
+        for (const id of team?.memberIds ?? []) {
+          const pl = s.players[id];
+          if (pl) pl.score += delta;
+        }
+        break;
+      }
+      case "game.replay": {
+        if (!masterOnly() || !s.game) return;
+        gameReplay(s.game);
         break;
       }
       case "game.reveal": {
@@ -481,13 +526,13 @@ export class Room extends DurableObject<Env> {
           s.paused = null;
           this.refreshTeams();
         } else {
-          quizNext(s.game, now);
+          gameNext(s.game, now);
         }
         break;
       }
       case "game.addTime": {
         if (!masterOnly() || !s.game) return;
-        quizAddTime(s.game, Number(msg.seconds) || 10, now);
+        gameAddTime(s.game, Number(msg.seconds) || 10, now);
         break;
       }
       case "game.stop": {
@@ -506,7 +551,7 @@ export class Room extends DurableObject<Env> {
       case "resume": {
         if (!masterOnly() || !s.paused) return;
         s.paused = null;
-        if (s.game) quizResume(s.game, now);
+        if (s.game) gameResume(s.game, now);
         break;
       }
       case "resetScores": {
@@ -532,13 +577,13 @@ export class Room extends DurableObject<Env> {
   private pause(reason: PauseInfo["reason"]) {
     const s = this.state!;
     s.paused = { reason, since: Date.now() };
-    if (s.game) quizPause(s.game, Date.now());
+    if (s.game) gamePause(s.game, Date.now());
   }
 
   private reveal() {
     const s = this.state!;
     if (!s.game || s.game.stage !== "question") return;
-    const points = quizReveal(s.game);
+    const points = gameReveal(s.game);
     for (const [teamId, p] of Object.entries(points)) {
       const team = s.teams.find((t) => t.id === teamId);
       for (const id of team?.memberIds ?? []) {
@@ -639,10 +684,20 @@ export class Room extends DurableObject<Env> {
       }));
 
     const nameOf = (id: string) => s.players[id]?.name ?? "?";
+    let isAudioDevice = false;
+    if (s.game) {
+      const mode = gameAudioMode(s.game);
+      const screenOnline = Object.values(s.players).some((p) => p.role === "screen" && connected.has(p.id));
+      if (mode === "all") isAudioDevice = true;
+      else if (mode === "host") isAudioDevice = screenOnline ? viewer?.role === "screen" : isMaster;
+    }
     const game = s.game
-      ? quizView(s.game, {
+      ? gameView(s.game, {
           myTeamId: viewer?.role === "player" ? teamIdOf.get(viewerId) ?? null : null,
-          showCorrect: isMaster && !s.masterPlays,
+          isMaster,
+          masterPlays: s.masterPlays,
+          isAudioDevice,
+          teamIds: s.teams.map((t) => t.id),
           nameOf,
         })
       : null;

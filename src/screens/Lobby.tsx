@@ -1,12 +1,12 @@
 import { useState } from "react";
-import type { RoomView, TeamSize } from "../../shared/protocol";
+import { DEFAULT_OPENING, type OpeningSettings, type RoomView, type TeamSize, type Tier } from "../../shared/protocol";
+import { useAnimeIndex } from "../animeIndex";
 import type { RoomConn } from "../net";
 import { Card, PlayerChip, Podium, Qr } from "../components/ui";
 
 type Tab = "game" | "teams" | "people" | "evening";
 
 const UPCOMING = [
-  { icon: "🎵", name: "Poznej opening / ending" },
   { icon: "🧠", name: "Kdo jsem?" },
   { icon: "🔍", name: "Animedle" },
   { icon: "🦐", name: "Anime Krillion" },
@@ -103,37 +103,18 @@ export function Lobby({ view, conn }: { view: RoomView; conn: RoomConn }) {
   );
 }
 
+type GameId = "opening" | "quiz";
+
 function GamePicker({ conn }: { conn: RoomConn }) {
-  const [count, setCount] = useState(5);
-  const [seconds, setSeconds] = useState(20);
+  const [open, setOpen] = useState<GameId>("opening");
   return (
     <div className="games">
-      <div className="game-card active">
-        <div className="game-head">
-          <span className="game-icon">❓</span>
-          <div>
-            <b>Zkušební kvíz</b>
-            <div className="muted small">4 možnosti, rychlost = body. Test, že všechno funguje.</div>
-          </div>
-        </div>
-        <label className="row">
-          Počet otázek: <b>{count}</b>
-          <input type="range" min={3} max={10} value={count} onChange={(e) => setCount(Number(e.target.value))} />
-        </label>
-        <div className="setting">
-          Čas na otázku
-          <div className="pill-row">
-            {[10, 15, 20, 30].map((s) => (
-              <button key={s} className={`pill ${seconds === s ? "on" : ""}`} onClick={() => setSeconds(s)}>
-                {s} s
-              </button>
-            ))}
-          </div>
-        </div>
-        <button className="btn primary wide" onClick={() => conn.send({ t: "game.start", settings: { game: "quiz", quiz: { count, seconds } } })}>
-          ▶ Spustit
-        </button>
-      </div>
+      <GameCard id="opening" open={open} setOpen={setOpen} icon="🎵" name="Poznej opening" desc="Hraje ukázka, hádáte anime. 4 možnosti nebo psaní, bonusová sázka na písničku.">
+        <OpeningSettingsForm conn={conn} />
+      </GameCard>
+      <GameCard id="quiz" open={open} setOpen={setOpen} icon="❓" name="Zkušební kvíz" desc="Pár anime otázek se 4 možnostmi. Na otestování, že všechno funguje.">
+        <QuizSettingsForm conn={conn} />
+      </GameCard>
       <h3>Připravujeme</h3>
       <div className="games-soon">
         {UPCOMING.map((g) => (
@@ -145,6 +126,200 @@ function GamePicker({ conn }: { conn: RoomConn }) {
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+function GameCard(props: {
+  id: GameId;
+  open: GameId;
+  setOpen: (id: GameId) => void;
+  icon: string;
+  name: string;
+  desc: string;
+  children: React.ReactNode;
+}) {
+  const isOpen = props.open === props.id;
+  return (
+    <div className={`game-card ${isOpen ? "active" : "collapsed"}`}>
+      <button className="game-head game-toggle" onClick={() => props.setOpen(props.id)} aria-expanded={isOpen}>
+        <span className="game-icon">{props.icon}</span>
+        <span className="game-text">
+          <b>{props.name}</b>
+          <span className="muted small">{props.desc}</span>
+        </span>
+      </button>
+      {isOpen && props.children}
+    </div>
+  );
+}
+
+function Pills<T extends string | number>({ value, options, onChange }: { value: T; options: { v: T; label: string }[]; onChange: (v: T) => void }) {
+  return (
+    <div className="pill-row">
+      {options.map((o) => (
+        <button key={String(o.v)} className={`pill ${value === o.v ? "on" : ""}`} onClick={() => onChange(o.v)}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const OPENING_KEY = "as:opening-settings";
+
+function loadOpeningSettings(): OpeningSettings {
+  try {
+    const raw = localStorage.getItem(OPENING_KEY);
+    if (raw) return { ...DEFAULT_OPENING, ...JSON.parse(raw) };
+  } catch {
+    /* nic */
+  }
+  return DEFAULT_OPENING;
+}
+
+function OpeningSettingsForm({ conn }: { conn: RoomConn }) {
+  const index = useAnimeIndex();
+  const [st, setSt] = useState<OpeningSettings>(loadOpeningSettings);
+  const set = <K extends keyof OpeningSettings>(k: K, v: OpeningSettings[K]) => {
+    const next = { ...st, [k]: v };
+    setSt(next);
+    try {
+      localStorage.setItem(OPENING_KEY, JSON.stringify(next));
+    } catch {
+      /* nic */
+    }
+  };
+  const typesKey = st.types.length === 2 ? "both" : st.types[0];
+  const countFor = (tier: Tier) =>
+    index?.anime.filter((a) => a.tier === tier && ((st.types.includes("OP") && a.op > 0) || (st.types.includes("ED") && a.ed > 0))).length ?? 0;
+  const pool = st.tiers.reduce((sum, t) => sum + countFor(t), 0);
+  const tiers: { v: Tier; label: string }[] = [
+    { v: "known", label: "Známé" },
+    { v: "mid", label: "Střední" },
+    { v: "niche", label: "Niche" },
+  ];
+
+  return (
+    <div className="settings">
+      <div className="setting">
+        Obtížnost
+        <div className="pill-row">
+          {tiers.map((t) => {
+            const on = st.tiers.includes(t.v);
+            return (
+              <button
+                key={t.v}
+                className={`pill ${on ? "on" : ""}`}
+                onClick={() => {
+                  const next = on ? st.tiers.filter((x) => x !== t.v) : [...st.tiers, t.v];
+                  if (next.length) set("tiers", next);
+                }}
+              >
+                {t.label} <span className="pill-count">{index ? countFor(t.v) : "…"}</span>
+              </button>
+            );
+          })}
+        </div>
+        <span className="muted small">Známé viděli 4 a víc z vás, střední 2–3, niche jen jeden.</span>
+      </div>
+      <div className="setting">
+        Co se hraje
+        <Pills
+          value={typesKey}
+          options={[
+            { v: "OP", label: "Openingy" },
+            { v: "ED", label: "Endingy" },
+            { v: "both", label: "Obojí" },
+          ]}
+          onChange={(v) => set("types", v === "both" ? ["OP", "ED"] : [v as "OP" | "ED"])}
+        />
+      </div>
+      <div className="setting">
+        Jak se odpovídá
+        <Pills
+          value={st.answer}
+          options={[
+            { v: "mix", label: "Střídání" },
+            { v: "choice", label: "4 možnosti" },
+            { v: "typing", label: "Psaní" },
+          ]}
+          onChange={(v) => set("answer", v)}
+        />
+      </div>
+      <label className="row">
+        Počet kol: <b>{Math.min(st.rounds, pool || st.rounds)}</b>
+        <input type="range" min={3} max={20} value={st.rounds} onChange={(e) => set("rounds", Number(e.target.value))} />
+      </label>
+      <div className="setting">
+        Čas na odpověď
+        <Pills
+          value={st.seconds}
+          options={[15, 20, 25, 30].map((n) => ({ v: n, label: `${n} s` }))}
+          onChange={(v) => set("seconds", v)}
+        />
+      </div>
+      <div className="setting">
+        Ukázka hraje
+        <Pills
+          value={st.start}
+          options={[
+            { v: "begin", label: "Od začátku" },
+            { v: "random", label: "Z náhodného místa" },
+          ]}
+          onChange={(v) => set("start", v)}
+        />
+      </div>
+      <div className="setting">
+        Sázka na název písničky
+        <Pills
+          value={st.bonus}
+          options={[
+            { v: "known", label: "Jen u známých" },
+            { v: "all", label: "Vždycky" },
+            { v: "off", label: "Vypnout" },
+          ]}
+          onChange={(v) => set("bonus", v)}
+        />
+      </div>
+      <div className="setting">
+        Kde hraje zvuk
+        <Pills
+          value={st.audio}
+          options={[
+            { v: "host", label: "TV, jinak tvůj mobil" },
+            { v: "all", label: "Všechny mobily" },
+          ]}
+          onChange={(v) => set("audio", v)}
+        />
+      </div>
+      <button
+        className="btn primary wide"
+        disabled={index !== null && pool === 0}
+        onClick={() => conn.send({ t: "game.start", settings: { game: "opening", opening: st } })}
+      >
+        ▶ Spustit ({index ? `${Math.min(st.rounds, pool)} kol z ${pool} anime` : "…"})
+      </button>
+    </div>
+  );
+}
+
+function QuizSettingsForm({ conn }: { conn: RoomConn }) {
+  const [count, setCount] = useState(5);
+  const [seconds, setSeconds] = useState(20);
+  return (
+    <div className="settings">
+      <label className="row">
+        Počet otázek: <b>{count}</b>
+        <input type="range" min={3} max={10} value={count} onChange={(e) => setCount(Number(e.target.value))} />
+      </label>
+      <div className="setting">
+        Čas na otázku
+        <Pills value={seconds} options={[10, 15, 20, 30].map((n) => ({ v: n, label: `${n} s` }))} onChange={setSeconds} />
+      </div>
+      <button className="btn primary wide" onClick={() => conn.send({ t: "game.start", settings: { game: "quiz", quiz: { count, seconds } } })}>
+        ▶ Spustit
+      </button>
     </div>
   );
 }
