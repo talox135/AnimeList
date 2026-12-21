@@ -1,4 +1,5 @@
-import { KRILLION_TIERS, type KrillionResult, type KrillionView, type RoomView } from "../../shared/protocol";
+import { useEffect, useState } from "react";
+import { KRILLION_POINTS, KRILLION_TIERS, type KrillionResult, type KrillionView, type RoomView } from "../../shared/protocol";
 import type { RoomConn } from "../net";
 import { Countdown, Podium } from "../components/ui";
 import { TitleInput, openingStandings, teamLabel } from "./OpeningScreen";
@@ -14,16 +15,159 @@ export function TierBadge({ tier }: { tier: number | null }) {
   );
 }
 
+// ---------- Oceán, hloubkoměr a animace ----------
+
+const BUBBLES = Array.from({ length: 16 }, (_, i) => ({
+  left: (i * 37) % 100,
+  size: 6 + ((i * 7) % 14),
+  delay: (i * 1.3) % 9,
+  dur: 7 + ((i * 3) % 8),
+}));
+
+/** Pozadí s hloubkou a stoupajícími bublinkami (za obsahem, na celou obrazovku). */
+export function Ocean() {
+  return (
+    <div className="ocean" aria-hidden>
+      <div className="ocean-rays" />
+      {BUBBLES.map((b, i) => (
+        <span
+          key={i}
+          className="bubble"
+          style={{ left: `${b.left}%`, width: b.size, height: b.size, animationDelay: `${b.delay}s`, animationDuration: `${b.dur}s` }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function useCountUp(target: number, ms = 1200, delay = 0) {
+  const [value, setValue] = useState(0);
+  useEffect(() => {
+    let raf = 0;
+    let start = 0;
+    const timer = window.setTimeout(() => {
+      const step = (t: number) => {
+        if (!start) start = t;
+        const k = Math.min(1, (t - start) / ms);
+        setValue(Math.round(target * (1 - Math.pow(1 - k, 3))));
+        if (k < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    }, delay);
+    return () => {
+      window.clearTimeout(timer);
+      cancelAnimationFrame(raf);
+    };
+  }, [target, ms, delay]);
+  return value;
+}
+
+const LAYER_DELAY = 450; // ms mezi vrstvami při odhalování (od hladiny dolů)
+
+/** Hloubkoměr: 5 vrstev oceánu, avatary klesají každý do své hloubky. */
+export function DepthChart({ view, g, big = false }: { view: RoomView; g: KrillionView; big?: boolean }) {
+  const results = g.reveal!.results;
+  const sunk = results.filter((r) => r.tier !== null && r.points > 0);
+  const floating = results.filter((r) => r.tier === null || r.points === 0);
+  return (
+    <div className={`depth ${big ? "big" : ""}`}>
+      <div className="depth-surface">
+        <span className="depth-label">🚫 Neplatí</span>
+        <span className="divers">
+          {floating.map((r, i) => {
+            const t = teamLabel(view, r.teamId);
+            return (
+              <span key={r.teamId} className="diver float" style={{ animationDelay: `${i * 120}ms` }} title={r.label ?? ""}>
+                {t.avatar} <span className="diver-name">{t.name}</span>
+              </span>
+            );
+          })}
+        </span>
+      </div>
+      {KRILLION_TIERS.map((name, tier) => {
+        const here = sunk.filter((r) => r.tier === tier);
+        return (
+          <div key={name} className={`depth-layer d${tier} ${here.length ? "has" : ""}`}>
+            <span className="depth-label">
+              {TIER_ICON[tier]} {name} <b>{KRILLION_POINTS[tier]}</b>
+            </span>
+            <span className="divers">
+              {here.map((r, i) => {
+                const t = teamLabel(view, r.teamId);
+                return (
+                  <span
+                    key={r.teamId}
+                    className={`diver ${r.teamId === g.myTeamId ? "me" : ""}`}
+                    style={{ animationDelay: `${tier * LAYER_DELAY + i * 140}ms`, ["--fall" as string]: `${-70 - tier * 58}px` }}
+                    title={r.label ?? ""}
+                  >
+                    {t.avatar} <span className="diver-name">{t.name}</span>
+                    {r.dupes > 0 && <span className="diver-dupe">👥</span>}
+                  </span>
+                );
+              })}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function MyResult({ mine }: { mine: KrillionResult }) {
+  const delay = mine.tier !== null ? mine.tier * LAYER_DELAY + 500 : 300;
+  const shown = useCountUp(mine.points, 1100, delay);
+  if (mine.status === "pending")
+    return <div className="k-my pending">❔ Tvoje anime nemáme v databázi, rozhodne master</div>;
+  if (!mine.points) return <div className="k-my none">😭 {mine.status === "none" ? "Bez odpovědi" : "Neplatí"}</div>;
+  const tier = mine.tier ?? 0;
+  return (
+    <div className={`k-my t${tier}`} style={{ animationDelay: `${delay}ms` }}>
+      <span className="k-my-tier">
+        {TIER_ICON[tier]} {KRILLION_TIERS[tier]}
+      </span>
+      <span className="k-my-points">+{shown}</span>
+      {mine.dupes > 0 && <span className="k-my-dupe">👥 stejně odpověděl{mine.dupes > 1 ? "i" : ""} ještě {mine.dupes}, o stupeň níž</span>}
+      {tier >= 3 && (
+        <span className="burst" aria-hidden>
+          {Array.from({ length: 12 }, (_, i) => (
+            <i key={i} style={{ ["--a" as string]: `${i * 30}deg`, animationDelay: `${delay + 200}ms` }} />
+          ))}
+        </span>
+      )}
+      {tier === 4 && <span className="whale" style={{ animationDelay: `${delay}ms` }}>🐋</span>}
+    </div>
+  );
+}
+
+function Divers({ view, g }: { view: RoomView; g: KrillionView }) {
+  return (
+    <div className="answered-divers">
+      {g.answeredTeamIds.map((id) => {
+        const t = teamLabel(view, id);
+        return (
+          <span key={id} className="splash" title={t.name}>
+            {t.avatar}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
 export function KrillionResults({ view, g, conn, big = false }: { view: RoomView; g: KrillionView; conn?: RoomConn; big?: boolean }) {
   const r = g.reveal!;
   const isMaster = !!view.me?.isMaster && !!conn && !big;
   const rows = [...r.results].sort((a, b) => b.points - a.points);
   return (
     <div className={`reveal k-reveal ${big ? "big" : ""}`}>
+      <DepthChart view={view} g={g} big={big} />
       <div className="k-facts">
-        <div>
+        <div className="k-krill-box">
           <span className="muted small">Jeden z krillionu</span>
-          <b className="k-krill">🐋 {r.krillion ?? "?"}</b>
+          <b className="k-krill">
+            <span className="swim">🐋</span> {r.krillion ?? "?"}
+          </b>
         </div>
         <div>
           <span className="muted small">Nejčastější (plankton)</span>
@@ -32,19 +176,19 @@ export function KrillionResults({ view, g, conn, big = false }: { view: RoomView
         <span className="muted small">V naší databázi platí {r.validCount} anime.</span>
       </div>
       <div className="results">
-        {rows.map((x) => (
-          <ResultRow key={x.teamId} x={x} view={view} isMaster={isMaster} conn={conn} />
+        {rows.map((x, i) => (
+          <ResultRow key={x.teamId} x={x} view={view} isMaster={isMaster} conn={conn} delay={KRILLION_TIERS.length * LAYER_DELAY + i * 90} />
         ))}
       </div>
     </div>
   );
 }
 
-function ResultRow({ x, view, isMaster, conn }: { x: KrillionResult; view: RoomView; isMaster: boolean; conn?: RoomConn }) {
+function ResultRow({ x, view, isMaster, conn, delay }: { x: KrillionResult; view: RoomView; isMaster: boolean; conn?: RoomConn; delay: number }) {
   const t = teamLabel(view, x.teamId);
   const icon = x.status === "valid" ? "✅" : x.status === "pending" ? "❔" : x.status === "invalid" ? "❌" : "⌛";
   return (
-    <div className={`result-row k-row ${x.status}`} style={{ borderLeftColor: t.color }}>
+    <div className={`result-row k-row ${x.status}`} style={{ borderLeftColor: t.color, animationDelay: `${delay}ms` }}>
       <span className="rr-icon">{icon}</span>
       <span className="rr-main">
         <b>
@@ -87,6 +231,7 @@ export function KrillionScreen({ view, conn }: { view: RoomView; conn: RoomConn 
 
   return (
     <div className="quiz krillion">
+      <Ocean />
       <div className="quiz-head">
         <span className="q-index">
           Zadání {g.index + 1}
@@ -95,7 +240,9 @@ export function KrillionScreen({ view, conn }: { view: RoomView; conn: RoomConn 
         <span className="muted small">🦐 Anime Krillion</span>
       </div>
       {g.stage === "question" && <Countdown deadline={g.deadline} remainingMs={g.remainingMs} durationMs={g.durationMs} now={conn.now} />}
-      <div className="k-prompt">{g.prompt}</div>
+      <div key={g.index} className={`k-prompt ${g.stage === "question" ? "bob" : ""}`}>
+        {g.prompt}
+      </div>
 
       {g.stage === "question" && (
         <>
@@ -111,6 +258,7 @@ export function KrillionScreen({ view, conn }: { view: RoomView; conn: RoomConn 
               <b>{g.myAnswer.label}</b>
             </div>
           )}
+          <Divers view={view} g={g} />
           <div className="quiz-status">
             {!playing && <span className="muted">{isMaster ? "Moderuješ, nehraješ." : "Sleduješ."}</span>}
             <span className="muted">
@@ -122,19 +270,7 @@ export function KrillionScreen({ view, conn }: { view: RoomView; conn: RoomConn 
 
       {g.stage === "reveal" && g.reveal && (
         <>
-          {mine && (
-            <div className={`result ${mine.points > 0 ? "win" : "lose"}`}>
-              {mine.points > 0 ? (
-                <>
-                  {TIER_ICON[mine.tier ?? 0]} {KRILLION_TIERS[mine.tier ?? 0]} +{mine.points}
-                </>
-              ) : mine.status === "pending" ? (
-                "❔ Čeká na mastera"
-              ) : (
-                "😭 Neplatí"
-              )}
-            </div>
-          )}
+          {mine && <MyResult key={`${g.index}-${mine.points}`} mine={mine} />}
           <KrillionResults view={view} g={g} conn={conn} />
         </>
       )}

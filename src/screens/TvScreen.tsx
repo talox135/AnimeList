@@ -8,7 +8,7 @@ import { SHAPES, teamStandings } from "./QuizScreen";
 import { Equalizer, OpeningReveal, TIER_NAME, openingStandings, teamLabel } from "./OpeningScreen";
 import { CharacterCard } from "./WhoAmIScreen";
 import { AnimedleHints, AnimedleReveal, AnimedleSummary, GuessRow } from "./AnimedleScreen";
-import { KrillionResults } from "./KrillionScreen";
+import { KrillionResults, Ocean } from "./KrillionScreen";
 import { isAudioUnlocked, unlockAudio, useOpeningAudio } from "../audio";
 
 export function TvScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
@@ -310,7 +310,8 @@ function TvKrillion({ view, g, conn }: { view: RoomView; g: KrillionView; conn: 
     );
   }
   return (
-    <div className="tv-quiz tv-krillion">
+    <div className="tv-quiz tv-krillion krillion">
+      <Ocean />
       <div className="tv-head">
         <span className="q-index">
           {g.index + 1}
@@ -319,9 +320,18 @@ function TvKrillion({ view, g, conn }: { view: RoomView; g: KrillionView; conn: 
         <span>🦐 Anime Krillion</span>
       </div>
       {g.stage === "question" && <Countdown big deadline={g.deadline} remainingMs={g.remainingMs} durationMs={g.durationMs} now={conn.now} />}
-      <div className="k-prompt k-big">{g.prompt}</div>
+      <div key={g.index} className={`k-prompt k-big ${g.stage === "question" ? "bob" : ""}`}>
+        {g.prompt}
+      </div>
       {g.stage === "question" && (
         <div className="tv-answered">
+          <div className="answered-divers big">
+            {g.answeredTeamIds.map((id) => (
+              <span key={id} className="splash">
+                {teamLabel(view, id).avatar}
+              </span>
+            ))}
+          </div>
           Odpovědělo {g.answeredTeamIds.length}/{view.teams.length}
         </div>
       )}
