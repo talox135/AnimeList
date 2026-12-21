@@ -18,6 +18,8 @@ import {
 import { moveToTeam, normalizeTeams, shuffleTeams, type TeamsInput } from "./teams";
 import { startQuiz } from "./games/quiz";
 import { cleanOpeningSettings, startOpening } from "./games/opening";
+import { cleanWhoAmISettings, startWhoAmI } from "./games/whoami";
+import { dataset } from "./data";
 import {
   gameAccept,
   gameAddTime,
@@ -25,7 +27,10 @@ import {
   gameAnswer,
   gameAudioMode,
   gameBonus,
+  gameCanReveal,
   gameDeadline,
+  gameGiveUp,
+  gameGuessed,
   gameNext,
   gameOnDeadline,
   gamePause,
@@ -51,6 +56,7 @@ interface Player {
   role: Role;
   score: number;
   joinedAt: number;
+  list?: string | null;
 }
 
 interface RoomState {
@@ -380,6 +386,7 @@ export class Room extends DurableObject<Env> {
         const name = cleanName(msg.name);
         if (name) player.name = name;
         if (msg.avatar) player.avatar = cleanAvatar(msg.avatar);
+        if (msg.list !== undefined) player.list = msg.list && dataset.people.includes(msg.list) ? msg.list : null;
         this.refreshTeams();
         break;
       }
@@ -473,6 +480,17 @@ export class Room extends DurableObject<Env> {
             return;
           }
           s.game = started;
+        } else if (msg.settings?.game === "whoami") {
+          const teamLists: Record<string, string[]> = {};
+          for (const t of s.teams) {
+            teamLists[t.id] = t.memberIds.map((id) => s.players[id]?.list).filter((x): x is string => !!x);
+          }
+          const started = startWhoAmI(cleanWhoAmISettings(msg.settings.whoami), s.teams.map((t) => t.id), teamLists, now);
+          if ("error" in started) {
+            this.sendTo(ws, { t: "error", code: "game_error", message: started.error });
+            return;
+          }
+          s.game = started;
         } else return;
         s.phase = "game";
         s.paused = null;
@@ -499,13 +517,25 @@ export class Room extends DurableObject<Env> {
       }
       case "game.accept": {
         if (!masterOnly() || !s.game) return;
-        const delta = gameAccept(s.game, msg.teamId);
-        if (!delta) return;
-        const team = s.teams.find((t) => t.id === msg.teamId);
-        for (const id of team?.memberIds ?? []) {
-          const pl = s.players[id];
-          if (pl) pl.score += delta;
+        const deltas = gameAccept(s.game, msg.teamId);
+        if (!Object.keys(deltas).length) return;
+        for (const [teamId, delta] of Object.entries(deltas)) {
+          const team = s.teams.find((t) => t.id === teamId);
+          for (const id of team?.memberIds ?? []) {
+            const pl = s.players[id];
+            if (pl) pl.score += delta;
+          }
         }
+        break;
+      }
+      case "game.guessed":
+      case "game.giveup": {
+        const g = s.game;
+        if (!g || s.paused) return;
+        const actor = { teamId: this.teamOf(player.id), isMaster };
+        const ok = msg.t === "game.guessed" ? gameGuessed(g, actor, msg.teamId, now) : gameGiveUp(g, actor, msg.teamId);
+        if (!ok) return;
+        if (gameAllAnswered(g, this.activeTeamIds())) this.reveal();
         break;
       }
       case "game.replay": {
@@ -582,7 +612,7 @@ export class Room extends DurableObject<Env> {
 
   private reveal() {
     const s = this.state!;
-    if (!s.game || s.game.stage !== "question") return;
+    if (!s.game || !gameCanReveal(s.game)) return;
     const points = gameReveal(s.game);
     for (const [teamId, p] of Object.entries(points)) {
       const team = s.teams.find((t) => t.id === teamId);
@@ -681,6 +711,7 @@ export class Room extends DurableObject<Env> {
         isMaster: p.id === s.masterId,
         score: p.score,
         teamId: teamIdOf.get(p.id) ?? null,
+        list: p.list ?? null,
       }));
 
     const nameOf = (id: string) => s.players[id]?.name ?? "?";
@@ -697,6 +728,7 @@ export class Room extends DurableObject<Env> {
           isMaster,
           masterPlays: s.masterPlays,
           isAudioDevice,
+          isScreen: viewer?.role === "screen",
           teamIds: s.teams.map((t) => t.id),
           nameOf,
         })

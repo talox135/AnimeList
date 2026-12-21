@@ -273,6 +273,86 @@ async function main() {
   check(true, "pokračování po pauze");
   for (const p of [om, ...op, tv3]) p.close();
 
+  console.log("11) Kdo jsem? – horká židle ve dvojicích");
+  const r4 = await createRoom("Talox");
+  const wm = await new Phone(r4.code, { token: r4.token }).connect();
+  const wp = [];
+  for (const n of ["Kuba", "Mikey", "Bully"]) wp.push(await new Phone(r4.code, { name: n }).connect());
+  const wtv = await new Phone(r4.code, { asScreen: true }).connect();
+  wp[0].send({ t: "profile", list: "Kubax" });
+  wp[1].send({ t: "profile", list: "Mikey" });
+  wp[2].send({ t: "profile", list: "Neexistuje" });
+  await wm.waitFor((v) => v.players.find((p) => p.id === wp[1].id)?.list === "Mikey", "list");
+  check(wm.view.players.find((p) => p.id === wp[0].id).list === "Kubax", "hráč si vybral svůj anime list");
+  check(wm.view.players.find((p) => p.id === wp[2].id).list === null, "neexistující list se neuloží");
+  wm.send({ t: "teams.size", size: 2 });
+  await wm.waitFor((v) => v.teamSize === 2 && v.teams.length === 2, "2 dvojice");
+  wm.send({ t: "game.start", settings: { game: "whoami", whoami: { mode: "hotseat", seconds: 60, turns: 1, tiers: ["known", "mid"] } } });
+  await wm.waitFor((v) => v.game?.kind === "whoami" && v.game.stage === "playing", "start");
+  const wAll = [wm, ...wp];
+  const g0 = wm.view.game;
+  check(g0.total === 2, "2 týmy × 1 tah = 2 tahy");
+  const guessTeam = g0.guessingTeamId;
+  const guessers = wAll.filter((p) => p.view.game.myTeamId === guessTeam);
+  const helpers = wAll.filter((p) => p.view.game.myTeamId !== guessTeam);
+  check(guessers.length === 2 && helpers.length === 2, "hádá dvojice, druhá dvojice napovídá");
+  check(guessers.every((p) => p.view.game.cards[0].character === null), "hádající postavu nevidí");
+  check(helpers.every((p) => p.view.game.cards[0].character?.name), `ostatní ji vidí (${helpers[0].view.game.cards[0].character?.name}, ${helpers[0].view.game.cards[0].character?.anime})`);
+  check(wtv.view.game.cards[0].character === null, "TV postavu neprozradí");
+  helpers.find((p) => p !== wm).send({ t: "game.guessed" });
+  await sleep(300);
+  check(wm.view.game.stage === "playing", "napovídající nemůže klepnout za hádající");
+  guessers[1].send({ t: "game.guessed" });
+  await wm.waitFor((v) => v.game.stage === "reveal", "odhalení");
+  const pts = wm.view.game.lastPoints;
+  const helpTeam = wm.view.teams.find((t) => t.id !== guessTeam).id;
+  check(pts[guessTeam] >= 300 && pts[helpTeam] === 100, `body: hádající ${pts[guessTeam]}, napovídající ${pts[helpTeam]}`);
+  check(wtv.view.game.cards[0].character !== null, "po odhalení postavu vidí všichni i TV");
+  const guesserScore = () => wm.view.players.find((p) => p.id === guessers[0].id).score;
+  const s1 = guesserScore();
+  wm.send({ t: "game.accept", teamId: guessTeam });
+  await wm.waitFor((v) => v.game.cards[0].accepted === false, "neuznáno");
+  check(guesserScore() === s1 - pts[guessTeam], "master neuznal: body se odečetly");
+  wm.send({ t: "game.next" });
+  await wm.waitFor((v) => v.game.index === 1 && v.game.stage === "playing", "druhý tah");
+  check(wm.view.game.guessingTeamId === helpTeam, "teď hádá druhá dvojice");
+  const g2 = wAll.find((p) => p.view.game.myTeamId === helpTeam);
+  g2.send({ t: "game.giveup" });
+  await wm.waitFor((v) => v.game.stage === "reveal", "vzdáno");
+  check(wm.view.game.cards[0].status === "gaveup" && (wm.view.game.lastPoints[helpTeam] ?? 0) === 0, "vzdání = 0 bodů");
+  wm.send({ t: "game.next" });
+  await wm.waitFor((v) => v.game.stage === "final", "výsledky");
+  check(wm.view.game.stage === "final", "po všech tazích výsledky");
+  wm.send({ t: "game.next" });
+  await wm.waitFor((v) => v.phase === "lobby", "lobby");
+
+  console.log("12) Kdo jsem? – všichni najednou");
+  wm.send({ t: "teams.size", size: 1 });
+  await wm.waitFor((v) => v.teamSize === 1, "sólo");
+  wm.send({ t: "game.start", settings: { game: "whoami", whoami: { mode: "all", seconds: 120, turns: 1 } } });
+  await wm.waitFor((v) => v.game?.kind === "whoami" && v.game.mode === "all", "start všichni");
+  check(wAll.every((p) => p.view.game.cards.length === 4), "4 postavy pro 4 hráče");
+  check(
+    wAll.every((p) => p.view.game.cards.every((c) => (c.teamId === p.view.game.myTeamId ? c.character === null : !!c.character))),
+    "každý vidí postavy ostatních, svoji ne",
+  );
+  const animeSet = new Set(wm.view.game.cards.filter((c) => c.character).map((c) => c.character.anime));
+  check(animeSet.size === wm.view.game.cards.filter((c) => c.character).length, "každá postava je z jiného anime");
+  const teamOfP = (p) => p.view.game.myTeamId;
+  wp[0].send({ t: "game.guessed", teamId: teamOfP(wp[0]) });
+  await sleep(300);
+  check(wm.view.game.cards.find((c) => c.teamId === teamOfP(wp[0])).status === "playing", "sám sobě uhodnutí potvrdit nejde");
+  wp[1].send({ t: "game.guessed", teamId: teamOfP(wp[0]) });
+  await wm.waitFor((v) => v.game.cards.find((c) => c.teamId === teamOfP(wp[0])).status === "guessed", "potvrzeno");
+  check(true, "ostatní potvrdili, že Kuba uhodl");
+  wp[0].send({ t: "game.guessed", teamId: teamOfP(wp[1]) });
+  for (const p of [wm, wp[2]]) p.send({ t: "game.giveup" });
+  await wm.waitFor((v) => v.game.stage === "reveal", "konec kola, když všichni skončili");
+  const lp = wm.view.game.lastPoints;
+  check(lp[teamOfP(wp[0])] > lp[teamOfP(wp[1])], `první uhodnutí má bonus (${lp[teamOfP(wp[0])]} vs ${lp[teamOfP(wp[1])]})`);
+  check((lp[teamOfP(wm)] ?? 0) === 0, "kdo se vzdal, má 0");
+  for (const p of [wm, ...wp, wtv]) p.close();
+
   console.log(failures === 0 ? "\n🎉 Všechno prošlo" : `\n💥 ${failures} kontrol selhalo`);
   process.exit(failures === 0 ? 0 : 1);
 }

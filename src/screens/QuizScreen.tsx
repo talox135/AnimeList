@@ -129,7 +129,7 @@ function MasterBar({ g, conn, paused }: { g: QuizView; conn: RoomConn; paused: b
           </button>
           {!paused && (
             <button className="btn small" onClick={() => conn.send({ t: "pause" })}>
-              ⏸
+              ⏸️
             </button>
           )}
           <button className="btn small primary" onClick={() => conn.send({ t: "game.reveal" })}>

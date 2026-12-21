@@ -16,6 +16,20 @@ import {
   type OpeningState,
 } from "./opening";
 import {
+  whoamiAccept,
+  whoamiAddTime,
+  whoamiDeadline,
+  whoamiGiveUp,
+  whoamiGuessed,
+  whoamiNext,
+  whoamiPause,
+  whoamiResume,
+  whoamiReveal,
+  whoamiRoundOver,
+  whoamiView,
+  type WhoAmIState,
+} from "./whoami";
+import {
   quizAddTime,
   quizAllAnswered,
   quizAnswer,
@@ -27,46 +41,53 @@ import {
   type QuizState,
 } from "./quiz";
 
-export type GameState = QuizState | OpeningState;
+export type GameState = QuizState | OpeningState | WhoAmIState;
 
 export interface ViewContext {
   myTeamId: string | null;
   isMaster: boolean;
   masterPlays: boolean;
   isAudioDevice: boolean;
+  isScreen: boolean;
   teamIds: string[];
   nameOf: (playerId: string) => string;
 }
 
 export function gameDeadline(g: GameState): number | null {
   if (g.kind === "opening") return openingDeadline(g);
+  if (g.kind === "whoami") return whoamiDeadline(g);
   return g.stage === "question" ? g.deadline : null;
 }
 
 /** Zavolá se, když vyprší deadline. "reveal" = místnost má odhalit odpověď. */
 export function gameOnDeadline(g: GameState, now: number): "reveal" | "changed" | null {
   if (g.kind === "opening") return openingOnDeadline(g, now);
+  if (g.kind === "whoami") return g.stage === "playing" && g.deadline !== null && now >= g.deadline ? "reveal" : null;
   if (g.stage === "question" && g.deadline !== null && now >= g.deadline) return "reveal";
   return null;
 }
 
 export function gamePause(g: GameState, now: number) {
   if (g.kind === "opening") openingPause(g, now);
+  else if (g.kind === "whoami") whoamiPause(g, now);
   else quizPause(g, now);
 }
 
 export function gameResume(g: GameState, now: number) {
   if (g.kind === "opening") openingResume(g, now);
+  else if (g.kind === "whoami") whoamiResume(g, now);
   else quizResume(g, now);
 }
 
 export function gameAddTime(g: GameState, seconds: number, now: number) {
   if (g.kind === "opening") openingAddTime(g, seconds, now);
+  else if (g.kind === "whoami") whoamiAddTime(g, seconds, now);
   else quizAddTime(g, seconds, now);
 }
 
 export function gameAnswer(g: GameState, teamId: string, playerId: string, msg: Extract<ClientMsg, { t: "game.answer" }>, now: number): boolean {
   if (g.kind === "opening") return openingAnswer(g, teamId, playerId, msg, now);
+  if (g.kind === "whoami") return false;
   return quizAnswer(g, teamId, playerId, Number(msg.choice), now);
 }
 
@@ -77,22 +98,38 @@ export function gameBonus(g: GameState, teamId: string, playerId: string, choice
 
 export function gameAllAnswered(g: GameState, activeTeamIds: string[]): boolean {
   if (g.kind === "opening") return openingAllAnswered(g, activeTeamIds);
+  if (g.kind === "whoami") return whoamiRoundOver(g, activeTeamIds);
   return quizAllAnswered(g, activeTeamIds);
 }
 
 export function gameCanReveal(g: GameState): boolean {
-  return g.stage === "question";
+  return g.stage === "question" || (g.kind === "whoami" && g.stage === "playing");
+}
+
+/** Kdo jsem?: někdo uhodl. */
+export function gameGuessed(g: GameState, actor: { teamId: string | null; isMaster: boolean }, target: string | undefined, now: number): boolean {
+  return g.kind === "whoami" ? whoamiGuessed(g, actor, target, now) : false;
+}
+
+/** Kdo jsem?: tým to vzdal. */
+export function gameGiveUp(g: GameState, actor: { teamId: string | null; isMaster: boolean }, target: string | undefined): boolean {
+  return g.kind === "whoami" ? whoamiGiveUp(g, actor, target) : false;
 }
 
 export function gameReveal(g: GameState): Record<string, number> {
   if (g.kind === "opening") return openingReveal(g);
+  if (g.kind === "whoami") return whoamiReveal(g);
   return quizReveal(g);
 }
 
-/** Uznání odpovědi masterem. Vrací změnu bodů týmu. */
-export function gameAccept(g: GameState, teamId: string): number {
-  if (g.kind === "opening") return openingAccept(g, teamId);
-  return 0;
+/** Uznání / neuznání masterem. Vrací změny bodů podle týmů. */
+export function gameAccept(g: GameState, teamId: string): Record<string, number> {
+  if (g.kind === "opening") {
+    const d = openingAccept(g, teamId);
+    return d ? { [teamId]: d } : {};
+  }
+  if (g.kind === "whoami") return whoamiAccept(g, teamId);
+  return {};
 }
 
 export function gameReplay(g: GameState) {
@@ -101,6 +138,7 @@ export function gameReplay(g: GameState) {
 
 export function gameNext(g: GameState, now: number) {
   if (g.kind === "opening") openingNext(g, now);
+  else if (g.kind === "whoami") whoamiNext(g, now);
   else quizNext(g, now);
 }
 
@@ -108,6 +146,7 @@ export function gameView(g: GameState, ctx: ViewContext): GameView {
   if (g.kind === "opening") {
     return openingView(g, { myTeamId: ctx.myTeamId, isAudioDevice: ctx.isAudioDevice, nameOf: ctx.nameOf, teamIds: ctx.teamIds });
   }
+  if (g.kind === "whoami") return whoamiView(g, { myTeamId: ctx.myTeamId, isScreen: ctx.isScreen });
   return quizView(g, { myTeamId: ctx.myTeamId, showCorrect: ctx.isMaster && !ctx.masterPlays, nameOf: ctx.nameOf });
 }
 

@@ -6,6 +6,7 @@ import { pendingKey } from "./Home";
 import { Lobby } from "./Lobby";
 import { QuizScreen } from "./QuizScreen";
 import { OpeningScreen } from "./OpeningScreen";
+import { WhoAmIScreen } from "./WhoAmIScreen";
 import { TvScreen } from "./TvScreen";
 import type { RoomView } from "../../shared/protocol";
 import type { RoomConn } from "../net";
@@ -103,6 +104,8 @@ export function RoomScreen({ code, asScreen }: { code: string; asScreen: boolean
       {view.phase === "game" && view.game ? (
         view.game.kind === "opening" ? (
           <OpeningScreen view={view} conn={conn} />
+        ) : view.game.kind === "whoami" ? (
+          <WhoAmIScreen view={view} conn={conn} />
         ) : (
           <QuizScreen view={view} conn={conn} />
         )

@@ -1,17 +1,19 @@
 // Velká obrazovka (notebook / TV). Jen ukazuje, nic se na ní neklikat nemusí.
-import type { OpeningView, QuizView, RoomView } from "../../shared/protocol";
+import type { OpeningView, QuizView, RoomView, WhoAmIView } from "../../shared/protocol";
 import type { RoomConn } from "../net";
 import { useTicker } from "../net";
 import { ConnBadge, Countdown, Logo, Podium, Qr } from "../components/ui";
 import { joinUrl } from "./Lobby";
 import { SHAPES, teamStandings } from "./QuizScreen";
-import { Equalizer, OpeningReveal, TIER_NAME, openingStandings } from "./OpeningScreen";
+import { Equalizer, OpeningReveal, TIER_NAME, openingStandings, teamLabel } from "./OpeningScreen";
+import { CharacterCard } from "./WhoAmIScreen";
 import { isAudioUnlocked, unlockAudio, useOpeningAudio } from "../audio";
 
 export function TvScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
   const players = view.players.filter((p) => p.role === "player");
   const opening = view.game?.kind === "opening" && view.phase === "game" ? (view.game as OpeningView) : null;
   const g = view.game?.kind === "quiz" ? (view.game as QuizView) : null;
+  const whoami = view.game?.kind === "whoami" && view.phase === "game" ? (view.game as WhoAmIView) : null;
 
   return (
     <main className="tv">
@@ -20,8 +22,9 @@ export function TvScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
       </div>
 
       {opening && <TvOpening view={view} g={opening} conn={conn} />}
+      {whoami && <TvWhoAmI view={view} g={whoami} conn={conn} />}
 
-      {!opening && (!g || view.phase !== "game") && (
+      {!opening && !whoami && (!g || view.phase !== "game") && (
         <div className="tv-lobby">
           <div>
             <Logo />
@@ -178,6 +181,62 @@ function TvOpening({ view, g, conn }: { view: RoomView; g: OpeningView; conn: Ro
         >
           🔊 Klepni sem pro zapnutí zvuku
         </button>
+      )}
+    </div>
+  );
+}
+
+function TvWhoAmI({ view, g, conn }: { view: RoomView; g: WhoAmIView; conn: RoomConn }) {
+  if (g.stage === "final") {
+    return (
+      <div className="tv-final">
+        <Podium rows={openingStandings(view, g)} title="🏆 Výsledky: Kdo jsem?" />
+      </div>
+    );
+  }
+  const revealed = g.stage === "reveal";
+  return (
+    <div className="tv-quiz tv-whoami">
+      <div className="tv-head">
+        <span className="q-index">
+          {g.index + 1}
+          <span>/{g.total}</span>
+        </span>
+        <span>Kdo jsem? {g.mode === "hotseat" ? "Horká židle" : "Všichni najednou"}</span>
+      </div>
+      {g.stage === "playing" && <Countdown big deadline={g.deadline} remainingMs={g.remainingMs} durationMs={g.durationMs} now={conn.now} />}
+      {g.mode === "hotseat" ? (
+        revealed ? (
+          <div className="tv-who-reveal">
+            <CharacterCard card={g.cards[0]} view={view} big />
+          </div>
+        ) : (
+          <div className="tv-ready">
+            <div className="ready-type">Hádá</div>
+            <div className="tv-who-name">
+              {teamLabel(view, g.cards[0].teamId).avatar} {teamLabel(view, g.cards[0].teamId).name}
+            </div>
+            <div className="muted">Postava je na mobilech ostatních. Ptejte se, odpovídá se jen ano / ne.</div>
+          </div>
+        )
+      ) : (
+        <div className="tv-char-grid">
+          {g.cards.map((card) => {
+            const t = teamLabel(view, card.teamId);
+            return (
+              <div key={card.teamId} className="char-slot">
+                <div className="char-owner">
+                  {t.avatar} {t.name}
+                </div>
+                {revealed ? (
+                  <CharacterCard card={card} view={view} />
+                ) : (
+                  <div className={`tv-status ${card.status}`}>{card.status === "guessed" ? `✅ ${card.order}.` : card.status === "gaveup" ? "🏳️" : "❓"}</div>
+                )}
+              </div>
+            );
+          })}
+        </div>
       )}
     </div>
   );

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { DEFAULT_OPENING, type OpeningSettings, type RoomView, type TeamSize, type Tier } from "../../shared/protocol";
+import { DEFAULT_OPENING, DEFAULT_WHOAMI, type OpeningSettings, type RoomView, type TeamSize, type Tier, type WhoAmISettings } from "../../shared/protocol";
 import { useAnimeIndex } from "../animeIndex";
 import type { RoomConn } from "../net";
 import { Card, PlayerChip, Podium, Qr } from "../components/ui";
@@ -7,7 +7,6 @@ import { Card, PlayerChip, Podium, Qr } from "../components/ui";
 type Tab = "game" | "teams" | "people" | "evening";
 
 const UPCOMING = [
-  { icon: "🧠", name: "Kdo jsem?" },
   { icon: "🔍", name: "Animedle" },
   { icon: "🦐", name: "Anime Krillion" },
   { icon: "😀", name: "Emoji kvíz" },
@@ -62,6 +61,7 @@ export function Lobby({ view, conn }: { view: RoomView; conn: RoomConn }) {
           ))}
         </div>
         {view.teamSize > 1 && !isMaster && <TeamsReadOnly view={view} />}
+        <MyListPicker view={view} conn={conn} />
       </Card>
 
       {anyScore && (
@@ -103,7 +103,7 @@ export function Lobby({ view, conn }: { view: RoomView; conn: RoomConn }) {
   );
 }
 
-type GameId = "opening" | "quiz";
+type GameId = "opening" | "whoami" | "quiz";
 
 function GamePicker({ conn }: { conn: RoomConn }) {
   const [open, setOpen] = useState<GameId>("opening");
@@ -111,6 +111,9 @@ function GamePicker({ conn }: { conn: RoomConn }) {
     <div className="games">
       <GameCard id="opening" open={open} setOpen={setOpen} icon="🎵" name="Poznej opening" desc="Hraje ukázka, hádáte anime. 4 možnosti nebo psaní, bonusová sázka na písničku.">
         <OpeningSettingsForm conn={conn} />
+      </GameCard>
+      <GameCard id="whoami" open={open} setOpen={setOpen} icon="🧠" name="Kdo jsem?" desc="Hádáš postavu, kterou vidí jen ostatní. Horká židle nebo všichni najednou.">
+        <WhoAmISettingsForm conn={conn} />
       </GameCard>
       <GameCard id="quiz" open={open} setOpen={setOpen} icon="❓" name="Zkušební kvíz" desc="Pár anime otázek se 4 možnostmi. Na otestování, že všechno funguje.">
         <QuizSettingsForm conn={conn} />
@@ -299,6 +302,107 @@ function OpeningSettingsForm({ conn }: { conn: RoomConn }) {
         onClick={() => conn.send({ t: "game.start", settings: { game: "opening", opening: st } })}
       >
         ▶ Spustit ({index ? `${Math.min(st.rounds, pool)} kol z ${pool} anime` : "…"})
+      </button>
+    </div>
+  );
+}
+
+const WHOAMI_KEY = "as:whoami-settings";
+
+function WhoAmISettingsForm({ conn }: { conn: RoomConn }) {
+  const [st, setSt] = useState<WhoAmISettings>(() => {
+    try {
+      const raw = localStorage.getItem(WHOAMI_KEY);
+      if (raw) return { ...DEFAULT_WHOAMI, ...JSON.parse(raw) };
+    } catch {
+      /* nic */
+    }
+    return DEFAULT_WHOAMI;
+  });
+  const set = <K extends keyof WhoAmISettings>(k: K, v: WhoAmISettings[K]) => {
+    const next = { ...st, [k]: v };
+    if (k === "mode") next.seconds = v === "all" ? 300 : 120;
+    setSt(next);
+    try {
+      localStorage.setItem(WHOAMI_KEY, JSON.stringify(next));
+    } catch {
+      /* nic */
+    }
+  };
+  const tiers: { v: Tier; label: string }[] = [
+    { v: "known", label: "Známé" },
+    { v: "mid", label: "Střední" },
+    { v: "niche", label: "Niche" },
+  ];
+  const times = st.mode === "hotseat" ? [60, 90, 120, 180] : [180, 300, 420, 600];
+  return (
+    <div className="settings">
+      <div className="setting">
+        Režim
+        <Pills
+          value={st.mode}
+          options={[
+            { v: "hotseat", label: "🔥 Horká židle" },
+            { v: "all", label: "👥 Všichni najednou" },
+          ]}
+          onChange={(v) => set("mode", v)}
+        />
+        <span className="muted small">
+          {st.mode === "hotseat"
+            ? "Hádá jeden tým, ostatní vidí postavu a odpovídají ano/ne. Týmy se střídají."
+            : "Každý má svou postavu a vidí postavy ostatních. Že někdo uhodl, potvrdí ostatní."}
+        </span>
+      </div>
+      <div className="setting">
+        Z jakých anime
+        <div className="pill-row">
+          {tiers.map((t) => {
+            const on = st.tiers.includes(t.v);
+            return (
+              <button
+                key={t.v}
+                className={`pill ${on ? "on" : ""}`}
+                onClick={() => {
+                  const next = on ? st.tiers.filter((x) => x !== t.v) : [...st.tiers, t.v];
+                  if (next.length) set("tiers", next);
+                }}
+              >
+                {t.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <div className="setting">
+        Postavy
+        <Pills
+          value={st.roles}
+          options={[
+            { v: "main", label: "Jen hlavní" },
+            { v: "any", label: "I vedlejší" },
+          ]}
+          onChange={(v) => set("roles", v)}
+        />
+      </div>
+      <label className="switch-row">
+        <input type="checkbox" checked={st.fitToGuesser} onChange={(e) => set("fitToGuesser", e.target.checked)} />
+        <span>Postava z anime, které hádající viděl</span>
+      </label>
+      <span className="muted small">Funguje pro hráče, kteří mají nahoře vybraný svůj anime list.</span>
+      <div className="setting">
+        {st.mode === "hotseat" ? "Čas na jeden tah" : "Čas na kolo"}
+        <Pills
+          value={st.seconds}
+          options={times.map((n) => ({ v: n, label: n % 60 === 0 ? `${n / 60} min` : `${n} s` }))}
+          onChange={(v) => set("seconds", v)}
+        />
+      </div>
+      <div className="setting">
+        {st.mode === "hotseat" ? "Kolikrát se každý tým vystřídá" : "Počet kol"}
+        <Pills value={st.turns} options={[1, 2, 3].map((n) => ({ v: n, label: `${n}×` }))} onChange={(v) => set("turns", v)} />
+      </div>
+      <button className="btn primary wide" onClick={() => conn.send({ t: "game.start", settings: { game: "whoami", whoami: st } })}>
+        ▶ Spustit
       </button>
     </div>
   );
@@ -496,5 +600,26 @@ function Evening({ conn }: { conn: RoomConn }) {
         🛑 Ukončit večer a smazat místnost
       </button>
     </div>
+  );
+}
+
+function MyListPicker({ view, conn }: { view: RoomView; conn: RoomConn }) {
+  const index = useAnimeIndex();
+  const me = view.players.find((p) => p.id === view.me?.id);
+  if (!me || me.role !== "player" || !index?.people.length) return null;
+  const taken = new Map(view.players.filter((p) => p.list && p.id !== me.id).map((p) => [p.list!, p.name]));
+  return (
+    <label className="list-picker">
+      Můj anime list
+      <select value={me.list ?? ""} onChange={(e) => conn.send({ t: "profile", list: e.target.value || null })}>
+        <option value="">Nemám / nevím</option>
+        {index.people.map((name) => (
+          <option key={name} value={name}>
+            {name}
+            {taken.has(name) ? ` (vybral ${taken.get(name)})` : ""}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }

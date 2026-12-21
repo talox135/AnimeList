@@ -9,7 +9,7 @@ import { SHAPES } from "./QuizScreen";
 
 export const TIER_NAME: Record<Tier, string> = { known: "známé", mid: "střední", niche: "niche" };
 
-export function openingStandings(view: RoomView, g: OpeningView): Standing[] {
+export function openingStandings(view: RoomView, g: { gameScores: Record<string, number> }): Standing[] {
   return view.teams
     .map((t) => {
       const solo = t.memberIds.length === 1 ? view.players.find((p) => p.id === t.memberIds[0]) : undefined;
@@ -316,7 +316,7 @@ function OpeningMasterBar({ g, conn, paused }: { g: OpeningView; conn: RoomConn;
           </button>
           {!paused && (
             <button className="btn small" title="Pauza" onClick={() => conn.send({ t: "pause" })}>
-              ⏸
+              ⏸️
             </button>
           )}
           {g.stage === "question" && (

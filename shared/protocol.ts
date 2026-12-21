@@ -3,7 +3,7 @@
 export type Role = "player" | "screen";
 export type Phase = "lobby" | "game" | "ended";
 export type TeamSize = 1 | 2 | 3;
-export type GameKind = "quiz" | "opening";
+export type GameKind = "quiz" | "opening" | "whoami";
 
 export interface PublicPlayer {
   id: string;
@@ -14,6 +14,7 @@ export interface PublicPlayer {
   isMaster: boolean;
   score: number;
   teamId: string | null;
+  list: string | null; // jméno v anime listech (data/lists), pokud si ho hráč vybral
 }
 
 export interface Team {
@@ -141,12 +142,69 @@ export interface OpeningView {
   gameScores: Record<string, number>;
 }
 
-export type GameView = QuizView | OpeningView;
+// ---------- Kdo jsem? ----------
+
+export interface WhoAmISettings {
+  mode: "hotseat" | "all"; // horká židle / všichni najednou
+  tiers: Tier[];
+  roles: "main" | "any"; // jen hlavní postavy / i vedlejší
+  seconds: number; // čas na tah (horká židle) nebo na celé kolo (všichni)
+  turns: number; // horká židle: tahů na tým, všichni: počet kol
+  fitToGuesser: boolean; // postava z anime, které hádající viděl (podle anime listů)
+}
+
+export const DEFAULT_WHOAMI: WhoAmISettings = {
+  mode: "hotseat",
+  tiers: ["known", "mid"],
+  roles: "main",
+  seconds: 120,
+  turns: 1,
+  fitToGuesser: true,
+};
+
+export interface WhoAmICharacter {
+  name: string;
+  native: string | null;
+  alt: string[];
+  image: string;
+  anime: string;
+  animeCover: string | null;
+}
+
+export type WhoAmIStatus = "playing" | "guessed" | "gaveup";
+
+export interface WhoAmICard {
+  teamId: string;
+  character: WhoAmICharacter | null; // null = tohle zařízení postavu vidět nesmí
+  status: WhoAmIStatus;
+  accepted: boolean | null; // jen při odhalení: uznáno?
+  points: number | null; // jen při odhalení
+  order: number | null; // pořadí uhodnutí (všichni najednou)
+}
+
+export interface WhoAmIView {
+  kind: "whoami";
+  mode: "hotseat" | "all";
+  stage: "playing" | "reveal" | "final";
+  index: number;
+  total: number;
+  durationMs: number;
+  deadline: number | null;
+  remainingMs: number | null;
+  guessingTeamId: string | null; // horká židle: kdo hádá
+  myTeamId: string | null;
+  cards: WhoAmICard[];
+  lastPoints: Record<string, number> | null;
+  gameScores: Record<string, number>;
+}
+
+export type GameView = QuizView | OpeningView | WhoAmIView;
 
 export interface GameStartSettings {
   game: GameKind;
   quiz?: QuizSettings;
   opening?: Partial<OpeningSettings>;
+  whoami?: Partial<WhoAmISettings>;
 }
 
 /** Zjednodušený seznam anime pro našeptávač a nastavení (GET /api/anime). */
@@ -178,7 +236,7 @@ export interface RoomView {
 
 export type ClientMsg =
   | { t: "hello"; token?: string; name?: string; avatar?: string; asScreen?: boolean }
-  | { t: "profile"; name?: string; avatar?: string }
+  | { t: "profile"; name?: string; avatar?: string; list?: string | null }
   | { t: "kick"; playerId: string }
   | { t: "transferMaster"; playerId: string }
   | { t: "claimMaster" }
@@ -193,6 +251,8 @@ export type ClientMsg =
   | { t: "game.bonus"; choice: number | null }
   | { t: "game.accept"; teamId: string }
   | { t: "game.replay" }
+  | { t: "game.guessed"; teamId?: string }
+  | { t: "game.giveup"; teamId?: string }
   | { t: "game.reveal" }
   | { t: "game.next" }
   | { t: "game.addTime"; seconds: number }
