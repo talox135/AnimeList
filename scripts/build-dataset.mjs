@@ -176,8 +176,14 @@ function scoreCandidate(query, m, index) {
 }
 
 async function searchAnime(query) {
-  const data = await anilist(SEARCH_Q, { q: query });
-  const media = data?.Page?.media ?? [];
+  let data = await anilist(SEARCH_Q, { q: query });
+  let media = data?.Page?.media ?? [];
+  // AniList neumí hledat s diakritikou a apostrofy ("Rozé", "God's") – zkusíme to bez nich.
+  const plain = query.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[’'`]/g, "");
+  if (!media.length && plain !== query) {
+    data = await anilist(SEARCH_Q, { q: plain });
+    media = data?.Page?.media ?? [];
+  }
   const ranked = media
     .map((m, i) => ({ m, score: scoreCandidate(query, m, i) }))
     .sort((a, b) => b.score - a.score);
