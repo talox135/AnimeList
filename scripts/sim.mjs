@@ -567,10 +567,7 @@ async function main() {
   vm.send({ t: "game.start", settings: { game: "reveal", reveal: { rounds: 3, seconds: 15, source: "mix", effect: "mix" } } });
   await vm.waitFor((v) => v.game?.kind === "reveal" && v.game.stage === "ready", "odpočet");
   const gv = vp.view.game;
-  check(!JSON.stringify(gv).includes("anilist") && gv.reveal === null, "klient nedostane název ani adresu z AniListu");
-  const img = await fetch(`${BASE}${gv.image}`);
-  const bad = await fetch(`${BASE}/api/rooms/${r9.code}/img/spatny`);
-  check(img.status === 200 && bad.status === 404, "obrázek jde jen přes správný odkaz");
+  check(gv.reveal === null && /^https:\/\/s4\.anilist\.co\//.test(gv.image), "klient dostane jen obrázek, ne název");
   vp.send({ t: "game.answer", text: "nesmysl" });
   await sleep(300);
   check(!vp.view.game.mine.tries.length, "během odpočtu se netipuje");
@@ -585,7 +582,7 @@ async function main() {
   const oldImg = vm.view.game.image;
   vm.send({ t: "game.next" });
   await vm.waitFor((v) => v.game.index === 1 && v.game.stage === "ready", "další obrázek");
-  check((await fetch(`${BASE}${oldImg}`)).status === 404 && vm.view.game.image !== oldImg, "starý odkaz na obrázek už nefunguje");
+  check(vm.view.game.image !== oldImg, "nový obrázek");
   for (const p of [vm, vp]) p.close();
 
   console.log(failures === 0 ? "\n🎉 Všechno prošlo" : `\n💥 ${failures} kontrol selhalo`);

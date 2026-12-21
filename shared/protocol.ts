@@ -410,7 +410,7 @@ export interface RevealView {
   source: "cover" | "character";
   effect: RevealEffect;
   seed: number;
-  image: string; // cesta přes náš server (neprozradí, o jaké anime jde)
+  image: string; // obrázek z AniListu (adresa obsahuje jen číslo, ne název)
   durationMs: number;
   deadline: number | null;
   remainingMs: number | null;

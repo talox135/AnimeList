@@ -19,7 +19,6 @@ interface Round {
   effect: RevealEffect;
   url: string;
   character: string | null;
-  nonce: string;
   seed: number;
 }
 
@@ -60,8 +59,6 @@ const clamp = (n: unknown, lo: number, hi: number, def: number) => {
   return Number.isFinite(x) ? Math.max(lo, Math.min(hi, Math.round(x))) : def;
 };
 
-const nonce = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), (b) => b.toString(16).padStart(2, "0")).join("");
-
 export function cleanRevealSettings(input: Partial<RevealSettings> | undefined): RevealSettings {
   const i = input ?? {};
   const tiers = (Array.isArray(i.tiers) ? i.tiers : DEFAULT_REVEAL.tiers).filter((t): t is Tier => t === "known" || t === "mid" || t === "niche");
@@ -98,7 +95,7 @@ export function startReveal(settings: RevealSettings, teamIds: string[], now: nu
     const url = source === "character" ? ch!.image : a.cover;
     if (!hasRealImage(url)) continue;
     const effect = settings.effect === "mix" ? EFFECTS[i % EFFECTS.length] : settings.effect;
-    rounds.push({ animeId: a.id, source, effect, url: url!, character: ch?.name ?? null, nonce: nonce(), seed: Math.floor(Math.random() * 1e9) });
+    rounds.push({ animeId: a.id, source, effect, url: url!, character: ch?.name ?? null, seed: Math.floor(Math.random() * 1e9) });
     used.push(a);
   }
   if (!rounds.length) return { error: "Pro zvolenou obtížnost nemáme obrázky." };
@@ -122,12 +119,6 @@ export function startReveal(settings: RevealSettings, teamIds: string[], now: nu
     gameScores: {},
   };
   return s;
-}
-
-/** Pro proxy obrázků: adresa obrázku aktuálního kola, jen se správným nonce. */
-export function revealImageUrl(s: RevealState, n: string): string | null {
-  const r = s.rounds[s.index];
-  return r && r.nonce === n ? r.url : null;
 }
 
 // ---------- Čas ----------
@@ -243,7 +234,7 @@ export function revealNext(s: RevealState, now: number) {
 
 // ---------- Pohled ----------
 
-export function revealView(s: RevealState, opts: { myTeamId: string | null; nameOf: (id: string) => string; code: string }): RevealView {
+export function revealView(s: RevealState, opts: { myTeamId: string | null; nameOf: (id: string) => string}): RevealView {
   const r = s.rounds[s.index];
   const anime = getAnime(r.animeId);
   const revealed = s.stage === "reveal" || s.stage === "final";
@@ -264,7 +255,8 @@ export function revealView(s: RevealState, opts: { myTeamId: string | null; name
     source: r.source,
     effect: r.effect,
     seed: r.seed,
-    image: `/api/rooms/${opts.code}/img/${r.nonce}`,
+    // AniList obrázky serverům Cloudflare nevydá (403), telefony si je proto načtou samy.
+    image: r.url,
     durationMs: s.durationMs,
     deadline: s.deadline,
     remainingMs: s.remainingMs,

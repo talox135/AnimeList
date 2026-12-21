@@ -22,7 +22,7 @@ import { cleanWhoAmISettings, startWhoAmI } from "./games/whoami";
 import { cleanAnimedleSettings, startAnimedle } from "./games/animedle";
 import { cleanKrillionSettings, startKrillion } from "./games/krillion";
 import { cleanEmojiSettings, emojiCompose, emojiReroll, startEmoji } from "./games/emoji";
-import { cleanRevealSettings, revealImageUrl, startReveal } from "./games/reveal";
+import { cleanRevealSettings, startReveal } from "./games/reveal";
 import { dataset } from "./data";
 import {
   gameAccept,
@@ -174,12 +174,6 @@ export class Room extends DurableObject<Env> {
     this.save();
     await this.scheduleAlarm();
     return { ok: true, token: master.token, playerId: master.id };
-  }
-
-  /** Odhalovačka: adresa obrázku aktuálního kola (jen se správným nonce). */
-  async imageFor(n: string): Promise<string | null> {
-    const g = this.state?.game;
-    return g?.kind === "reveal" ? revealImageUrl(g, n) : null;
   }
 
   async exists(): Promise<boolean> {

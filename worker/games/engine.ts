@@ -241,7 +241,7 @@ export function gameView(g: GameState, ctx: ViewContext): GameView {
   if (g.kind === "animedle") return animedleView(g, { myTeamId: ctx.myTeamId, isScreen: ctx.isScreen, nameOf: ctx.nameOf });
   if (g.kind === "krillion") return krillionView(g, { myTeamId: ctx.myTeamId, nameOf: ctx.nameOf });
   if (g.kind === "emoji") return emojiView(g, { myTeamId: ctx.myTeamId, nameOf: ctx.nameOf });
-  if (g.kind === "reveal") return revealView(g, { myTeamId: ctx.myTeamId, nameOf: ctx.nameOf, code: ctx.code });
+  if (g.kind === "reveal") return revealView(g, { myTeamId: ctx.myTeamId, nameOf: ctx.nameOf });
   return quizView(g, { myTeamId: ctx.myTeamId, showCorrect: ctx.isMaster && !ctx.masterPlays, nameOf: ctx.nameOf });
 }
 
