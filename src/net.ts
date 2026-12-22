@@ -1,6 +1,7 @@
 // Připojení k místnosti přes WebSocket s automatickým obnovením spojení.
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ClientMsg, RoomView, ServerMsg, Standing } from "../shared/protocol";
+import { fx, sfx } from "./fx";
 import { store } from "./storage";
 
 export interface HelloInfo {
@@ -38,6 +39,7 @@ export function useRoom(code: string, hello: HelloInfo | null): RoomConn {
   const [generation, setGeneration] = useState(0);
 
   const wsRef = useRef<WebSocket | null>(null);
+  const viewRef = useRef<RoomView | null>(null);
   const offsetRef = useRef(0);
   const helloRef = useRef(hello);
   helloRef.current = hello;
@@ -107,6 +109,7 @@ export function useRoom(code: string, hello: HelloInfo | null): RoomConn {
           case "state":
             attempt = 0;
             offsetRef.current = msg.view.serverNow - Date.now();
+            viewRef.current = msg.view;
             setView(msg.view);
             setStatus("open");
             break;
@@ -121,6 +124,12 @@ export function useRoom(code: string, hello: HelloInfo | null): RoomConn {
               toastTimer.current = window.setTimeout(() => setToast(null), 3000);
             }
             break;
+          case "fx": {
+            const p = viewRef.current?.players.find((x) => x.id === msg.pid);
+            fx({ t: "react", e: msg.e, name: p?.name, avatar: p?.avatar });
+            sfx("pop", true);
+            break;
+          }
           case "kicked":
             stop();
             store.clearToken(code, asScreen);

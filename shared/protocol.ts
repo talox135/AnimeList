@@ -3,7 +3,7 @@
 export type Role = "player" | "screen";
 export type Phase = "lobby" | "game" | "ended";
 export type TeamSize = 1 | 2 | 3;
-export type GameKind = "quiz" | "opening" | "whoami" | "animedle" | "krillion" | "emoji" | "reveal";
+export type GameKind = "quiz" | "opening" | "whoami" | "animedle" | "krillion" | "emoji" | "reveal" | "mecha" | "impostor" | "case";
 
 export interface PublicPlayer {
   id: string;
@@ -15,6 +15,7 @@ export interface PublicPlayer {
   score: number;
   teamId: string | null;
   list: string | null; // jméno v anime listech (data/lists), pokud si ho hráč vybral
+  wish: GameKind | null; // na jakou hru má hráč v lobby chuť
 }
 
 export interface Team {
@@ -422,7 +423,175 @@ export interface RevealView {
   gameScores: Record<string, number>;
 }
 
-export type GameView = QuizView | OpeningView | WhoAmIView | AnimedleView | KrillionView | EmojiView | RevealView;
+// ---------- Společné hry (hrají jednotliví hráči, ne týmy) ----------
+
+/** Body hráčů: klíčem je ID hráče. */
+export type PlayerPoints = Record<string, number>;
+
+// ---------- Mecha posádka ----------
+
+export interface MechaSettings {
+  waves: number; // 3–5
+  level: "easy" | "normal" | "hard";
+}
+
+export const DEFAULT_MECHA: MechaSettings = { waves: 3, level: "normal" };
+
+export type MechaControl =
+  | { id: number; type: "button"; name: string }
+  | { id: number; type: "toggle"; name: string; value: boolean }
+  | { id: number; type: "dial"; name: string; value: number } // 0–5
+  | { id: number; type: "mode"; name: string; value: number; options: string[] };
+
+export interface MechaEvent {
+  n: number; // pořadové číslo, ať klient pozná novou událost
+  type: "hit" | "miss" | "wrong" | "sync_ok" | "sync_fail";
+  pid: string | null; // kdo to způsobil
+  text: string;
+}
+
+export interface MechaRow {
+  pid: string;
+  done: number; // kolik cizích i vlastních rozkazů splnil na svém panelu
+  shouted: number; // kolik jeho rozkazů posádka splnila
+  points: number;
+}
+
+export interface MechaView {
+  kind: "mecha";
+  stage: "briefing" | "fight" | "sync" | "clear" | "lost" | "final";
+  wave: number; // od 0
+  waves: number;
+  kaiju: { look: number; name: string; hp: number; maxHp: number };
+  hull: number; // 0–100
+  deadline: number | null; // odpočet (briefing, společný úder)
+  durationMs: number;
+  inGame: boolean;
+  controls: MechaControl[]; // jen můj panel
+  order: { id: number; text: string; startedAt: number; until: number } | null; // rozkaz, který mám vykřiknout
+  sync: { attack: string; holding: string[]; need: string[]; fireAt: number | null } | null;
+  event: MechaEvent | null;
+  rows: MechaRow[]; // po vlně a na konci
+  won: boolean;
+  lastPoints: PlayerPoints | null;
+  gameScores: PlayerPoints;
+}
+
+// ---------- Impostor ----------
+
+export interface ImpostorSettings {
+  rounds: number; // 1–6
+  subject: "anime" | "character" | "mix";
+  mode: "blank" | "twin"; // impostor ví, že je impostor / dostane jiné tajemství a neví to
+  hint: boolean; // impostor (blank) dostane nápovědu
+  clueRounds: 1 | 2;
+  discuss: number; // vteřin na debatu
+}
+
+export const DEFAULT_IMPOSTOR: ImpostorSettings = {
+  rounds: 3,
+  subject: "anime",
+  mode: "blank",
+  hint: true,
+  clueRounds: 2,
+  discuss: 90,
+};
+
+export interface SecretCard {
+  title: string;
+  sub: string | null;
+  image: string | null;
+}
+
+export interface ImpostorView {
+  kind: "impostor";
+  stage: "secret" | "clues" | "discuss" | "vote" | "guess" | "reveal" | "final";
+  index: number;
+  total: number;
+  subject: "anime" | "character";
+  mode: "blank" | "twin";
+  impostorCount: number;
+  deadline: number | null;
+  durationMs: number;
+  inGame: boolean;
+  /** Moje tajemství. role je null, když ji hráč nemá znát (režim twin). */
+  my: { role: "impostor" | "crew" | null; card: SecretCard | null; hint: string | null } | null;
+  order: string[]; // pořadí hráčů
+  readyIds: string[];
+  clueRound: number; // od 0
+  clueRounds: number;
+  speakerId: string | null;
+  votedIds: string[];
+  myVote: string | null;
+  guess: { impostorId: string; options: string[] | null } | null; // možnosti vidí jen impostor
+  reveal: {
+    impostorIds: string[];
+    card: SecretCard;
+    twin: SecretCard | null;
+    ejectedId: string | null;
+    votes: Record<string, string>; // kdo -> koho
+    guessed: { label: string; correct: boolean } | null;
+    crewWins: boolean;
+  } | null;
+  lastPoints: PlayerPoints | null;
+  gameScores: PlayerPoints;
+}
+
+// ---------- Tajný spis ----------
+
+export interface CaseSettings {
+  rounds: number; // 1–5
+  board: 9 | 12 | 16;
+  seconds: number;
+}
+
+export const DEFAULT_CASE: CaseSettings = { rounds: 3, board: 12, seconds: 240 };
+export const CASE_MISTAKES = 3;
+
+export interface CaseDossier {
+  id: number;
+  year: number | null;
+  studio: string;
+  format: string;
+  episodes: number | null;
+  source: string;
+  score: number | null;
+  genres: string;
+  lists: string;
+}
+
+export interface CaseView {
+  kind: "case";
+  stage: "play" | "reveal" | "final";
+  index: number;
+  total: number;
+  deadline: number | null;
+  durationMs: number;
+  inGame: boolean;
+  board: { id: number; title: string; cover: string | null; crossedBy: string | null; wrong: boolean }[];
+  myFacts: string[];
+  publicFacts: string[]; // nápovědy, které uvolnil master
+  factsTotal: number;
+  dossiers: CaseDossier[]; // spisy, které mám v ruce já
+  picks: Record<string, number>; // kdo na co ukazuje
+  need: string[]; // kdo se musí shodnout
+  mistakes: number;
+  reveal: { targetId: number; solved: boolean; facts: { text: string; pid: string; out: number }[]; points: number } | null;
+  lastPoints: PlayerPoints | null;
+  gameScores: PlayerPoints;
+}
+
+export type GameView =
+  | QuizView
+  | OpeningView
+  | WhoAmIView
+  | AnimedleView
+  | KrillionView
+  | EmojiView
+  | RevealView
+  | MechaView
+  | ImpostorView
+  | CaseView;
 
 export interface GameStartSettings {
   game: GameKind;
@@ -433,6 +602,9 @@ export interface GameStartSettings {
   krillion?: Partial<KrillionSettings>;
   emoji?: Partial<EmojiSettings>;
   reveal?: Partial<RevealSettings>;
+  mecha?: Partial<MechaSettings>;
+  impostor?: Partial<ImpostorSettings>;
+  case?: Partial<CaseSettings>;
 }
 
 /** Zjednodušený seznam anime pro našeptávač a nastavení (GET /api/anime). */
@@ -478,6 +650,9 @@ export type ClientMsg =
   | { t: "game.answer"; choice?: number; animeId?: number; text?: string; force?: boolean }
   | { t: "game.emoji"; emoji: string }
   | { t: "game.reroll" }
+  | { t: "act"; a: string; id?: string | number; v?: string | number | boolean | null }
+  | { t: "wish"; game: GameKind | null }
+  | { t: "react"; e: string }
   | { t: "game.bonus"; choice: number | null }
   | { t: "game.accept"; teamId: string }
   | { t: "game.replay" }
@@ -498,8 +673,12 @@ export type ServerMsg =
   | { t: "welcome"; token: string; playerId: string }
   | { t: "state"; view: RoomView }
   | { t: "error"; code: string; message: string; fatal?: boolean }
+  | { t: "fx"; pid: string; e: string }
   | { t: "kicked" }
   | { t: "ended"; standings: Standing[] };
+
+/** Reakce, které jde kdykoli poslat všem na obrazovku. */
+export const REACTIONS = ["😂", "🔥", "😱", "💀", "❤️", "👏"];
 
 export const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ"; // bez I, L, O (pletou se)
 export const CODE_RE = /^[A-Z]{4}$/;

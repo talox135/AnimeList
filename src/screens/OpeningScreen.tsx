@@ -105,7 +105,7 @@ export function OpeningScreen({ view, conn }: { view: RoomView; conn: RoomConn }
           </div>
 
           {!g.myAnswer && g.mode === "choice" && g.options && (
-            <div className="answers">
+            <div key={g.index} className="answers">
               {g.options.map((opt, i) => (
                 <button key={i} className={`answer a${i}`} disabled={!canAnswer} onClick={() => conn.send({ t: "game.answer", choice: i })}>
                   <span className="answer-shape">{SHAPES[i]}</span>

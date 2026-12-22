@@ -51,6 +51,12 @@ npm run sim
 3. Build command: `npm run build` · Deploy command: `npx wrangler deploy`.
 4. **Save and Deploy**. Každý další push do `main` se nasadí sám.
 
+## Společné hry (hlavně se u nich mluví)
+
+- **Mecha posádka** (`worker/games/mecha.ts`): každý má na telefonu jiné ovladače, rozkaz ale vidí někdo jiný. Názvy ovladačů a rozkazů jsou v seznamech nahoře v souboru.
+- **Impostor** (`worker/games/impostor.ts`): všichni vidí stejné tajemství, jen impostor ne (nebo má podobné a neví to).
+- **Tajný spis** (`worker/games/case.ts`): stopy a spisy jsou rozdělené mezi hráče, řešení je vždycky právě jedno.
+
 ## Emoji kvíz: vlastní sady
 
 Sady emoji jsou v `data/emoji.json` (klíč = AniList ID z `data/anime.json`, `e` = 3–5 emoji oddělených mezerou).

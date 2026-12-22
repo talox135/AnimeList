@@ -82,7 +82,7 @@ export function cleanKrillionSettings(input: Partial<KrillionSettings> | undefin
 
 // ---------- Zadání vygenerovaná z našich dat ----------
 
-const GENRES: Record<string, string> = {
+export const GENRES: Record<string, string> = {
   Action: "akční",
   Adventure: "dobrodružné",
   Comedy: "komedie",
@@ -155,7 +155,7 @@ const TAGS: Record<string, string> = {
   Cooking: "o vaření",
 };
 
-const shortStudio = (st: string) => st.replace(/^Studio /i, "");
+export const shortStudio = (st: string) => st.replace(/^Studio /i, "");
 
 function fits(r: Rule, a: Anime): boolean {
   switch (r.t) {
@@ -182,7 +182,7 @@ function fits(r: Rule, a: Anime): boolean {
   }
 }
 
-const FORMAT_CZ: Record<string, string> = {
+export const FORMAT_CZ: Record<string, string> = {
   TV: "seriál",
   TV_SHORT: "krátký seriál",
   MOVIE: "film",
@@ -192,7 +192,7 @@ const FORMAT_CZ: Record<string, string> = {
   MUSIC: "hudební klip",
 };
 
-const SOURCE_CZ: Record<string, string> = {
+export const SOURCE_CZ: Record<string, string> = {
   MANGA: "podle mangy",
   LIGHT_NOVEL: "podle light novely",
   NOVEL: "podle románu",
@@ -208,7 +208,7 @@ const SOURCE_CZ: Record<string, string> = {
   PICTURE_BOOK: "podle obrázkové knížky",
 };
 
-function dilu(n: number) {
+export function dilu(n: number) {
   if (n === 1) return "1 díl";
   if (n >= 2 && n <= 4) return `${n} díly`;
   return `${n} dílů`;

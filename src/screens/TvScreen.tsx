@@ -3,7 +3,7 @@ import type { AnimedleView, EmojiView, RevealView, KrillionView, OpeningView, Qu
 import type { RoomConn } from "../net";
 import { useTicker } from "../net";
 import { ConnBadge, Countdown, Logo, Podium, Qr } from "../components/ui";
-import { joinUrl } from "./Lobby";
+import { Crowd, joinUrl } from "./Lobby";
 import { SHAPES, teamStandings } from "./QuizScreen";
 import { Equalizer, OpeningReveal, TIER_NAME, openingStandings, teamLabel } from "./OpeningScreen";
 import { CharacterCard } from "./WhoAmIScreen";
@@ -11,6 +11,10 @@ import { AnimedleHints, AnimedleReveal, AnimedleSummary, GuessRow } from "./Anim
 import { KrillionResults, Ocean } from "./KrillionScreen";
 import { TvEmoji } from "./EmojiScreen";
 import { TvReveal } from "./RevealScreen";
+import { TvMecha } from "./MechaScreen";
+import { TvImpostor } from "./ImpostorScreen";
+import { TvCase } from "./CaseScreen";
+import { Lanterns, Sky } from "../components/Sky";
 import { isAudioUnlocked, unlockAudio, useOpeningAudio } from "../audio";
 
 export function TvScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
@@ -23,8 +27,12 @@ export function TvScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
   const emoji = view.game?.kind === "emoji" && view.phase === "game" ? (view.game as EmojiView) : null;
   const reveal = view.game?.kind === "reveal" && view.phase === "game" ? (view.game as RevealView) : null;
 
+  const game = view.phase === "game" ? view.game : null;
+  const lobby = !game;
+
   return (
-    <main className="tv">
+    <main className={`tv ${lobby ? "is-lobby" : ""}`}>
+      <Sky festive={lobby ? 2200 : game.stage === "final" ? 1000 : 0} city={lobby || game.stage === "final"} />
       <div className="tv-corner">
         <b>{view.code}</b> <ConnBadge status={conn.status} />
       </div>
@@ -35,29 +43,24 @@ export function TvScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
       {krillion && <TvKrillion view={view} g={krillion} conn={conn} />}
       {emoji && <TvEmoji view={view} g={emoji} conn={conn} />}
       {reveal && <TvReveal view={view} g={reveal} conn={conn} />}
+      {game?.kind === "mecha" && <TvMecha view={view} g={game} conn={conn} />}
+      {game?.kind === "impostor" && <TvImpostor view={view} g={game} conn={conn} />}
+      {game?.kind === "case" && <TvCase view={view} g={game} conn={conn} />}
 
-      {!opening && !whoami && !animedle && !krillion && !emoji && !reveal && (!g || view.phase !== "game") && (
+      {lobby && (
         <div className="tv-lobby">
-          <div>
+          <Lanterns n={11} />
+          <div className="tv-lobby-top">
             <Logo />
             <div className="tv-join">
-              <Qr text={joinUrl(view.code)} size={260} />
+              <Qr text={joinUrl(view.code)} size={220} />
               <div>
-                <div className="muted">Připoj se kódem</div>
+                <div className="tv-host">{location.host}</div>
                 <div className="tv-code">{view.code}</div>
-                <div className="muted">{location.host}</div>
               </div>
             </div>
           </div>
-          <div className="tv-players">
-            {players.map((p) => (
-              <div key={p.id} className={`tv-player ${p.connected ? "" : "offline"}`}>
-                <span className="tv-av">{p.avatar}</span>
-                <span>{p.name}</span>
-                {p.score > 0 && <b>{p.score}</b>}
-              </div>
-            ))}
-          </div>
+          <Crowd players={[...players].sort((a, b) => b.score - a.score)} view={view} big />
         </div>
       )}
 
@@ -75,8 +78,8 @@ export function TvScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
             )}
           </div>
           {g.stage === "question" && <Countdown big deadline={g.deadline} remainingMs={g.remainingMs} durationMs={g.durationMs} now={conn.now} />}
-          <h1 className="tv-prompt">{g.prompt}</h1>
-          <div className="answers tv-answers">
+          <h1 key={`q${g.index}`} className="tv-prompt enter">{g.prompt}</h1>
+          <div key={`a${g.index}`} className="answers tv-answers">
             {g.options.map((opt, i) => (
               <div key={i} className={`answer a${i} ${g.stage === "reveal" ? (g.correct === i ? "correct" : "dim") : ""}`}>
                 <span className="answer-shape">{SHAPES[i]}</span>

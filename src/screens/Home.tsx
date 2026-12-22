@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { AVATARS, CODE_ALPHABET } from "../../shared/protocol";
 import { AvatarPicker, Logo } from "../components/ui";
+import { Lanterns, Sky } from "../components/Sky";
 import { navigate, store } from "../storage";
 
 type Mode = "join" | "create" | "tv";
@@ -69,9 +70,10 @@ export function Home() {
 
   return (
     <main className="page home">
+      <Sky festive={2600} />
+      <Lanterns />
       <header className="hero">
         <Logo />
-        <p className="muted">Silvestrovský anime kvíz pro naši partu</p>
       </header>
 
       {last && (
@@ -89,10 +91,17 @@ export function Home() {
         </button>
       </div>
 
-      <form className="card form" onSubmit={onSubmit}>
+      <form className="card form join-card" onSubmit={onSubmit}>
         {mode !== "create" && (
           <label>
             Kód místnosti
+            <span className="code-tiles" aria-hidden>
+              {[0, 1, 2, 3].map((i) => (
+                <i key={`${i}${code[i] ?? ""}`} className={code[i] ? "full" : i === code.length ? "next" : ""}>
+                  {code[i] ?? ""}
+                </i>
+              ))}
+            </span>
             <input
               className="code-input"
               inputMode="text"
@@ -100,7 +109,6 @@ export function Home() {
               autoComplete="off"
               autoCorrect="off"
               spellCheck={false}
-              placeholder="ABCD"
               value={code}
               onChange={(e) => setCode(cleanCode(e.target.value))}
             />
@@ -108,6 +116,7 @@ export function Home() {
         )}
         {mode !== "tv" && (
           <>
+            <AvatarPicker value={avatar} onChange={setAvatar} />
             <label>
               Přezdívka
               <input
@@ -120,12 +129,10 @@ export function Home() {
                 onChange={(e) => setNick(e.target.value)}
               />
             </label>
-            <div className="label">Avatar</div>
-            <AvatarPicker value={avatar} onChange={setAvatar} />
           </>
         )}
         {error && <div className="error">{error}</div>}
-        <button className="btn primary wide" disabled={busy}>
+        <button className="btn primary wide cta" disabled={busy}>
           {busy ? "Moment…" : mode === "create" ? "Založit a být master 👑" : mode === "tv" ? "Připojit obrazovku 📺" : "Připojit se ⚡"}
         </button>
       </form>

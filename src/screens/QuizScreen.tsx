@@ -43,9 +43,9 @@ export function QuizScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
             )}
           </div>
           {g.stage === "question" && <Countdown deadline={g.deadline} remainingMs={g.remainingMs} durationMs={g.durationMs} now={conn.now} />}
-          <h2 className="prompt">{g.prompt}</h2>
+          <h2 key={`q${g.index}`} className="prompt enter">{g.prompt}</h2>
 
-          <div className="answers">
+          <div key={`a${g.index}`} className="answers">
             {g.options.map((opt, i) => {
               const mine = g.myAnswer === i;
               const isCorrect = g.correct === i;

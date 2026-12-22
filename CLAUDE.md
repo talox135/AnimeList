@@ -5,5 +5,8 @@
 - Server je autoritativní: správné odpovědi a skryté informace posílá `Room.viewFor()` jen tomu, kdo je smí vidět.
 - Stav místnosti se ukládá jako JSON do SQLite tabulky `kv` po každé změně (`save()`), po hibernaci se načte v konstruktoru.
 - Jeden alarm na místnost: `scheduleAlarm()` bere nejbližší z (konec kola, úklid prázdné místnosti, TTL).
+- Vzhled: základ je `src/styles.css`, živá vrstva `src/party.css` (světy her přes `data-world`, přechody, společné hry). Zvuky a efekty jdou přes `src/fx.ts`, přechody mezi stavy hry řeší centrálně `src/components/Splash.tsx` (`useGameFx`). Každá animace musí respektovat `prefers-reduced-motion`.
+- Jméno, barva, pravidla a ilustrace her jsou v `src/games.tsx`, nastavení v `src/screens/GameSettings.tsx`.
+- Společné hry (mecha, impostor, case) hrají hráči, ne týmy: rozhraní je ve `worker/games/party.ts`, zpráva od klienta je `act`, body přes `give()`.
 - Nová hra = soubor ve `worker/games/` (stav + view funkce), typy ve `shared/protocol.ts`, obrazovka v `src/screens/`.
 - Po změně serveru spustit `npm run sim` proti `wrangler dev` (viz README).

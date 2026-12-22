@@ -549,7 +549,7 @@ async function main() {
   xm.send({ t: "game.start", settings: { game: "emoji", emoji: { mode: "ours", rounds: 2, seconds: 15 } } });
   await xm.waitFor((v) => v.game?.kind === "emoji" && v.game.stage === "question", "start");
   check(xm.view.game.emoji.length === 3 && xm.view.game.emojiTotal === 5, "nejdřív 3 emoji z 5");
-  await xm.waitFor((v) => v.game.emoji.length === 4, "4. emoji", 7000);
+  await xm.waitFor((v) => v.game.emoji.length === 4, "4. emoji", 11000);
   check(xm.view.game.emoji.length === 4, "po třetině času přibylo 4. emoji");
   await xm.waitFor((v) => v.game.emoji.length === 5, "5. emoji", 7000);
   check(xm.view.game.emoji.length === 5, "po dvou třetinách 5. emoji");
@@ -584,6 +584,173 @@ async function main() {
   await vm.waitFor((v) => v.game.index === 1 && v.game.stage === "ready", "další obrázek");
   check(vm.view.game.image !== oldImg, "nový obrázek");
   for (const p of [vm, vp]) p.close();
+
+  const party = async (names) => {
+    const room = await createRoom("Talox");
+    const boss = await new Phone(room.code, { token: room.token }).connect();
+    const rest = [];
+    for (const n of names) rest.push(await new Phone(room.code, { name: n }).connect());
+    await boss.waitFor((v) => v.players.length === names.length + 1, "všichni uvnitř");
+    return { room, boss, all: [boss, ...rest] };
+  };
+
+  console.log("19) Lobby: reakce a přání");
+  {
+    const { boss, all } = await party(["Kuba", "Mikey"]);
+    all[1].send({ t: "react", e: "🔥" });
+    all[1].send({ t: "react", e: "něco" });
+    await sleep(250);
+    const got = all.map((p) => p.msgs.filter((m) => m.t === "fx").length);
+    check(got.every((n) => n === 1), "reakce dorazí všem, neplatná ne");
+    all[2].send({ t: "wish", game: "mecha" });
+    await boss.waitFor((v) => v.players.some((p) => p.wish === "mecha"), "přání vidí master");
+    check(true, "master vidí, na co mají ostatní chuť");
+    for (const p of all) p.close();
+  }
+
+  console.log("20) Mecha posádka");
+  {
+    const { boss, all } = await party(["Kuba", "Mikey", "Bully"]);
+    boss.send({ t: "game.start", settings: { game: "mecha", mecha: { waves: 1, level: "easy" } } });
+    await boss.waitFor((v) => v.game?.kind === "mecha" && v.game.stage === "briefing", "briefing");
+    await sleep(150);
+    const names = all.flatMap((p) => p.view.game.controls.map((c) => c.name));
+    check(names.length === 12 && new Set(names).size === 12, "každý má jiné ovladače");
+    boss.send({ t: "game.reveal" });
+    await boss.waitFor((v) => v.game.stage === "fight", "boj");
+    await sleep(150);
+    check(all.every((p) => p.view.game.order), "každý má rozkaz");
+    // Posádka: najdi, kdo má ovladač z rozkazu, a splň ho.
+    const doOrder = (reader) => {
+      const o = reader.view.game.order;
+      if (!o) return;
+      for (const p of all)
+        for (const c of p.view.game.controls) {
+          if (!o.text.startsWith(c.name)) continue;
+          let v = null;
+          if (c.type === "toggle") v = o.text.endsWith("ZAPNOUT");
+          if (c.type === "dial") v = Number(o.text.slice(-1));
+          if (c.type === "mode") v = c.options.findIndex((x) => o.text.endsWith(x.toUpperCase()));
+          p.send({ t: "act", a: "use", id: c.id, v });
+          return;
+        }
+    };
+    const hp0 = boss.view.game.kaiju.hp;
+    doOrder(all[1]);
+    await boss.waitFor((v) => v.game.kaiju.hp === hp0 - 1, "zásah");
+    check(boss.view.game.event.type === "hit", "splněný rozkaz ubral kaiju život");
+    boss.send({ t: "pause" });
+    await boss.waitFor((v) => v.paused, "pauza");
+    const before = boss.view.game.order.until;
+    await sleep(700);
+    boss.send({ t: "resume" });
+    await boss.waitFor((v) => !v.paused, "zpět");
+    check(boss.view.game.order.until - before >= 600, "pauza zastaví i čas rozkazů");
+    for (let i = 0; i < 80 && boss.view.game.stage === "fight"; i++) {
+      doOrder(all[i % 4]);
+      await sleep(60);
+    }
+    await boss.waitFor((v) => v.game.stage === "sync", "společný úder");
+    all.slice(0, 3).forEach((p) => p.send({ t: "act", a: "hold", v: true }));
+    await sleep(300);
+    check(boss.view.game.sync.fireAt === null && boss.view.game.sync.holding.length === 3, "bez posledního se úder nespustí");
+    all[3].send({ t: "act", a: "hold", v: true });
+    await boss.waitFor((v) => v.game.event?.type === "sync_ok", "úder", 6000);
+    check(true, "když drží všichni, úder vyjde");
+    for (let i = 0; i < 120 && boss.view.game.stage === "fight"; i++) {
+      doOrder(all[i % 4]);
+      await sleep(60);
+    }
+    await boss.waitFor((v) => v.game.stage === "clear", "výhra");
+    const sc = boss.view.players.map((p) => p.score);
+    check(boss.view.game.won && sc.every((x) => x >= 450), `kaiju poražen, body ${sc.join(", ")}`);
+    boss.send({ t: "game.next" });
+    await boss.waitFor((v) => v.game.stage === "final", "konec");
+    for (const p of all) p.close();
+  }
+
+  console.log("21) Impostor");
+  {
+    const { boss, all } = await party(["Kuba", "Mikey", "Bully"]);
+    boss.send({ t: "game.start", settings: { game: "impostor", impostor: { rounds: 2, clueRounds: 1 } } });
+    await boss.waitFor((v) => v.game?.kind === "impostor", "start");
+    await sleep(200);
+    const imp = all.filter((p) => p.view.game.my.role === "impostor");
+    const crew = all.filter((p) => p.view.game.my.role === "crew");
+    check(imp.length === 1 && crew.length === 3, "jeden impostor");
+    const secret = crew[0].view.game.my.card.title;
+    check(crew.every((p) => p.view.game.my.card.title === secret), "ostatní mají stejnou kartu");
+    check(!JSON.stringify(imp[0].view.game).includes(secret), "impostorovi se tajemství neposílá");
+    all.forEach((p) => p.send({ t: "act", a: "ready" }));
+    await boss.waitFor((v) => v.game.stage === "clues", "slova");
+    for (let i = 0; i < 4; i++) {
+      const id = boss.view.game.speakerId;
+      const sp = all.find((p) => p.view.me.id === id);
+      const other = all.find((p) => p !== sp);
+      other.send({ t: "act", a: "said" });
+      await sleep(60);
+      if (boss.view.game.speakerId !== id) check(false, "mluvčího smí posunout jen on sám");
+      sp.send({ t: "act", a: "said" });
+      await boss.waitFor((v) => v.game.stage !== "clues" || v.game.speakerId !== id, "další mluvčí");
+    }
+    check(boss.view.game.stage === "discuss", "po kolečku se debatuje");
+    all.forEach((p) => p.send({ t: "act", a: "ready" }));
+    await boss.waitFor((v) => v.game.stage === "vote", "hlasování");
+    const impId = imp[0].view.me.id;
+    crew.forEach((p) => p.send({ t: "act", a: "vote", id: impId }));
+    await sleep(150);
+    check(!crew[0].view.game.reveal && crew[0].view.game.votedIds.length === 3, "hlasy jsou tajné");
+    imp[0].send({ t: "act", a: "vote", id: crew[0].view.me.id });
+    await boss.waitFor((v) => v.game.stage === "guess", "poslední šance");
+    await sleep(100);
+    check(imp[0].view.game.guess.options.includes(secret) && !crew[0].view.game.guess.options, "možnosti vidí jen impostor");
+    imp[0].send({ t: "act", a: "guess", v: imp[0].view.game.guess.options.find((o) => o !== secret) });
+    await boss.waitFor((v) => v.game.stage === "reveal", "odhalení");
+    check(boss.view.game.reveal.crewWins && boss.view.game.lastPoints[crew[0].view.me.id] === 500, "chycený impostor: posádka +500");
+    boss.send({ t: "game.next" });
+    await boss.waitFor((v) => v.game.index === 1 && v.game.stage === "secret", "2. kolo");
+    check(!boss.view.game.reveal, "nové kolo zase tajné");
+    // Odpojený hráč hru nezasekne.
+    all[3].close();
+    await sleep(200);
+    all.slice(0, 3).forEach((p) => p.send({ t: "act", a: "ready" }));
+    await boss.waitFor((v) => v.game.stage === "clues", "bez odpojeného se jede dál");
+    check(true, "odpojený hráč hru nezasekne");
+    for (const p of all) p.close();
+  }
+
+  console.log("22) Tajný spis");
+  {
+    const { boss, all } = await party(["Kuba", "Mikey", "Bully"]);
+    boss.send({ t: "game.start", settings: { game: "case", case: { rounds: 1, board: 9, seconds: 240 } } });
+    await boss.waitFor((v) => v.game?.kind === "case", "start");
+    await sleep(200);
+    const g = boss.view.game;
+    check(g.board.length === 9 && all.every((p) => p.view.game.myFacts.length >= 1), "nástěnka a každý má stopu");
+    const files = all.flatMap((p) => p.view.game.dossiers.map((d) => d.id));
+    check(files.length === 9 && new Set(files).size === 9, "každý spis má právě jeden hráč");
+    check(all.every((p) => p.view.game.reveal === null && !JSON.stringify(p.view.game).includes("targetId")), "řešení nikdo nedostane");
+    all[1].send({ t: "act", a: "cross", id: g.board[0].id });
+    await all[2].waitFor((v) => v.game.board[0].crossedBy, "škrtnutí");
+    check(true, "škrtnutí vidí všichni");
+    // Vyřešení hrubou silou: chyby stojí čas, po třetí konec.
+    let wrong = 0;
+    for (const c of g.board) {
+      if (boss.view.game.stage !== "play") break;
+      const m = boss.view.game.mistakes;
+      const dl = boss.view.game.deadline;
+      all.slice(0, 3).forEach((p) => p.send({ t: "act", a: "pick", id: c.id }));
+      await sleep(80);
+      if (boss.view.game.stage !== "play" || boss.view.game.mistakes !== m) check(false, "obvinění platí, až se shodnou všichni");
+      all[3].send({ t: "act", a: "pick", id: c.id });
+      await boss.waitFor((v) => v.game.stage === "reveal" || v.game.mistakes > m, "výsledek obvinění");
+      if (boss.view.game.stage === "play" && wrong++ === 0) check(dl - boss.view.game.deadline === 30000, "chyba stojí 30 s");
+    }
+    await boss.waitFor((v) => v.game.stage === "reveal", "konec případu");
+    const r = boss.view.game.reveal;
+    check(!!g.board.find((b) => b.id === r.targetId), `${r.solved ? "vyřešeno" : "nevyřešeno"}: ${g.board.find((b) => b.id === r.targetId).title}`);
+    for (const p of all) p.close();
+  }
 
   console.log(failures === 0 ? "\n🎉 Všechno prošlo" : `\n💥 ${failures} kontrol selhalo`);
   process.exit(failures === 0 ? 0 : 1);

@@ -1,3 +1,5 @@
+// Společné rozhraní pro všechny hry, ať místnost nemusí znát detaily jednotlivých her.
+import { isParty, partyDeadline, partyNext, partyView, type PartyState } from "./party";
 import {
   revealAddTime,
   revealAllDone,
@@ -24,7 +26,6 @@ import {
   emojiView,
   type EmojiState,
 } from "./emoji";
-// Společné rozhraní pro všechny hry, ať místnost nemusí znát detaily jednotlivých her.
 import type { ClientMsg, GameView } from "../../shared/protocol";
 import {
   openingAccept,
@@ -92,7 +93,7 @@ import {
   type QuizState,
 } from "./quiz";
 
-export type GameState = QuizState | OpeningState | WhoAmIState | AnimedleState | KrillionState | EmojiState | RevealState;
+export type GameState = QuizState | OpeningState | WhoAmIState | AnimedleState | KrillionState | EmojiState | RevealState | PartyState;
 
 export interface ViewContext {
   myTeamId: string | null;
@@ -100,12 +101,14 @@ export interface ViewContext {
   masterPlays: boolean;
   isAudioDevice: boolean;
   isScreen: boolean;
-  code: string;
+  viewerId: string;
+  active: string[];
   teamIds: string[];
   nameOf: (playerId: string) => string;
 }
 
 export function gameDeadline(g: GameState): number | null {
+  if (isParty(g)) return partyDeadline(g);
   if (g.kind === "opening") return openingDeadline(g);
   if (g.kind === "whoami") return whoamiDeadline(g);
   if (g.kind === "animedle") return animedleDeadline(g);
@@ -117,6 +120,7 @@ export function gameDeadline(g: GameState): number | null {
 
 /** Zavolá se, když vyprší deadline. "reveal" = místnost má odhalit odpověď. */
 export function gameOnDeadline(g: GameState, now: number): "reveal" | "changed" | null {
+  if (isParty(g)) return null; // řeší místnost přes partyOnDeadline
   if (g.kind === "opening") return openingOnDeadline(g, now);
   if (g.kind === "emoji") return emojiOnDeadline(g, now);
   if (g.kind === "reveal") return revealOnDeadline(g, now);
@@ -126,6 +130,7 @@ export function gameOnDeadline(g: GameState, now: number): "reveal" | "changed" 
 }
 
 export function gamePause(g: GameState, now: number) {
+  if (isParty(g)) return; // řeší místnost přes partyShift
   if (g.kind === "opening") openingPause(g, now);
   else if (g.kind === "whoami") whoamiPause(g, now);
   else if (g.kind === "animedle") animedlePause(g, now);
@@ -136,6 +141,7 @@ export function gamePause(g: GameState, now: number) {
 }
 
 export function gameResume(g: GameState, now: number) {
+  if (isParty(g)) return; // řeší místnost přes partyShift
   if (g.kind === "opening") openingResume(g, now);
   else if (g.kind === "whoami") whoamiResume(g, now);
   else if (g.kind === "animedle") animedleResume(g, now);
@@ -146,6 +152,7 @@ export function gameResume(g: GameState, now: number) {
 }
 
 export function gameAddTime(g: GameState, seconds: number, now: number) {
+  if (isParty(g)) return; // řeší místnost přes partyShift
   if (g.kind === "opening") openingAddTime(g, seconds, now);
   else if (g.kind === "whoami") whoamiAddTime(g, seconds, now);
   else if (g.kind === "animedle") animedleAddTime(g, seconds, now);
@@ -156,6 +163,7 @@ export function gameAddTime(g: GameState, seconds: number, now: number) {
 }
 
 export function gameAnswer(g: GameState, teamId: string, playerId: string, msg: Extract<ClientMsg, { t: "game.answer" }>, now: number): boolean {
+  if (isParty(g)) return false;
   if (g.kind === "opening") return openingAnswer(g, teamId, playerId, msg, now);
   if (g.kind === "whoami" || g.kind === "animedle") return false;
   if (g.kind === "krillion") return krillionAnswer(g, teamId, playerId, msg, now);
@@ -170,6 +178,7 @@ export function gameBonus(g: GameState, teamId: string, playerId: string, choice
 }
 
 export function gameAllAnswered(g: GameState, activeTeamIds: string[]): boolean {
+  if (isParty(g)) return false;
   if (g.kind === "opening") return openingAllAnswered(g, activeTeamIds);
   if (g.kind === "whoami") return whoamiRoundOver(g, activeTeamIds);
   if (g.kind === "animedle") return animedleRoundOver(g, activeTeamIds);
@@ -180,6 +189,7 @@ export function gameAllAnswered(g: GameState, activeTeamIds: string[]): boolean 
 }
 
 export function gameCanReveal(g: GameState): boolean {
+  if (isParty(g)) return false;
   return g.stage === "question" || ((g.kind === "whoami" || g.kind === "animedle") && g.stage === "playing") || (g.kind === "emoji" && g.stage === "compose") || (g.kind === "reveal" && g.stage === "ready");
 }
 
@@ -199,6 +209,7 @@ export function gameGiveUp(g: GameState, actor: { teamId: string | null; isMaste
 }
 
 export function gameReveal(g: GameState): Record<string, number> {
+  if (isParty(g)) return {};
   if (g.kind === "opening") return openingReveal(g);
   if (g.kind === "whoami") return whoamiReveal(g);
   if (g.kind === "animedle") return animedleReveal(g);
@@ -224,6 +235,7 @@ export function gameReplay(g: GameState) {
 }
 
 export function gameNext(g: GameState, now: number) {
+  if (isParty(g)) return partyNext(g, { now, active: [] });
   if (g.kind === "opening") openingNext(g, now);
   else if (g.kind === "whoami") whoamiNext(g, now);
   else if (g.kind === "animedle") animedleNext(g, now);
@@ -234,6 +246,7 @@ export function gameNext(g: GameState, now: number) {
 }
 
 export function gameView(g: GameState, ctx: ViewContext): GameView {
+  if (isParty(g)) return partyView(g, { viewerId: ctx.viewerId, isScreen: ctx.isScreen, active: ctx.active, now: Date.now() });
   if (g.kind === "opening") {
     return openingView(g, { myTeamId: ctx.myTeamId, isAudioDevice: ctx.isAudioDevice, nameOf: ctx.nameOf, teamIds: ctx.teamIds });
   }

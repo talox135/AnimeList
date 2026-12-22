@@ -4,7 +4,9 @@ import { DurableObject } from "cloudflare:workers";
 import {
   AVATARS,
   MAX_PLAYERS,
+  REACTIONS,
   type ClientMsg,
+  type GameKind,
   type PauseInfo,
   type Phase,
   type PublicPlayer,
@@ -23,6 +25,10 @@ import { cleanAnimedleSettings, startAnimedle } from "./games/animedle";
 import { cleanKrillionSettings, startKrillion } from "./games/krillion";
 import { cleanEmojiSettings, emojiCompose, emojiReroll, startEmoji } from "./games/emoji";
 import { cleanRevealSettings, startReveal } from "./games/reveal";
+import { isParty, partyAct, partyNext, partyOnDeadline, partyPresence, partyShift, partySkip, type PartyCtx } from "./games/party";
+import { cleanMechaSettings, startMecha } from "./games/mecha";
+import { cleanImpostorSettings, startImpostor } from "./games/impostor";
+import { cleanCaseSettings, startCase } from "./games/case";
 import { dataset } from "./data";
 import {
   gameAccept,
@@ -46,6 +52,9 @@ import {
   type GameState,
 } from "./games/engine";
 
+/** Jak dlouho klienti ukazují titulní kartu hry (viz src/components/Splash.tsx). */
+const TITLE_MS = 2800;
+
 export interface Env {
   ROOM: DurableObjectNamespace<Room>;
   CLEANUP_MS?: string; // jak dlouho počkat, než se prázdná místnost smaže
@@ -62,6 +71,7 @@ interface Player {
   score: number;
   joinedAt: number;
   list?: string | null;
+  wish?: GameKind | null;
 }
 
 interface RoomState {
@@ -103,6 +113,7 @@ function cleanAvatar(raw: unknown): string {
 
 export class Room extends DurableObject<Env> {
   private state: RoomState | null = null;
+  private lastReact = new Map<string, number>();
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -260,7 +271,13 @@ export class Room extends DurableObject<Env> {
       await this.destroy();
       return;
     }
-    if (s.game && !s.paused) {
+    if (isParty(s.game) && !s.paused) {
+      if (partyOnDeadline(s.game, this.partyCtx(now))) {
+        this.payAward();
+        this.save();
+        this.broadcast();
+      }
+    } else if (s.game && !s.paused) {
       const res = gameOnDeadline(s.game, now);
       if (res === "reveal") this.reveal();
       if (res) {
@@ -337,7 +354,7 @@ export class Room extends DurableObject<Env> {
           while (taken.has(`${name} ${i}`.toLowerCase())) i++;
           name = `${name} ${i}`;
         }
-        player = { id: crypto.randomUUID().slice(0, 8), token: given ?? token(), name, avatar: cleanAvatar(msg.avatar), role: "player", score: 0, joinedAt: now };
+        player = { id: crypto.randomUUID().slice(0, 8), token: given ?? token(), name, avatar: this.freeAvatar(cleanAvatar(msg.avatar)), role: "player", score: 0, joinedAt: now };
       }
       s.players[player.id] = player;
     }
@@ -359,6 +376,7 @@ export class Room extends DurableObject<Env> {
     s.emptySince = null;
     if (player.id === s.masterId) s.masterAwaySince = null;
     this.refreshTeams();
+    this.presence();
     this.save();
     this.sendTo(ws, { t: "welcome", token: player.token, playerId: player.id });
     this.broadcast();
@@ -377,6 +395,7 @@ export class Room extends DurableObject<Env> {
       if (s.phase === "game" && !s.paused) this.pause("master_left");
     }
     if (this.openSockets(ws).length === 0) s.emptySince = now;
+    this.presence(ws);
     this.save();
     this.broadcast(ws);
     await this.scheduleAlarm();
@@ -532,10 +551,53 @@ export class Room extends DurableObject<Env> {
             return;
           }
           s.game = started;
+        } else if (msg.settings?.game === "mecha" || msg.settings?.game === "impostor" || msg.settings?.game === "case") {
+          const active = this.partyCtx(now).active;
+          const lists = Object.fromEntries(active.map((id) => [id, s.players[id]?.list ?? null]));
+          const started =
+            msg.settings.game === "mecha"
+              ? startMecha(cleanMechaSettings(msg.settings.mecha), active, now)
+              : msg.settings.game === "impostor"
+                ? startImpostor(cleanImpostorSettings(msg.settings.impostor), active, lists, now)
+                : startCase(cleanCaseSettings(msg.settings.case), active, now);
+          if ("error" in started) {
+            this.sendTo(ws, { t: "error", code: "game_error", message: started.error });
+            return;
+          }
+          s.game = started;
         } else return;
+        for (const p of Object.values(s.players)) if (p.wish === msg.settings.game) p.wish = null;
+        // Na telefonech teď pár vteřin běží titulní karta, tak ať hráčům neubírá čas.
+        if ("deadline" in s.game && s.game.deadline) s.game.deadline += TITLE_MS;
         s.phase = "game";
         s.paused = null;
         break;
+      }
+      case "act": {
+        const g = s.game;
+        if (!isParty(g) || s.paused || player.role !== "player") return;
+        const res = partyAct(g, player.id, { a: String(msg.a), id: msg.id, v: msg.v, isMaster }, this.partyCtx(now));
+        if (typeof res === "string") {
+          this.sendTo(ws, { t: "error", code: "bad_act", message: res });
+          return;
+        }
+        if (!res) return;
+        this.payAward();
+        break;
+      }
+      case "wish": {
+        if (player.role !== "player" || s.phase !== "lobby") return;
+        player.wish = msg.game && typeof msg.game === "string" && player.wish !== msg.game ? (String(msg.game).slice(0, 20) as GameKind) : null;
+        break;
+      }
+      case "react": {
+        // Reakce se nikam neukládá, jen proletí všem přes obrazovku.
+        if (player.role !== "player" || !REACTIONS.includes(msg.e)) return;
+        const last = this.lastReact.get(player.id) ?? 0;
+        if (now - last < 180) return;
+        this.lastReact.set(player.id, now);
+        for (const w of this.openSockets()) this.sendTo(w, { t: "fx", pid: player.id, e: msg.e });
+        return;
       }
       case "game.answer": {
         const g = s.game;
@@ -609,7 +671,10 @@ export class Room extends DurableObject<Env> {
       }
       case "game.reveal": {
         if (!masterOnly() || !s.game) return;
-        this.reveal();
+        if (isParty(s.game)) {
+          if (s.paused || !partySkip(s.game, this.partyCtx(now))) return;
+          this.payAward();
+        } else this.reveal();
         break;
       }
       case "game.next": {
@@ -619,6 +684,8 @@ export class Room extends DurableObject<Env> {
           s.phase = "lobby";
           s.paused = null;
           this.refreshTeams();
+        } else if (isParty(s.game)) {
+          partyNext(s.game, this.partyCtx(now));
         } else {
           gameNext(s.game, now);
         }
@@ -626,7 +693,10 @@ export class Room extends DurableObject<Env> {
       }
       case "game.addTime": {
         if (!masterOnly() || !s.game) return;
-        gameAddTime(s.game, Number(msg.seconds) || 10, now);
+        if (isParty(s.game)) {
+          if (s.game.kind === "mecha") return;
+          partyShift(s.game, Math.max(1, Math.min(120, Number(msg.seconds) || 10)) * 1000);
+        } else gameAddTime(s.game, Number(msg.seconds) || 10, now);
         break;
       }
       case "game.stop": {
@@ -644,8 +714,9 @@ export class Room extends DurableObject<Env> {
       }
       case "resume": {
         if (!masterOnly() || !s.paused) return;
+        if (isParty(s.game)) partyShift(s.game, now - s.paused.since);
+        else if (s.game) gameResume(s.game, now);
         s.paused = null;
-        if (s.game) gameResume(s.game, now);
         break;
       }
       case "resetScores": {
@@ -672,6 +743,36 @@ export class Room extends DurableObject<Env> {
     const s = this.state!;
     s.paused = { reason, since: Date.now() };
     if (s.game) gamePause(s.game, Date.now());
+  }
+
+  /** Avatar slouží v hrách jako podpis, tak ať ho nemají dva lidi stejný. */
+  private freeAvatar(want: string): string {
+    const taken = new Set(Object.values(this.state!.players).filter((p) => p.role === "player").map((p) => p.avatar));
+    if (!taken.has(want)) return want;
+    const free = AVATARS.filter((a) => !taken.has(a));
+    return free.length ? free[Math.floor(Math.random() * free.length)] : want;
+  }
+
+  /** Kdo je připojený a hraje (pro společné hry). */
+  private partyCtx(now: number, exclude?: WebSocket): PartyCtx {
+    const online = this.connectedIds(exclude);
+    return { now, active: this.participantIds().filter((id) => online.has(id)) };
+  }
+
+  /** Připíše hráčům body, které jim společná hra právě dala. */
+  private payAward() {
+    const s = this.state!;
+    if (!isParty(s.game)) return;
+    for (const [id, p] of Object.entries(s.game.award)) if (s.players[id]) s.players[id].score += p;
+    s.game.award = {};
+  }
+
+  /** Někdo přišel nebo odešel: hra už třeba nemá na koho čekat. */
+  private presence(exclude?: WebSocket) {
+    const s = this.state!;
+    if (!isParty(s.game) || s.paused) return;
+    partyPresence(s.game, this.partyCtx(Date.now(), exclude));
+    this.payAward();
   }
 
   private reveal() {
@@ -776,6 +877,7 @@ export class Room extends DurableObject<Env> {
         score: p.score,
         teamId: teamIdOf.get(p.id) ?? null,
         list: p.list ?? null,
+        wish: p.wish ?? null,
       }));
 
     const nameOf = (id: string) => s.players[id]?.name ?? "?";
@@ -793,7 +895,8 @@ export class Room extends DurableObject<Env> {
           masterPlays: s.masterPlays,
           isAudioDevice,
           isScreen: viewer?.role === "screen",
-          code: s.code,
+          viewerId,
+          active: this.participantIds().filter((id) => connected.has(id)),
           teamIds: s.teams.map((t) => t.id),
           nameOf,
         })
