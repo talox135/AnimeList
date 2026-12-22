@@ -69,13 +69,13 @@ function Board({ view, g, sel, onSel, big = false }: { view: RoomView; g: CaseVi
 
 function File({ d, title }: { d: CaseDossier; title: string }) {
   const rows: [string, string][] = [
-    ["Rok", d.year ? String(d.year) : "?"],
+    ["Year", d.year ? String(d.year) : "?"],
     ["Studio", d.studio],
-    ["Formát", d.episodes ? `${d.format}, ${d.episodes} ${d.episodes === 1 ? "díl" : d.episodes < 5 ? "díly" : "dílů"}` : d.format],
-    ["Předloha", d.source],
-    ["AniList", d.score ? `${d.score} %` : "?"],
-    ["Žánry", d.genres],
-    ["V listu mají", d.lists],
+    ["Format", d.episodes ? `${d.format}, ${d.episodes} ep.` : d.format],
+    ["Source", d.source],
+    ["AniList", d.score ? `${d.score}%` : "?"],
+    ["Genres", d.genres],
+    ["On the list of", d.lists],
   ];
   return (
     <div className="file">

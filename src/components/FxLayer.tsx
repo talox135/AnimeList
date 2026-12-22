@@ -44,19 +44,21 @@ export function FxLayer() {
     size();
     window.addEventListener("resize", size);
     const frame = (t: number) => {
-      const dt = Math.min(2.5, (t - last) / 16.7 || 1);
+      // Na pomalém telefonu se pohyb zpomalí, ale konfety musí zmizet včas.
+      const real = Math.max(0.2, (t - last) / 16.7 || 1);
+      const dt = Math.min(2.5, real);
       last = t;
       c.clearRect(0, 0, innerWidth, innerHeight);
       bits = bits.filter((b) => b.life < b.max && b.y < innerHeight + 30);
       for (const b of bits) {
-        b.life += dt;
+        b.life += real;
         b.vy += (b.dot ? 0.12 : 0.16) * dt;
         b.vx *= Math.pow(0.985, dt);
         b.x += b.vx * dt;
         b.y += b.vy * dt;
         b.a += b.va * dt;
         c.save();
-        c.globalAlpha = Math.min(1, (b.max - b.life) / 18);
+        c.globalAlpha = Math.max(0, Math.min(1, (b.max - b.life) / 18));
         c.translate(b.x, b.y);
         c.fillStyle = b.c;
         if (b.dot) {
@@ -89,7 +91,7 @@ export function FxLayer() {
     };
     const off = onFx((e) => {
       if (e.t === "confetti" && !still) {
-        const n = e.amount ?? 90;
+        const n = Math.min(e.amount ?? 90, 400 - bits.length);
         for (let i = 0; i < n; i++) {
           const left = i % 2 === 0;
           bits.push({

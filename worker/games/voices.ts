@@ -4,7 +4,7 @@ import { normalize, similarity } from "../../shared/text";
 import { CONTACT_WORDS, PHRASES } from "../content";
 import { advance, clampInt, cleanText, core, give, here, onTurn, setStage, shuffle, viewBase, type Core, type PartyCtx, type PartyModule } from "./partykit";
 
-// ---------- Pozpátku (nahrávky zůstávají jen v telefonu hráče) ----------
+// ---------- Pozpátku (nahrávku rozesílá místnost zprávou "tape", mimo stav) ----------
 
 export interface ReverseState extends Core {
   kind: "reverse";
@@ -13,11 +13,16 @@ export interface ReverseState extends Core {
   phrase: string;
   options: string[];
   answers: Record<string, string>;
+  tape: boolean; // nahrávka tohohle kola už je na serveru
+  playAt: number | null; // kdy se má všem naráz pustit
+  everyone: boolean;
 }
+
+const CUE_MS = 1500;
 
 export function startReverse(o: Record<string, unknown>, active: string[], now: number): ReverseState | { error: string } {
   if (active.length < 2) return { error: "Na Pozpátku musíte být aspoň 2." };
-  const s: ReverseState = { ...core(shuffle(active), active.length * clampInt(o.turns, 1, 3, 1)), kind: "reverse", deck: shuffle(PHRASES), performer: "", phrase: "", options: [], answers: {} };
+  const s: ReverseState = { ...core(shuffle(active), active.length * clampInt(o.turns, 1, 3, 1)), kind: "reverse", deck: shuffle(PHRASES), performer: "", phrase: "", options: [], answers: {}, tape: false, playAt: null, everyone: o.sound !== "host" };
   beginReverse(s, { now, active });
   return s;
 }
@@ -27,6 +32,8 @@ function beginReverse(s: ReverseState, ctx: PartyCtx) {
   s.phrase = s.deck[s.index % s.deck.length];
   s.options = shuffle([s.phrase, ...shuffle(PHRASES.filter((p) => p !== s.phrase)).slice(0, 5)]);
   s.answers = {};
+  s.tape = false;
+  s.playAt = null;
   setStage(s, "record", 150_000, ctx.now);
 }
 
@@ -45,6 +52,13 @@ const settleReverse = (s: ReverseState, ctx: PartyCtx) => {
   if (s.stage === "play" && h.length && h.every((p) => s.answers[p])) scoreReverse(s, ctx.now);
 };
 
+/** Uloží si, že nahrávka dorazila. Posílat ji smí jen ten, kdo je na řadě. */
+export function takeTape(s: ReverseState, pid: string): boolean {
+  if (s.stage !== "record" || pid !== s.performer) return false;
+  s.tape = true;
+  return true;
+}
+
 export const reverse: PartyModule<ReverseState> = {
   onDeadline(s, ctx) {
     if (s.deadline === null || ctx.now < s.deadline) return false;
@@ -53,7 +67,14 @@ export const reverse: PartyModule<ReverseState> = {
   act(s, pid, m, ctx) {
     if (m.a === "ready") {
       if (s.stage !== "record" || pid !== s.performer) return false;
-      setStage(s, "play", 60_000, ctx.now);
+      s.playAt = s.tape ? ctx.now + CUE_MS : null;
+      setStage(s, "play", 75_000, ctx.now);
+      return true;
+    }
+    if (m.a === "replay") {
+      // Pustit znovu všem naráz. Chvíli po sobě to nejde, ať se to nepřekřikuje.
+      if (s.stage !== "play" || !s.tape || (pid !== s.performer && !m.isMaster) || ctx.now < (s.playAt ?? 0) + 1500) return false;
+      s.playAt = ctx.now + 700;
       return true;
     }
     if (m.a === "answer") {
@@ -66,8 +87,8 @@ export const reverse: PartyModule<ReverseState> = {
     return false;
   },
   skip(s, ctx) {
-    if (s.stage === "record") setStage(s, "play", 60_000, ctx.now);
-    else if (s.stage === "play") scoreReverse(s, ctx.now);
+    // Nikdo nic nenahrál, takže není co hádat.
+    if (s.stage === "record" || s.stage === "play") scoreReverse(s, ctx.now);
     else return false;
     return true;
   },
@@ -82,6 +103,9 @@ export const reverse: PartyModule<ReverseState> = {
       performer: s.performer,
       phrase: all || ctx.viewerId === s.performer ? s.phrase : null,
       options: s.stage === "record" ? null : s.options,
+      tape: s.tape,
+      playAt: s.stage === "play" ? s.playAt : null,
+      everyone: s.everyone,
       mine: s.answers[ctx.viewerId] ?? null,
       doneIds: Object.keys(s.answers),
       answers: all ? s.answers : null,

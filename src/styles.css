@@ -566,3 +566,10 @@ input::placeholder { color: #6c6699; }
 .rv-tv .rv-over.ready b { font-size: 9rem; }
 .rv-tv .rv-over.ready { font-size: 1.6rem; }
 @media (prefers-reduced-motion: reduce) { .rv-frame.done, .rv-over.ready b { animation: none; } }
+
+/* Tipy se nesmí uříznout, radši ať zaberou dva řádky. */
+.rr-main .small { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+html { overflow-x: clip; }
+.rv-tv-side { min-width: 0; }
+.rv-tv-side h2 { overflow-wrap: anywhere; }
+.tv .tap-sound { z-index: 20; }

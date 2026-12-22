@@ -7,32 +7,32 @@ const BRIEFING_MS = 9000;
 const SYNC_MS = 15000;
 const SYNC_HOLD_MS = 2000;
 
-// Názvy jsou v podobě, která zní dobře zakřičená ("Ramenový pohon na čtyři!").
+// Názvy jsou v podobě, která zní dobře zakřičená ("Ramen Drive to four!").
 const DIALS = [
-  "Ramenový pohon", "Nakama reaktor", "Chakra kompresor", "Kawaii generátor", "Vrhač pocky", "Chladič bento", "Senpai radar", "Decibely výkřiku",
-  "Počet flashbacků", "Stupeň dramatu", "Zásobník onigiri", "Vítr ve vlasech", "Lesk v očích", "Matcha motor", "Var v onsenu", "Tlak v katanách",
+  "Ramen Drive", "Nakama Reactor", "Chakra Compressor", "Kawaii Generator", "Pocky Launcher", "Bento Cooler", "Senpai Radar", "Scream Volume",
+  "Flashback Count", "Drama Level", "Onigiri Tank", "Hair Wind", "Eye Sparkle", "Matcha Engine", "Onsen Heat", "Katana Pressure",
 ];
 const TOGGLES = [
-  "Tsundere štít", "Hvězdný prach", "Kočičí uši", "Dramatické světlo", "Školní uniformy", "Růžové pozadí", "Deštník proti laserům", "Autopilot Senpai",
-  "Smutný déšť", "Padající sakury", "Tajný přepínač", "Zpomalený záběr", "Obří kladivo", "Lesknoucí se brýle", "Vnitřní monolog", "Plášť bez větru",
+  "Tsundere Shield", "Star Dust", "Cat Ears", "Dramatic Lighting", "School Uniforms", "Pink Background", "Laser Umbrella", "Senpai Autopilot",
+  "Sad Rain", "Falling Sakura", "Secret Switch", "Slow Motion", "Giant Hammer", "Shiny Glasses", "Inner Monologue", "Windless Cape",
 ];
 const BUTTONS = [
-  "Odpal petardy", "Nakrm pilota", "Vytáhni katanu", "Utáhni čelenku", "Nalij ramen", "Zvedni obočí", "Vzpomeň na dětství", "Svolej nakamy", "Hoď kunai", "Uvař rýži",
-  "Polechtej motor", "Vypusť páru", "Proveď transformaci", "Udělej pózu", "Zazvoň na zvon", "Zapal lampion", "Otři slzu", "Přivolej draka", "Pohlaď kočku", "Zatni zuby",
+  "Light the fireworks", "Feed the pilot", "Draw the katana", "Tighten the headband", "Pour the ramen", "Raise an eyebrow", "Remember childhood", "Call the nakama", "Throw a kunai", "Cook the rice",
+  "Tickle the engine", "Release the steam", "Transform", "Strike a pose", "Ring the bell", "Light the lantern", "Wipe a tear", "Summon the dragon", "Pet the cat", "Grit your teeth",
 ];
 const MODES: [string, string[]][] = [
-  ["Živel meče", ["oheň", "led", "blesk"]],
-  ["Nálada pilota", ["klid", "vztek", "pláč"]],
-  ["Odstín aury", ["zlatá", "modrá", "rudá"]],
-  ["Vývar v nádrži", ["miso", "šóju", "tonkotsu"]],
-  ["Hudbu v kokpitu", ["opening", "ending", "ticho"]],
-  ["Tvar mechy", ["drak", "tygr", "želva"]],
-  ["Účes pilota", ["ježek", "culík", "ofina"]],
-  ["Levé rameno", ["vrták", "pila", "vějíř"]],
-  ["Počasí", ["bouře", "sníh", "duha"]],
-  ["Hlas varování", ["robot", "babička", "mňau"]],
-  ["Směr úniku", ["vlevo", "vpravo", "nahoru"]],
-  ["Dresink", ["wasabi", "teriyaki", "majo"]],
+  ["Sword Element", ["fire", "ice", "thunder"]],
+  ["Pilot Mood", ["calm", "rage", "tears"]],
+  ["Aura Color", ["gold", "blue", "crimson"]],
+  ["Tank Broth", ["miso", "shoyu", "tonkotsu"]],
+  ["Cockpit Music", ["opening", "ending", "silence"]],
+  ["Mecha Form", ["dragon", "tiger", "turtle"]],
+  ["Pilot Hair", ["spikes", "ponytail", "bangs"]],
+  ["Left Arm", ["drill", "chainsaw", "fan"]],
+  ["Weather", ["storm", "snow", "rainbow"]],
+  ["Warning Voice", ["robot", "grandma", "nyan"]],
+  ["Escape Route", ["left", "right", "up"]],
+  ["Sauce", ["wasabi", "teriyaki", "mayo"]],
 ];
 const KAIJU = [
   { look: 0, name: "Mochizilla" },
@@ -41,7 +41,7 @@ const KAIJU = [
   { look: 3, name: "Kagemushi" },
   { look: 4, name: "Ōmisokagon" },
 ];
-const ATTACKS = ["RAMENOVÝ TAJFUN", "TISÍC PETARD", "VÝBUCH PŘÁTELSTVÍ", "PŮLNOČNÍ DRAK", "POSLEDNÍ OPENING"];
+const ATTACKS = ["RAMEN TYPHOON", "THOUSAND FIREWORKS", "FRIENDSHIP EXPLOSION", "MIDNIGHT DRAGON", "THE LAST OPENING"];
 
 interface Order {
   id: number;
@@ -199,11 +199,11 @@ function newOrder(s: MechaState, pid: string, ctx: PartyCtx) {
   let text = c.name;
   if (c.type === "toggle") {
     want = !c.value;
-    text = `${c.name}: ${want ? "ZAPNOUT" : "VYPNOUT"}`;
+    text = `${c.name}: ${want ? "ON" : "OFF"}`;
   } else if (c.type === "dial") {
     const opts = [0, 1, 2, 3, 4, 5].filter((v) => v !== c.value);
     want = opts[Math.floor(Math.random() * opts.length)];
-    text = `${c.name} na ${want}`;
+    text = `${c.name} to ${want}`;
   } else if (c.type === "mode") {
     const opts = c.options.map((_, i) => i).filter((v) => v !== c.value);
     want = opts[Math.floor(Math.random() * opts.length)];

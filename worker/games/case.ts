@@ -3,7 +3,7 @@
 import type { Anime } from "../../shared/anime";
 import { CASE_MISTAKES, DEFAULT_CASE, type CaseDossier, type CaseSettings, type CaseView } from "../../shared/protocol";
 import { dataset, getAnime, isSameFranchise } from "../data";
-import { FORMAT_CZ, GENRES, SOURCE_CZ, shortStudio } from "./krillion";
+import { FORMATS, SOURCES, shortStudio } from "./krillion";
 import { clampInt, give, shuffle, type ActMsg, type ActResult, type PartyBase, type PartyCtx, type PartyViewCtx } from "./partykit";
 
 const MISTAKE_MS = 30_000;
@@ -82,8 +82,6 @@ interface Clue {
   out: number[];
 }
 
-const gname = (g: string) => GENRES[g]?.replace(/ \(.*\)$/, "") ?? g;
-
 /** Všechny pravdivé věty o hledaném anime, které na nástěnce něco vyloučí. */
 export function cluesFor(t: Anime, board: Anime[]): Clue[] {
   const out: Clue[] = [];
@@ -94,39 +92,39 @@ export function cluesFor(t: Anime, board: Anime[]): Clue[] {
   };
   const years = [...new Set(board.map((a) => a.year).filter((y): y is number => !!y))];
   for (const y of years) {
-    add("year", `Vyšlo v roce ${y} nebo později.`, (a) => (a.year ?? 0) >= y);
-    add("year", `Vyšlo v roce ${y} nebo dřív.`, (a) => (a.year ?? 9999) <= y);
+    add("year", `Released in ${y} or later.`, (a) => (a.year ?? 0) >= y);
+    add("year", `Released in ${y} or earlier.`, (a) => (a.year ?? 9999) <= y);
   }
   for (const st of new Set(board.flatMap((a) => a.studios))) {
-    add("studio", `Je od studia ${shortStudio(st)}.`, (a) => a.studios.includes(st));
-    add("studio", `Není od studia ${shortStudio(st)}.`, (a) => !a.studios.includes(st));
+    add("studio", `Made by ${shortStudio(st)}.`, (a) => a.studios.includes(st));
+    add("studio", `Not made by ${shortStudio(st)}.`, (a) => !a.studios.includes(st));
   }
   for (const g of new Set(board.flatMap((a) => a.genres))) {
-    add("genre", `V žánrech má „${gname(g)}“.`, (a) => a.genres.includes(g));
-    add("nogenre", `V žánrech nemá „${gname(g)}“.`, (a) => !a.genres.includes(g));
+    add("genre", `Its genres include ${g}.`, (a) => a.genres.includes(g));
+    add("nogenre", `Its genres do not include ${g}.`, (a) => !a.genres.includes(g));
   }
-  for (const f of new Set(board.map((a) => a.format).filter(Boolean) as string[])) add("format", `Formát: ${FORMAT_CZ[f] ?? f}.`, (a) => a.format === f);
+  for (const f of new Set(board.map((a) => a.format).filter(Boolean) as string[])) add("format", `Format: ${FORMATS[f] ?? f}.`, (a) => a.format === f);
   for (const f of new Set(board.map((a) => a.source).filter(Boolean) as string[])) {
-    const cz = SOURCE_CZ[f] ?? "podle jiné předlohy";
-    add("source", `Předloha: ${cz}.`, (a) => a.source === f);
-    add("source", `Předloha není „${cz}“.`, (a) => a.source !== f);
+    const src = SOURCES[f] ?? "Other";
+    add("source", `Source: ${src}.`, (a) => a.source === f);
+    add("source", `Source is not: ${src}.`, (a) => a.source !== f);
   }
   for (const n of [12, 13, 24, 26, 50]) {
-    add("episodes", `Má víc než ${n} dílů.`, (a) => (a.episodes ?? 0) > n);
-    add("episodes", `Má nejvýš ${n} dílů.`, (a) => (a.episodes ?? 999) <= n);
+    add("episodes", `Has more than ${n} episodes.`, (a) => (a.episodes ?? 0) > n);
+    add("episodes", `Has ${n} episodes or fewer.`, (a) => (a.episodes ?? 999) <= n);
   }
   for (const n of [70, 75, 80, 83, 85]) {
-    add("score", `Na AniListu má aspoň ${n} %.`, (a) => (a.score ?? 0) >= n);
-    add("score", `Na AniListu má míň než ${n} %.`, (a) => (a.score ?? 0) < n);
+    add("score", `Rated ${n}% or more on AniList.`, (a) => (a.score ?? 0) >= n);
+    add("score", `Rated under ${n}% on AniList.`, (a) => (a.score ?? 0) < n);
   }
   for (const p of dataset.people) {
-    add("list", `${p} ho má v listu.`, (a) => a.seenBy.includes(p));
-    add("list", `${p} ho v listu nemá.`, (a) => !a.seenBy.includes(p));
+    add("list", `It is on ${p}'s list.`, (a) => a.seenBy.includes(p));
+    add("list", `It is not on ${p}'s list.`, (a) => !a.seenBy.includes(p));
   }
   const letters = (a: Anime) => a.title.replace(/[^\p{L}]/gu, "").length;
   for (const n of [10, 14, 18]) {
-    add("title", `Název má víc než ${n} písmen.`, (a) => letters(a) > n);
-    add("title", `Název má nejvýš ${n} písmen.`, (a) => letters(a) <= n);
+    add("title", `The title has more than ${n} letters.`, (a) => letters(a) > n);
+    add("title", `The title has ${n} letters or fewer.`, (a) => letters(a) <= n);
   }
   return out;
 }
@@ -301,12 +299,12 @@ function dossier(a: Anime): CaseDossier {
   return {
     id: a.id,
     year: a.year ?? null,
-    studio: a.studios.map(shortStudio).join(", ") || "neuvedeno",
-    format: FORMAT_CZ[a.format ?? ""] ?? a.format ?? "?",
+    studio: a.studios.map(shortStudio).join(", ") || "?",
+    format: FORMATS[a.format ?? ""] ?? a.format ?? "?",
     episodes: a.episodes ?? null,
-    source: SOURCE_CZ[a.source ?? ""] ?? "podle jiné předlohy",
+    source: SOURCES[a.source ?? ""] ?? "Other",
     score: a.score ?? null,
-    genres: a.genres.map(gname).join(", "),
+    genres: a.genres.join(", "),
     lists: a.seenBy.join(", ") || "nikdo",
   };
 }

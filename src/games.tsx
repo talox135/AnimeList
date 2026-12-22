@@ -80,7 +80,7 @@ export const GAMES: GameMeta[] = [
   },
   {
     id: "taboo", name: "Zakázaná slova", jp: "禁", color: "#ff6f61", group: "napovidani", min: 3, time: "10 min", auto: "spot", isNew: true,
-    desc: "Popiš Naruta bez slov ninja, liška a ramen. Hlídač ti kouká pod ruce.",
+    desc: "Popiš Naruta bez slov ninja, fox a ramen. Hlídač ti kouká pod ruce.",
     how: ["Popisuj, co máš na kartě", "Pěti slovům se vyhni", "Hlídač při chybě bzučí"],
     settings: [secs(60, 45, 60, 90), turns],
   },
@@ -131,8 +131,8 @@ export const GAMES: GameMeta[] = [
     id: "reverse", name: "Pozpátku", jp: "逆", color: "#b2a4ff", group: "chaos", min: 2, time: "10 min", auto: "rays", isNew: true,
     desc: "Napodob hlášku přehranou pozpátku. Telefon ji otočí zpátky a ostatní hádají, co to mělo být.",
     how: ["Nahraj hlášku", "Napodob ji pozpátku", "Ostatní hádají, co to bylo"],
-    settings: [turns],
-    tip: "Telefon se zeptá na mikrofon. Nahrávky nikam neodcházejí, zůstávají jen v něm.",
+    settings: [turns, { k: "sound", label: "Nahrávka se sama pustí", opts: [["all", "Všem"], ["host", "Jen TV nebo master"]], def: "all" }],
+    tip: "Telefon se zeptá na mikrofon. Nahrávka se pošle jen lidem v místnosti a po skončení večera se smaže. Když sedíte vedle sebe a vadí vám ozvěna, pusťte ji jen na TV nebo u mastera.",
   },
   {
     id: "quote", name: "Dokonči hlášku", jp: "名言", color: "#ffc75f", group: "hadani", min: 1, time: "5 min", auto: "rays", isNew: true,
@@ -221,7 +221,7 @@ export const GAMES: GameMeta[] = [
     name: "Anime Krillion",
     jp: "深海",
     color: "#5fd4e6",
-    desc: "„Anime od studia MAPPA.“ Platí cokoli správného, ale čím vzácnější, tím hlubší a dražší.",
+    desc: "„Anime by MAPPA.“ Platí cokoli správného, ale čím vzácnější, tím hlubší a dražší.",
     how: ["Napiš anime, které sedí na zadání", "Čím míň známé, tím víc bodů", "Stejná odpověď bere body oběma"],
     group: "chaos",
     min: 1,

@@ -49,9 +49,8 @@ export function useGameFx(view: RoomView | null): GameKind | null {
   const prev = useRef<Snap | null>(null);
   const [splash, setSplash] = useState<GameKind | null>(null);
 
-  const screenOnline = !!view?.players.some((p) => p.role === "screen" && p.connected);
   const isScreen = view?.me?.role === "screen";
-  setHostAudio(!!view && (isScreen || (!screenOnline && !!view.me?.isMaster)));
+  setHostAudio(!!view && (isScreen || (!view.tvSound && !!view.me?.isMaster)));
 
   const world = view?.phase === "game" && view.game ? view.game.kind : view ? "lobby" : "home";
   useEffect(() => {

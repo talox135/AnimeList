@@ -46,6 +46,28 @@ export function setMuted(v: boolean) {
 export function setHostAudio(v: boolean) {
   host = v;
 }
+export const isHostAudio = () => host;
+
+/** Společný AudioContext i pro nahrávky. Null = prohlížeč zvuk neumí. */
+export function audio(): AudioContext | null {
+  try {
+    ctx ??= new AudioContext();
+    if (ctx.state !== "running") void ctx.resume();
+  } catch {
+    return null;
+  }
+  return ctx;
+}
+
+/** iPhone jinak ztlumí zvuk přepínačem na boku a po nahrávání ho pouští potichu do sluchátka. */
+export function audioSession(type: "auto" | "playback" | "play-and-record") {
+  try {
+    const s = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+    if (s) s.type = type;
+  } catch {
+    /* starší prohlížeč */
+  }
+}
 
 if (typeof document !== "undefined") {
   const wake = () => {

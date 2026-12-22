@@ -18,6 +18,14 @@ export function onInk(f: (m: InkMsg) => void) {
   return () => void inkListeners.delete(f);
 }
 
+/** Nahrávka z Pozpátku, taky mimo stav místnosti. Poslední si pamatujeme, ať jde pustit znovu. */
+export type TapeMsg = Extract<ServerMsg, { t: "tape" }>;
+const tapeListeners = new Set<(m: TapeMsg) => void>();
+export function onTape(f: (m: TapeMsg) => void) {
+  tapeListeners.add(f);
+  return () => void tapeListeners.delete(f);
+}
+
 export type ConnStatus = "connecting" | "open" | "reconnecting";
 
 export interface RoomConn {
@@ -140,6 +148,9 @@ export function useRoom(code: string, hello: HelloInfo | null): RoomConn {
           }
           case "ink":
             inkListeners.forEach((f) => f(msg));
+            break;
+          case "tape":
+            tapeListeners.forEach((f) => f(msg));
             break;
           case "kicked":
             stop();

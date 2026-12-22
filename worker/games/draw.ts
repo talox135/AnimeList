@@ -19,11 +19,12 @@ export interface DrawState extends Core {
   chat: DrawView["chat"];
   strokes: Stroke[];
   used: string[];
+  hinted?: boolean;
 }
 
 function words(used: string[]): Word[] {
   const known = [...dataset.anime].sort((a, b) => b.popularity - a.popularity).slice(0, 70);
-  const things = THINGS.map((t) => ({ text: t, alts: [] as string[] }));
+  const things = THINGS.map(([text, ...alts]) => ({ text, alts }));
   const titles = known.filter((a) => a.title.length <= 30).map((a) => ({ text: a.title, alts: titlesOf(a) }));
   const people = known.slice(0, 40).flatMap((a) =>
     a.characters
@@ -68,6 +69,7 @@ function choose(s: DrawState, i: number, now: number) {
   s.word = s.choices[i] ?? s.choices[0];
   s.used.push(s.word.text);
   s.lastPoints = {};
+  s.hinted = false;
   setStage(s, "play", s.seconds * 1000, now);
 }
 
@@ -80,7 +82,7 @@ function settle(s: DrawState, ctx: PartyCtx) {
 /** Tajenka: po polovině času ukáže první písmena slov. */
 function mask(s: DrawState, now: number): string {
   if (!s.word) return "";
-  const half = s.stage === "play" && s.deadline !== null && s.deadline - now < s.durationMs / 2;
+  const half = s.stage === "play" && s.deadline !== null && now >= s.deadline - s.durationMs / 2;
   return s.word.text.replace(/\S+/g, (w) => [...w].map((ch, i) => (/[\p{L}\p{N}]/u.test(ch) ? (half && i === 0 ? ch : "_") : ch)).join(""));
 }
 
@@ -110,7 +112,13 @@ export function ink(s: DrawState, pid: string, raw: { s?: Stroke; end?: boolean;
 const open = new WeakMap<DrawState, boolean>();
 
 export const mod: PartyModule<DrawState> = {
+  // V polovině času se všem rozešle tajenka s prvními písmeny.
+  deadline: (s) => (s.stage === "play" && !s.hinted && s.deadline !== null ? s.deadline - s.durationMs / 2 : s.deadline),
   onDeadline(s, ctx) {
+    if (s.stage === "play" && !s.hinted && s.deadline !== null && ctx.now >= s.deadline - s.durationMs / 2) {
+      s.hinted = true;
+      return true;
+    }
     if (s.deadline === null || ctx.now < s.deadline) return false;
     if (s.stage === "pick") choose(s, 0, ctx.now);
     else if (s.stage === "play") setStage(s, "reveal", null, ctx.now);

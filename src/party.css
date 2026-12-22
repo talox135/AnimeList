@@ -618,3 +618,6 @@ input::placeholder { color: var(--muted); opacity: .6; }
 .p-bomb .bomb { width: min(44vw, 180px); } .p-bomb .bomb > span { font-size: 2.9rem; } .p-bomb .buzzer { width: min(50vw, 190px); font-size: 1.6rem; }
 .tv-party .dial-row button { aspect-ratio: 1 / 1.05; }
 .p-wheel:not(.tv-party):has(.abc) .wheel { width: min(38vw, 160px); }
+.tv.is-lobby .tap-sound { left: 24px; right: auto; margin: 0; top: 16px; font-size: 1.05rem; padding: 10px 18px; }
+/* Ve hře nesmí výzva ke kliknutí překrývat otázku, proto je dole v rohu. */
+.tv:not(.is-lobby) .tap-sound { left: 16px; right: auto; margin: 0; top: auto; bottom: 14px; font-size: 1rem; padding: 9px 16px; box-shadow: 3px 3px 0 var(--ink); }

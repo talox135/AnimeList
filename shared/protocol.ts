@@ -755,6 +755,9 @@ export interface WheelView extends PartyViewBase<"wheel", "spin" | "letter" | "r
 
 export interface ReverseView extends PartyViewBase<"reverse", "record" | "play" | "reveal" | "final"> {
   performer: string;
+  tape: boolean; // nahrávka je na serveru, klient si o ni může říct
+  playAt: number | null; // čas serveru, kdy ji mají všichni naráz pustit
+  everyone: boolean; // sama se pustí všem (jinak jen na TV nebo u mastera)
   phrase: string | null;
   options: string[] | null;
   mine: string | null;
@@ -835,6 +838,7 @@ export interface RoomView {
   masterAwaySince: number | null;
   claimAfterMs: number;
   masterPlays: boolean;
+  tvSound: boolean; // je připojená obrazovka, která opravdu smí hrát zvuk
   players: PublicPlayer[];
   teamSize: TeamSize;
   teams: Team[];
@@ -864,6 +868,8 @@ export type ClientMsg =
   | { t: "wish"; game: GameKind | null }
   | { t: "react"; e: string }
   | { t: "ink"; s?: Stroke; end?: boolean; op?: "undo" | "clear" | "all" }
+  | { t: "sound"; ok: boolean } // obrazovka: prohlížeč (ne)dovolil přehrávat zvuk
+  | { t: "tape"; d?: string } // nahrávka z Pozpátku (base64), bez d = pošli mi ji znovu
   | { t: "game.bonus"; choice: number | null }
   | { t: "game.accept"; teamId: string }
   | { t: "game.replay" }
@@ -886,8 +892,13 @@ export type ServerMsg =
   | { t: "error"; code: string; message: string; fatal?: boolean }
   | { t: "fx"; pid: string; e: string }
   | { t: "ink"; s?: Stroke; join?: boolean; all?: Stroke[] }
+  | { t: "tape"; n: number; d: string } // n = kolo, ke kterému nahrávka patří
   | { t: "kicked" }
   | { t: "ended"; standings: Standing[] };
+
+/** Nahrávka v Pozpátku: mono, 16 kHz, µ-law (1 bajt na vzorek), nejvýš 6 s. */
+export const TAPE_RATE = 16_000;
+export const TAPE_MAX = Math.ceil((TAPE_RATE * 6 * 4) / 3) + 8;
 
 /** Reakce, které jde kdykoli poslat všem na obrazovku. */
 export const REACTIONS = ["😂", "🔥", "😱", "💀", "❤️", "👏"];

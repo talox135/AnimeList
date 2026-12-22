@@ -2,6 +2,7 @@
 // Spuštění: wrangler dev --port 8787 (s .dev.vars CLEANUP_MS=4000, CLAIM_MS=2000) a pak `npm run sim`.
 import WebSocket from "ws";
 import { randomBytes } from "node:crypto";
+import { readFileSync } from "node:fs";
 
 const BASE = process.env.BASE ?? "http://127.0.0.1:8787";
 const WS_BASE = BASE.replace(/^http/, "ws");
@@ -260,6 +261,7 @@ async function main() {
   check(res2.find((x) => x.teamId === op[0].view.game.myTeamId)?.verdict === "wrong", "nesmysl je špatně");
   check(res2.filter((x) => x.verdict === "none").length === 3, "kdo neodpověděl, má 'bez odpovědi'");
   const tv3 = await new Phone(r3.code, { asScreen: true }).connect();
+  tv3.send({ t: "sound", ok: true });
   await om.waitFor((v) => v.players.some((p) => p.role === "screen" && p.connected), "TV");
   om.send({ t: "game.next" });
   await om.waitFor((v) => v.game?.index === 2, "3. kolo", 8000);
@@ -363,9 +365,18 @@ async function main() {
   await am.waitFor((v) => v.players.length === 3, "3 lidi");
   am.send({ t: "game.start", settings: { game: "animedle", animedle: { mode: "race", tiers: ["known"], rounds: 2, seconds: 120, maxGuesses: 12 } } });
   await am.waitFor((v) => v.game?.kind === "animedle" && v.game.stage === "playing", "start");
+  const facts = Object.fromEntries(JSON.parse(readFileSync(new URL("../data/anime.json", import.meta.url))).anime.map((a) => [a.id, a]));
+  const possible = (id, guesses) =>
+    guesses.every((g) => {
+      if (g.animeId === id) return g.correct;
+      const y = g.cells.find((c) => c.key === "year");
+      const n = facts[id].year;
+      return (y.lo == null || n >= y.lo) && (y.hi == null || n <= y.hi);
+    });
   const solve = async (p) => {
     for (const id of knownIds) {
       if (p.view.game.myStatus !== "playing") break;
+      if (!possible(id, p.view.game.guesses)) continue;
       const before = p.view.game.guesses.length;
       p.send({ t: "game.answer", animeId: id });
       await p.waitFor((v) => v.game.guesses.length > before || v.game.stage !== "playing", "tip", 3000);
@@ -409,6 +420,7 @@ async function main() {
   check(ap[1].view.game.guesses[0].by === "Kuba", "společně vidí všichni tipy všech");
   for (const id of knownIds.slice(1)) {
     if (ap[1].view.game.stage !== "playing") break;
+    if (!possible(id, ap[1].view.game.guesses)) continue;
     const before = ap[1].view.game.guesses.length;
     ap[1].send({ t: "game.answer", animeId: id });
     await ap[1].waitFor((v) => v.game.guesses.length > before || v.game.stage !== "playing", "tip", 3000);
@@ -849,6 +861,31 @@ async function main() {
     await r.end();
   }
   {
+    const r = await begin("draw", { seconds: 30 }, 2, "Kreslení, nápověda v půlce");
+    const d = by(r.all, r.g().drawer);
+    const o = r.all.find((p) => p !== d);
+    A(d, "pick", 0);
+    await r.until((g) => g.stage === "play", "kreslí se");
+    await sleep(100);
+    check(!/[\p{L}]/u.test(o.view.game.mask), "první půlku jen čárky");
+    check(await o.waitFor((v) => /[\p{L}]/u.test(v.game?.mask ?? ""), "nápověda", 17000), "v půlce se samo ukáže první písmeno");
+    await r.end();
+  }
+  {
+    console.log("23) Němá TV: zvuk převezme master");
+    const { room, boss, all } = await party(["Kuba"]);
+    const tv = await new Phone(room.code, { asScreen: true }).connect();
+    await sleep(100);
+    check(boss.view.tvSound === false, "na TV nikdo neklepl, hraje master");
+    tv.send({ t: "sound", ok: true });
+    await sleep(100);
+    check(boss.view.tvSound === true, "po klepnutí hraje TV");
+    tv.close();
+    await sleep(150);
+    check(boss.view.tvSound === false, "TV odešla, hraje zase master");
+    for (const p of all) p.close();
+  }
+  {
     const r = await begin("draw", {}, 3, "Kreslení");
     const d = by(r.all, r.g().drawer);
     const o = r.all.filter((p) => p !== d);
@@ -1016,9 +1053,20 @@ async function main() {
     const r = await begin("reverse", {}, 2, "Pozpátku");
     const p = by(r.all, r.g().performer);
     const o = r.all.filter((x) => x !== p);
+    const tapes = (x) => x.msgs.filter((m) => m.t === "tape");
     check(p.view.game.phrase && o.every((x) => !x.view.game.phrase), "hlášku zná jen jeden");
+    const d = Buffer.alloc(80_000, 130).toString("base64"); // pět vteřin zvuku
+    o[0].send({ t: "tape", d });
+    await sleep(150);
+    check(!r.g().tape && !tapes(o[1]).length, "nahrávku smí poslat jen ten na řadě");
+    p.send({ t: "tape", d });
     A(p, "ready");
     await r.until((g) => g.stage === "play", "hádá se");
+    await sleep(150);
+    check(r.all.every((x) => tapes(x).length === 1 && tapes(x)[0].d === d) && r.g().playAt > Date.now(), "nahrávka dorazila celá úplně všem a má společný start");
+    o[1].send({ t: "tape" });
+    await sleep(150);
+    check(tapes(o[1]).length === 2, "kdo ji zmeškal, dostane ji znovu");
     A(o[0], "answer", undefined, p.view.game.phrase);
     A(o[1], "answer", undefined, p.view.game.options.find((x) => x !== p.view.game.phrase));
     await r.until((g) => g.stage === "reveal", "vyhodnoceno");

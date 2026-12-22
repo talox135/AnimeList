@@ -89,20 +89,20 @@ export function startAnimedle(settings: AnimedleSettings, teamIds: string[], now
 
 // ---------- Porovnání tipu s hledaným anime ----------
 
-const FORMAT: Record<string, string> = { TV: "TV", TV_SHORT: "Krátké TV", MOVIE: "Film", ONA: "ONA", OVA: "OVA", SPECIAL: "Speciál", MUSIC: "Klip" };
+const FORMAT: Record<string, string> = { TV: "TV", TV_SHORT: "TV short", MOVIE: "Movie", ONA: "ONA", OVA: "OVA", SPECIAL: "Special", MUSIC: "Music" };
 const SOURCE: Record<string, string> = {
   MANGA: "Manga",
   LIGHT_NOVEL: "Light novel",
-  ORIGINAL: "Originál",
-  NOVEL: "Román",
+  ORIGINAL: "Original",
+  NOVEL: "Novel",
   VISUAL_NOVEL: "Visual novel",
-  VIDEO_GAME: "Hra",
-  GAME: "Hra",
+  VIDEO_GAME: "Game",
+  GAME: "Game",
   WEB_NOVEL: "Web novel",
   WEB_MANGA: "Web manga",
-  COMIC: "Komiks",
-  MULTIMEDIA_PROJECT: "Multimédia",
-  OTHER: "Jiné",
+  COMIC: "Comic",
+  MULTIMEDIA_PROJECT: "Multimedia",
+  OTHER: "Other",
 };
 
 function numCell(key: AnimedleCell["key"], label: string, guess: number | null, target: number | null, closeWithin: number, fmt = (n: number) => String(n)): AnimedleCell {
@@ -121,17 +121,17 @@ export function compare(g: Anime, t: Anime): AnimedleCell[] {
   const genreHits = g.genres.filter((x) => t.genres.includes(x));
   const sameGenres = genreHits.length === g.genres.length && g.genres.length === t.genres.length;
   return [
-    numCell("year", "Rok", g.year, t.year, 2),
+    numCell("year", "Year", g.year, t.year, 2),
     {
       key: "format",
-      label: "Formát",
+      label: "Format",
       value: g.format ? FORMAT[g.format] ?? g.format : "?",
       verdict: !g.format || !t.format ? "unknown" : g.format === t.format ? "match" : "miss",
       arrow: null,
       raw: g.format ? [FORMAT[g.format] ?? g.format] : [],
     },
-    numCell("episodes", "Díly", g.episodes, t.episodes, Math.max(2, Math.round((t.episodes ?? 0) * 0.25))),
-    numCell("score", "Hodnocení", g.score, t.score, 3, (n) => `${n} %`),
+    numCell("episodes", "Episodes", g.episodes, t.episodes, Math.max(2, Math.round((t.episodes ?? 0) * 0.25))),
+    numCell("score", "Score", g.score, t.score, 3, (n) => `${n}%`),
     {
       key: "studio",
       label: "Studio",
@@ -142,7 +142,7 @@ export function compare(g: Anime, t: Anime): AnimedleCell[] {
     },
     {
       key: "source",
-      label: "Předloha",
+      label: "Source",
       value: g.source ? SOURCE[g.source] ?? g.source.toLowerCase() : "?",
       verdict: !g.source || !t.source ? "unknown" : g.source === t.source ? "match" : "miss",
       arrow: null,
@@ -150,7 +150,7 @@ export function compare(g: Anime, t: Anime): AnimedleCell[] {
     },
     {
       key: "genres",
-      label: "Žánry",
+      label: "Genres",
       value: g.genres.map((x) => (t.genres.includes(x) ? `✓ ${x}` : x)).join(", ") || "?",
       verdict: sameGenres ? "match" : genreHits.length ? "partial" : "miss",
       arrow: null,

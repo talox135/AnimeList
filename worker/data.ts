@@ -5,6 +5,8 @@ import type { AnimeIndex } from "../shared/protocol";
 import { normalize, sameFranchise, similarity } from "../shared/text";
 
 export const dataset = raw as unknown as AnimeDataset;
+// AnimeThemes vypisuje kapelu za každou postavu zvlášť („Kessoku Band, Kessoku Band…“).
+for (const a of dataset.anime) for (const t of a.themes) t.artists = [...new Set(t.artists)];
 
 const byId = new Map<number, Anime>(dataset.anime.map((a) => [a.id, a]));
 

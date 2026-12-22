@@ -252,12 +252,12 @@ export function AnimedleSummary({ guesses }: { guesses: AnimedleGuess[] }) {
     if (c.verdict === "match") allGenres = c.hits ?? null;
   }
   const items: [string, Known][] = [
-    ["Rok", rangeOf(guesses, "year")],
-    ["Díly", rangeOf(guesses, "episodes")],
-    ["Hodnocení", rangeOf(guesses, "score", " %")],
-    ["Formát", categoryOf(guesses, "format")],
+    ["Year", rangeOf(guesses, "year")],
+    ["Episodes", rangeOf(guesses, "episodes")],
+    ["Score", rangeOf(guesses, "score", "%")],
+    ["Format", categoryOf(guesses, "format")],
     ["Studio", categoryOf(guesses, "studio")],
-    ["Předloha", categoryOf(guesses, "source")],
+    ["Source", categoryOf(guesses, "source")],
   ];
   return (
     <div className="dle-summary">
@@ -274,7 +274,7 @@ export function AnimedleSummary({ guesses }: { guesses: AnimedleGuess[] }) {
         ))}
       </div>
       <div className="dle-known genres">
-        <span className="dle-label">Žánry{allGenres ? " (všechny)" : ""}</span>
+        <span className="dle-label">Genres{allGenres ? " (všechny)" : ""}</span>
         <span className="dle-genres">
           {[...hits].map((x) => (
             <span key={x} className="g-hit">

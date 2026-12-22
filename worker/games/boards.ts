@@ -49,7 +49,7 @@ function survey(used: string[]): { text: string; board: Slot[] } {
     let rows: { label: string; names: string[]; weight: number }[] = [];
     if (Math.random() < 0.55) {
       const a = pop[Math.floor(Math.random() * 32)];
-      text = `Nejoblíbenější postavy z ${a.title}`;
+      text = `Most popular characters from ${a.title}`;
       rows = [...a.characters]
         .sort((x, y) => y.favourites - x.favourites)
         .map((c) => ({ label: c.name, names: [c.name, ...c.alt, ...c.name.split(/[\s-]+/).filter((w) => w.length > 2)], weight: c.favourites }));
@@ -57,15 +57,15 @@ function survey(used: string[]): { text: string; board: Slot[] } {
       const kind = Math.floor(Math.random() * 3);
       if (kind === 0) {
         const st = shuffle([...new Set(pop.slice(0, 80).flatMap((a) => a.studios))])[0];
-        text = `Nejznámější anime od studia ${shortStudio(st)}`;
+        text = `Most popular anime by ${shortStudio(st)}`;
         rows = animeRows((a) => a.studios.includes(st));
       } else if (kind === 1) {
-        const g = shuffle(Object.keys(GENRES))[0];
-        text = `Nejznámější anime, které je ${GENRES[g].replace(/ \(.*\)$/, "")}`;
+        const g = shuffle(GENRES)[0];
+        text = `Most popular ${g} anime`;
         rows = animeRows((a) => a.genres.includes(g));
       } else {
         const t = shuffle(["School", "Swordplay", "Demons", "Isekai", "Vampire", "Robots", "Revenge", "Magic", "Assassins", "Super Power", "Kuudere", "Tsundere"])[0];
-        text = `Nejznámější anime ${TAGS[t].replace(/ \(.*\)$/, "")}`;
+        text = `Most popular anime ${TAGS[t]}`;
         rows = animeRows((a) => a.tags.includes(t));
       }
     }
@@ -74,7 +74,7 @@ function survey(used: string[]): { text: string; board: Slot[] } {
       return { text, board: slots(rows) };
     }
   }
-  return { text: "Nejznámější anime vůbec", board: slots(animeRows(() => true)) };
+  return { text: "Most popular anime of all", board: slots(animeRows(() => true)) };
 }
 
 export function startFeud(o: Record<string, unknown>, active: string[], now: number): FeudState | { error: string } {
@@ -217,13 +217,13 @@ const isLetter = (ch: string) => /[A-Z]/.test(plain(ch));
 export function startWheel(o: Record<string, unknown>, active: string[], now: number): WheelState | { error: string } {
   if (active.length < 2) return { error: "Na Kolo štěstí musíte být aspoň 2." };
   const pop = [...dataset.anime].sort((a, b) => b.popularity - a.popularity).slice(0, 80);
-  const titles = pop.filter((a) => a.title.length >= 7 && a.title.length <= 34).map((a) => ({ text: a.title, alts: titlesOf(a), hint: "Název anime" }));
+  const titles = pop.filter((a) => a.title.length >= 7 && a.title.length <= 34).map((a) => ({ text: a.title, alts: titlesOf(a), hint: "Anime title" }));
   const people = pop.slice(0, 50).flatMap((a) =>
     [...a.characters]
       .sort((x, y) => y.favourites - x.favourites)
       .slice(0, 2)
       .filter((c) => c.name.length >= 8)
-      .map((c) => ({ text: c.name, alts: c.alt, hint: `Postava z ${a.title}` })),
+      .map((c) => ({ text: c.name, alts: c.alt, hint: `Character from ${a.title}` })),
   );
   const s: WheelState = {
     ...core(shuffle(active), clampInt(o.rounds, 1, 6, 3)),

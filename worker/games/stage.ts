@@ -37,7 +37,7 @@ function deck(kind: Kind): Card[] {
   if (kind === "five") return shuffle(TOPICS).map((t) => card(t));
   const known = [...dataset.anime].sort((a, b) => b.popularity - a.popularity).slice(0, 60);
   const titles = known.filter((a) => a.title.length <= 26).map((a) => card(a.title, "anime"));
-  if (kind === "password") return shuffle([...shuffle(titles).slice(0, 25), ...THINGS.map((t) => card(t))]);
+  if (kind === "password") return shuffle([...shuffle(titles).slice(0, 25), ...THINGS.map(([t]) => card(t))]);
   const people = known.slice(0, 45).flatMap((a) =>
     a.characters
       .filter((c) => c.role === "MAIN")

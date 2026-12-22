@@ -1,8 +1,9 @@
 // Napovídání a chaos: pódium, kreslení, shody, škála, bomba, pozpátku, kontakt.
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import type { BombView, ContactView, DrawView, ReverseView, SameView, ScaleView, StageView, Stroke } from "../../shared/protocol";
-import { buzz, earNoise, fx, sfx } from "../fx";
-import { onInk, useTicker } from "../net";
+import { buzz, earNoise, fx, isHostAudio, sfx } from "../fx";
+import { onInk, onTape, useTicker } from "../net";
+import { flip, pack, play, stopTape, unpack, useMic } from "../tape";
 import { Crew, Hero, Rows, gained, nameOf, person, type BodyProps } from "./kit";
 
 function Say({ placeholder, label, onSend, max = 40, big = false }: { placeholder: string; label: string; onSend: (t: string) => void; max?: number; big?: boolean }) {
@@ -525,82 +526,55 @@ export function BombBody({ view, g, me, tv, act }: BodyProps<BombView>) {
 
 // ---------- Pozpátku ----------
 
-let audioCtx: AudioContext | null = null;
-
-/** Nahraje pár vteřin z mikrofonu a vrátí zvuk, který jde přehrát popředu i pozpátku. */
-function useTape() {
-  const [state, setState] = useState<"idle" | "rec" | "busy">("idle");
-  const [error, setError] = useState<string | null>(null);
-  const rec = useRef<MediaRecorder | null>(null);
-  const start = async (done: (b: AudioBuffer) => void) => {
-    setError(null);
-    try {
-      audioCtx ??= new AudioContext();
-      void audioCtx.resume();
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const r = new MediaRecorder(stream);
-      const parts: Blob[] = [];
-      r.ondataavailable = (e) => parts.push(e.data);
-      r.onstop = async () => {
-        stream.getTracks().forEach((t) => t.stop());
-        setState("busy");
-        try {
-          done(await audioCtx!.decodeAudioData(await new Blob(parts, { type: r.mimeType }).arrayBuffer()));
-        } catch {
-          setError("Nahrávka se nepovedla, zkus to znovu.");
-        }
-        setState("idle");
-      };
-      r.start();
-      rec.current = r;
-      setState("rec");
-      window.setTimeout(() => r.state === "recording" && r.stop(), 5000);
-    } catch {
-      setError("Bez mikrofonu to nepůjde. Povol ho v prohlížeči, nebo hlášku napodob nahlas a přeskočte nahrávání.");
-    }
-  };
-  return { state, error, start, stop: () => rec.current?.state === "recording" && rec.current.stop() };
-}
-
-function flip(b: AudioBuffer): AudioBuffer {
-  const out = audioCtx!.createBuffer(1, b.length, b.sampleRate);
-  const from = b.getChannelData(0);
-  const to = out.getChannelData(0);
-  for (let i = 0; i < from.length; i++) to[i] = from[from.length - 1 - i];
-  return out;
-}
-function playTape(b: AudioBuffer) {
-  void audioCtx!.resume();
-  const s = audioCtx!.createBufferSource();
-  s.buffer = b;
-  const g = audioCtx!.createGain();
-  g.gain.value = 1.6;
-  s.connect(g).connect(audioCtx!.destination);
-  s.start();
-}
-
-export function ReverseBody({ view, g, me, tv, act }: BodyProps<ReverseView>) {
+export function ReverseBody({ view, g, me, tv, act, conn }: BodyProps<ReverseView>) {
   const mine = g.performer === me;
-  const tape = useTape();
-  const [model, setModel] = useState<AudioBuffer | null>(null); // hláška pozpátku
-  const [copy, setCopy] = useState<AudioBuffer | null>(null); // moje napodobenina otočená zpátky
+  const mic = useMic();
+  const [model, setModel] = useState<Float32Array | null>(null); // hláška pozpátku
+  const [copy, setCopy] = useState<Float32Array | null>(null); // moje napodobenina otočená zpátky
+  const [tape, setTape] = useState<Float32Array | null>(null); // co přišlo ze serveru, slyší to všichni stejně
+  const [sound, setSound] = useState<"idle" | "on" | "blocked">("idle");
+  const { index, stage, playAt } = g;
+
   useEffect(() => {
     setModel(null);
     setCopy(null);
-  }, [g.index]);
-  const recBtn = (label: string, done: (b: AudioBuffer) => void) => (
-    <button data-quiet className={`btn wide big-btn ${tape.state === "rec" ? "recording" : "primary"}`} disabled={tape.state === "busy"} onClick={() => (tape.state === "rec" ? tape.stop() : void tape.start(done))}>
-      {tape.state === "rec" ? "⏹ Hotovo" : label}
+    setTape(null);
+    setSound("idle");
+    return stopTape;
+  }, [index]);
+  useEffect(() => onTape((m) => m.n === index && setTape(unpack(m.d))), [index]);
+  // Kdo se připojil později nebo obnovil stránku, řekne si o nahrávku sám.
+  const missing = g.tape && !tape;
+  useEffect(() => {
+    if (!missing) return;
+    const id = window.setInterval(() => conn.send({ t: "tape" }), 1500);
+    return () => window.clearInterval(id);
+  }, [missing, conn.send]);
+
+  const listen = async (s: Float32Array) => setSound((await play(s, () => setSound("idle"))) ? "on" : "blocked");
+  const auto = g.everyone || tv || isHostAudio();
+  useEffect(() => {
+    if (!tape || !playAt || stage !== "play" || !auto) return;
+    const wait = playAt - conn.now();
+    if (wait < -4000) return; // dávno odehráno, kdo přišel pozdě, má tlačítko
+    const id = window.setTimeout(() => void listen(tape), Math.max(0, wait));
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tape, playAt, stage, auto]);
+
+  const recBtn = (label: string, done: (s: Float32Array) => void) => (
+    <button data-quiet className={`btn wide big-btn ${mic.state === "rec" ? "recording" : "primary"}`} disabled={mic.state === "busy" || mic.state === "wait"} onClick={() => (mic.state === "rec" ? mic.stop() : void mic.start(done))}>
+      {mic.state === "rec" ? "⏹ Hotovo" : mic.state === "wait" ? "Povol mikrofon…" : label}
     </button>
   );
   return (
     <>
-      {g.stage === "record" && !mine && (
+      {stage === "record" && !mine && (
         <Hero icon={person(view, g.performer)?.avatar} title={`${nameOf(view, g.performer)} trénuje řeč pozpátku`}>
-          Za chvíli uslyšíte něco, co měla být hláška.
+          Za chvíli se vám nahrávka sama pustí. Zapněte si zvuk.
         </Hero>
       )}
-      {g.stage === "record" && mine && (
+      {stage === "record" && mine && (
         <>
           <div className="gcard">
             <span>Tvoje hláška (neříkej ji ostatním)</span>
@@ -608,57 +582,72 @@ export function ReverseBody({ view, g, me, tv, act }: BodyProps<ReverseView>) {
           </div>
           <ol className="steps">
             <li className={model ? "done" : "now"}>
-              <span>Šeptem ji nahraj normálně</span>
-              {!model && recBtn("🎙️ Nahrát hlášku", (b) => setModel(flip(b)))}
+              <span>Potichu ji nahraj normálně</span>
+              {!model && recBtn("🎙️ Nahrát hlášku", (s) => setModel(flip(s)))}
             </li>
             <li className={!model ? "" : copy ? "done" : "now"}>
               <span>Poslechni si ji pozpátku a napodob, co slyšíš</span>
               {model && (
                 <>
-                  <button data-quiet className="btn wide" onClick={() => playTape(model)}>
+                  <button data-quiet className="btn wide" disabled={mic.state === "rec"} onClick={() => void listen(model)}>
                     🔁 Pustit pozpátku
                   </button>
-                  {recBtn(copy ? "🎙️ Zkusit znovu" : "🎙️ Nahrát napodobeninu", (b) => setCopy(flip(b)))}
+                  {recBtn(copy ? "🎙️ Zkusit znovu" : "🎙️ Nahrát napodobeninu", (s) => setCopy(flip(s)))}
                 </>
               )}
             </li>
             <li className={copy ? "now" : ""}>
-              <span>Pusť výsledek ostatním</span>
+              <span>Poslechni si výsledek a pošli ho ostatním</span>
               {copy && (
-                <button
-                  data-quiet
-                  className="btn primary wide big-btn"
-                  onClick={() => {
-                    playTape(copy);
-                    act("ready");
-                  }}
-                >
-                  🔊 Přehrát všem
-                </button>
+                <>
+                  <button data-quiet className="btn wide" disabled={mic.state === "rec"} onClick={() => void listen(copy)}>
+                    👂 Poslechnout jen sobě
+                  </button>
+                  <button
+                    data-quiet
+                    className="btn primary wide big-btn"
+                    disabled={mic.state !== "idle"}
+                    onClick={() => {
+                      stopTape();
+                      conn.send({ t: "tape", d: pack(copy) });
+                      act("ready");
+                    }}
+                  >
+                    🔊 Přehrát všem
+                  </button>
+                </>
               )}
             </li>
           </ol>
-          {tape.error && (
+          {mic.error && (
             <div className="banner">
-              {tape.error}
-              <button className="btn small" onClick={() => act("ready")}>
-                Dál
-              </button>
+              {mic.error.text}
+              {mic.error.noMic && (
+                <button className="btn small" onClick={() => act("ready")}>
+                  Řeknu to nahlas
+                </button>
+              )}
             </div>
           )}
         </>
       )}
-      {g.stage !== "record" && (
+      {stage !== "record" && (
         <>
-          <Hero icon={person(view, g.performer)?.avatar} title={g.stage === "reveal" ? (g.phrase ?? "") : "Co to mělo být?"}>
-            {g.stage === "play" && mine && "Pouštěj to klidně znovu."}
+          <Hero icon={person(view, g.performer)?.avatar} title={stage === "reveal" ? (g.phrase ?? "") : "Co to mělo být?"}>
+            {stage === "play" && !g.tape && `${nameOf(view, g.performer)} to říká nahlas, poslouchejte.`}
           </Hero>
-          {mine && copy && (
-            <button data-quiet className="btn primary wide big-btn" onClick={() => playTape(copy)}>
-              🔊 Pustit znovu
+          {g.tape && !tv && (
+            <button data-quiet className={`btn wide big-btn ${sound === "blocked" ? "recording" : "primary"}`} disabled={!tape} onClick={() => tape && void listen(tape)}>
+              {!tape ? "Stahuju nahrávku…" : sound === "on" ? "🔊 Hraje…" : sound === "blocked" ? "🔇 Klepni a poslechni si to" : "🔊 Poslechnout znovu"}
             </button>
           )}
-          {g.options && g.stage === "play" && (
+          {g.tape && stage === "play" && !tv && (mine || view.me?.isMaster) && (
+            <button data-quiet className="btn wide" onClick={() => act("replay")}>
+              📢 Pustit znovu všem naráz
+            </button>
+          )}
+          {tv && g.tape && <p className="center">{sound === "blocked" ? "Klikni kamkoli, ať může hrát zvuk" : sound === "on" ? "🔊 Poslouchejte!" : "Nahrávku máte i v telefonu"}</p>}
+          {g.options && stage === "play" && (
             <div className="guess-list">
               {g.options.map((o) => (
                 <button key={o} className={`btn wide ${g.mine === o ? "on" : ""}`} disabled={mine || tv || !g.inGame} onClick={() => act("answer", undefined, o)}>
@@ -667,7 +656,9 @@ export function ReverseBody({ view, g, me, tv, act }: BodyProps<ReverseView>) {
               ))}
             </div>
           )}
+          {stage === "play" && <Crew view={view} ids={view.players.filter((p) => p.role === "player" && p.connected && p.id !== g.performer).map((p) => p.id)} done={g.doneIds} />}
           {g.answers && <Rows view={view} me={me} rows={Object.entries(g.answers).map(([id, a]) => ({ id, note: a, icon: a === g.phrase ? "✅" : "❌", pts: g.lastPoints?.[id] ?? 0 }))} />}
+          {stage === "reveal" && !Object.keys(g.answers ?? {}).length && <p className="center muted">Nikdo netipoval.</p>}
         </>
       )}
     </>

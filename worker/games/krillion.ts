@@ -82,77 +82,62 @@ export function cleanKrillionSettings(input: Partial<KrillionSettings> | undefin
 
 // ---------- Zadání vygenerovaná z našich dat ----------
 
-export const GENRES: Record<string, string> = {
-  Action: "akční",
-  Adventure: "dobrodružné",
-  Comedy: "komedie",
-  Drama: "drama",
-  Fantasy: "fantasy",
-  Horror: "horor",
-  Mystery: "mysteriózní",
-  Psychological: "psychologické",
-  Romance: "romantické",
-  "Sci-Fi": "sci-fi",
-  "Slice of Life": "slice of life (ze života)",
-  Sports: "sportovní",
-  Supernatural: "s nadpřirozenem",
-  Thriller: "thriller",
-  Ecchi: "ecchi",
-  Mecha: "s mechy",
-};
+/** Žánry z AniListu, které jdou použít v zadání. */
+export const GENRES: string[] = ["Action", "Adventure", "Comedy", "Drama", "Fantasy", "Horror", "Mystery", "Psychological", "Romance", "Sci-Fi", "Slice of Life", "Sports", "Supernatural", "Thriller", "Ecchi", "Mecha"];
 
+/** Štítek z AniListu -> pokračování věty „Anime …“. */
 export const TAGS: Record<string, string> = {
-  School: "které se odehrává ve škole",
-  Swordplay: "kde se bojuje meči",
-  Demons: "s démony",
-  Revenge: "o pomstě",
-  Survival: "o boji o přežití",
-  Military: "s armádou",
-  Isekai: "isekai (přenesení do jiného světa)",
-  Guns: "se střelnými zbraněmi",
-  Dystopian: "z dystopie",
-  "Post-Apocalyptic": "z postapokalyptického světa",
-  "Video Games": "o videohrách",
-  Gods: "s bohy",
-  Detective: "s detektivem",
-  Assassins: "se zabijáky",
-  "Death Game": "se smrtící hrou",
-  Vampire: "s upíry",
-  Kaiju: "s obřími monstry (kaiju)",
-  Aliens: "s mimozemšťany",
-  Robots: "s roboty",
-  "Female Harem": "s harémem",
-  "Love Triangle": "s milostným trojúhelníkem",
-  Tsundere: "s tsundere postavou",
-  Kuudere: "s kuudere postavou",
-  Yandere: "s yandere postavou",
-  Orphan: "kde je hlavní postava sirotek",
-  "Anti-Hero": "s antihrdinou",
-  Gore: "kde teče hodně krve",
-  "Super Power": "se superschopnostmi",
-  Magic: "s magií",
-  "Female Protagonist": "s hlavní hrdinkou",
-  Curses: "s kletbami",
-  Mythology: "s mytologií",
-  Travel: "o cestování",
-  Bullying: "se šikanou",
-  War: "o válce",
-  Crime: "o zločinu",
-  "Battle Royale": "typu battle royale",
-  "Otaku Culture": "o otaku kultuře",
-  Teacher: "kde je důležitý učitel",
-  "Body Horror": "s body hororem",
-  "Found Family": "o nalezené rodině",
-  Politics: "s politikou",
-  Medieval: "ve středověku",
-  "Time Manipulation": "s manipulací času",
-  "Time Skip": "s časovým skokem",
-  Pirates: "s piráty",
-  Ninja: "s ninji",
-  Samurai: "se samuraji",
-  Zombie: "se zombie",
-  Idol: "o idolech",
-  Cooking: "o vaření",
+  School: "set in a school",
+  Swordplay: "with sword fights",
+  Demons: "with demons",
+  Revenge: "about revenge",
+  Survival: "about survival",
+  Military: "with the military",
+  Isekai: "with isekai (another world)",
+  Guns: "with guns",
+  Dystopian: "set in a dystopia",
+  "Post-Apocalyptic": "set after the apocalypse",
+  "Video Games": "about video games",
+  Gods: "with gods",
+  Detective: "with a detective",
+  Assassins: "with assassins",
+  "Death Game": "with a death game",
+  Vampire: "with vampires",
+  Kaiju: "with kaiju",
+  Aliens: "with aliens",
+  Robots: "with robots",
+  "Female Harem": "with a harem",
+  "Love Triangle": "with a love triangle",
+  Tsundere: "with a tsundere",
+  Kuudere: "with a kuudere",
+  Yandere: "with a yandere",
+  Orphan: "where the main character is an orphan",
+  "Anti-Hero": "with an anti-hero",
+  Gore: "with a lot of gore",
+  "Super Power": "with superpowers",
+  Magic: "with magic",
+  "Female Protagonist": "with a female main character",
+  Curses: "with curses",
+  Mythology: "with mythology",
+  Travel: "about traveling",
+  Bullying: "with bullying",
+  War: "about war",
+  Crime: "about crime",
+  "Battle Royale": "with a battle royale",
+  "Otaku Culture": "about otaku culture",
+  Teacher: "where a teacher matters",
+  "Body Horror": "with body horror",
+  "Found Family": "about found family",
+  Politics: "with politics",
+  Medieval: "set in medieval times",
+  "Time Manipulation": "with time manipulation",
+  "Time Skip": "with a time skip",
+  Pirates: "with pirates",
+  Ninja: "with ninjas",
+  Samurai: "with samurai",
+  Zombie: "with zombies",
+  Idol: "about idols",
+  Cooking: "about cooking",
 };
 
 export const shortStudio = (st: string) => st.replace(/^Studio /i, "");
@@ -182,30 +167,30 @@ function fits(r: Rule, a: Anime): boolean {
   }
 }
 
-export const FORMAT_CZ: Record<string, string> = {
-  TV: "seriál",
-  TV_SHORT: "krátký seriál",
-  MOVIE: "film",
-  ONA: "ONA (vyšlo na webu)",
+export const FORMATS: Record<string, string> = {
+  TV: "TV series",
+  TV_SHORT: "TV short",
+  MOVIE: "Movie",
+  ONA: "ONA (web release)",
   OVA: "OVA",
-  SPECIAL: "speciál",
-  MUSIC: "hudební klip",
+  SPECIAL: "Special",
+  MUSIC: "Music video",
 };
 
-export const SOURCE_CZ: Record<string, string> = {
-  MANGA: "podle mangy",
-  LIGHT_NOVEL: "podle light novely",
-  NOVEL: "podle románu",
-  WEB_NOVEL: "podle web novely",
-  VISUAL_NOVEL: "podle visual novely",
-  VIDEO_GAME: "podle hry",
-  GAME: "podle hry",
-  ORIGINAL: "originální, bez předlohy",
-  DOUJINSHI: "podle doujinshi",
-  COMIC: "podle komiksu",
-  LIVE_ACTION: "podle hraného filmu",
-  MULTIMEDIA_PROJECT: "z multimediálního projektu",
-  PICTURE_BOOK: "podle obrázkové knížky",
+export const SOURCES: Record<string, string> = {
+  MANGA: "Manga",
+  LIGHT_NOVEL: "Light novel",
+  NOVEL: "Novel",
+  WEB_NOVEL: "Web novel",
+  VISUAL_NOVEL: "Visual novel",
+  VIDEO_GAME: "Video game",
+  GAME: "Video game",
+  ORIGINAL: "Original (no source)",
+  DOUJINSHI: "Doujinshi",
+  COMIC: "Comic",
+  LIVE_ACTION: "Live action",
+  MULTIMEDIA_PROJECT: "Multimedia project",
+  PICTURE_BOOK: "Picture book",
 };
 
 export function dilu(n: number) {
@@ -213,12 +198,6 @@ export function dilu(n: number) {
   if (n >= 2 && n <= 4) return `${n} díly`;
   return `${n} dílů`;
 }
-
-const czGenres = (a: Anime) =>
-  a.genres
-    .slice(0, 4)
-    .map((g) => GENRES[g]?.replace(/ \(.*\)$/, "") ?? g)
-    .join(", ");
 
 /** Lidsky čitelný důvod, proč anime nesplňuje zadání (podle dat z AniListu). */
 function whyNot(r: Rule | undefined, a: Anime): string {
@@ -230,18 +209,18 @@ function whyNot(r: Rule | undefined, a: Anime): string {
         ? `${n} je od studia ${a.studios.map(shortStudio).join(" a ")}, ne od ${shortStudio(r.v)}.`
         : `U ${n} AniList neuvádí studio ${shortStudio(r.v)}.`;
     case "genre":
-      return `${n} podle AniListu není ${GENRES[r.v]?.replace(/ \(.*\)$/, "") ?? r.v}.${a.genres.length ? ` Žánry má: ${czGenres(a)}.` : ""}`;
+      return `${n} nemá na AniListu žánr ${r.v}.${a.genres.length ? ` Má: ${a.genres.slice(0, 4).join(", ")}.` : ""}`;
     case "tag":
-      return `Podle AniListu ${n} není anime ${TAGS[r.v] ?? r.v}.`;
+      return `${n} nemá na AniListu štítek ${r.v}.`;
     case "year":
       return a.year ? `${n} vyšlo v roce ${a.year}.` : `U ${n} neznáme rok vydání.`;
     case "format":
-      return `${n} není ${FORMAT_CZ[r.v] ?? r.v}, je to ${FORMAT_CZ[a.format ?? ""] ?? a.format ?? "něco jiného"}.`;
+      return `${n} nemá formát ${FORMATS[r.v] ?? r.v}, ale ${FORMATS[a.format ?? ""] ?? a.format ?? "jiný"}.`;
     case "episodes":
       if (a.format === "MOVIE") return `${n} je film, ne seriál.`;
       return a.episodes ? `${n} má ${dilu(a.episodes)}.` : `U ${n} neznáme počet dílů.`;
     case "source":
-      return `${n} je ${SOURCE_CZ[a.source ?? ""] ?? "podle jiné předlohy"}.`;
+      return `${n} má jinou předlohu: ${SOURCES[a.source ?? ""] ?? "neznámá"}.`;
     case "score":
       return a.score ? `${n} má na AniListu ${a.score} %.` : `${n} nemá na AniListu hodnocení.`;
     case "person":
@@ -259,28 +238,28 @@ function promptCandidates(): Prompt[] {
 
   const studios = new Map<string, number>();
   for (const a of all) for (const st of a.studios) studios.set(st, (studios.get(st) ?? 0) + 1);
-  for (const [st, n] of studios) if (n >= 4) add(`Anime od studia ${shortStudio(st)}`, { t: "studio", v: st });
+  for (const [st, n] of studios) if (n >= 4) add(`Anime by ${shortStudio(st)}`, { t: "studio", v: st });
 
-  for (const [g, cz] of Object.entries(GENRES)) add(`Anime, které je ${cz}`, { t: "genre", v: g });
-  for (const [t, cz] of Object.entries(TAGS)) add(`Anime ${cz}`, { t: "tag", v: t });
+  for (const g of GENRES) add(`${g} anime`, { t: "genre", v: g });
+  for (const [t, text] of Object.entries(TAGS)) add(`Anime ${text}`, { t: "tag", v: t });
 
-  add("Anime, které vyšlo před rokem 2010", { t: "year", max: 2009 });
-  add("Anime z let 2010–2014", { t: "year", min: 2010, max: 2014 });
-  add("Anime z let 2015–2018", { t: "year", min: 2015, max: 2018 });
-  add("Anime z let 2019–2021", { t: "year", min: 2019, max: 2021 });
-  for (const y of [2022, 2023, 2024]) add(`Anime z roku ${y}`, { t: "year", min: y, max: y });
-  add("Anime z roku 2025 nebo novější", { t: "year", min: 2025 });
+  add("Anime released before 2010", { t: "year", max: 2009 });
+  add("Anime from 2010–2014", { t: "year", min: 2010, max: 2014 });
+  add("Anime from 2015–2018", { t: "year", min: 2015, max: 2018 });
+  add("Anime from 2019–2021", { t: "year", min: 2019, max: 2021 });
+  for (const y of [2022, 2023, 2024]) add(`Anime from ${y}`, { t: "year", min: y, max: y });
+  add("Anime from 2025 or newer", { t: "year", min: 2025 });
 
-  add("Anime film", { t: "format", v: "MOVIE" });
-  add("Anime, které vyšlo jako ONA (na webu, Netflixu…)", { t: "format", v: "ONA" });
-  add("Anime s víc než 40 díly", { t: "episodes", gt: 40 });
-  add("Anime, které má nejvýš 12 dílů", { t: "episodes", le: 12 });
-  add("Anime podle light novely", { t: "source", v: ["LIGHT_NOVEL"] });
-  add("Anime bez předlohy (originální)", { t: "source", v: ["ORIGINAL"] });
-  add("Anime podle hry nebo visual novely", { t: "source", v: ["VIDEO_GAME", "VISUAL_NOVEL"] });
-  add("Anime s hodnocením aspoň 85 % na AniListu", { t: "score", ge: 85 });
-  add("Anime s hodnocením pod 70 % na AniListu", { t: "score", lt: 70 });
-  for (const p of dataset.people) add(`Anime, které má v listu ${p}`, { t: "person", v: p });
+  add("Anime movie", { t: "format", v: "MOVIE" });
+  add("Anime released as an ONA (web, Netflix…)", { t: "format", v: "ONA" });
+  add("Anime with more than 40 episodes", { t: "episodes", gt: 40 });
+  add("Anime with 12 episodes or fewer", { t: "episodes", le: 12 });
+  add("Anime based on a light novel", { t: "source", v: ["LIGHT_NOVEL"] });
+  add("Original anime (no source material)", { t: "source", v: ["ORIGINAL"] });
+  add("Anime based on a game or visual novel", { t: "source", v: ["VIDEO_GAME", "VISUAL_NOVEL"] });
+  add("Anime rated 85% or more on AniList", { t: "score", ge: 85 });
+  add("Anime rated under 70% on AniList", { t: "score", lt: 70 });
+  for (const p of dataset.people) add(`Anime on ${p}'s list`, { t: "person", v: p });
 
   return out;
 }

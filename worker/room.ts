@@ -2,6 +2,7 @@
 // všech hráčů a sám se smaže, když všichni odejdou.
 import { DurableObject } from "cloudflare:workers";
 import {
+  TAPE_MAX,
   AVATARS,
   MAX_PLAYERS,
   REACTIONS,
@@ -27,6 +28,7 @@ import { cleanEmojiSettings, emojiCompose, emojiReroll, startEmoji } from "./gam
 import { cleanRevealSettings, startReveal } from "./games/reveal";
 import { isParty, isPartyKind, partyAct, partyNext, partyOnDeadline, partyPresence, partyShift, partySkip, partyStart, type PartyCtx } from "./games/party";
 import { ink } from "./games/draw";
+import { takeTape } from "./games/voices";
 import { dataset } from "./data";
 import {
   gameAccept,
@@ -70,6 +72,7 @@ interface Player {
   joinedAt: number;
   list?: string | null;
   wish?: GameKind | null;
+  sound?: boolean; // jen obrazovka: už na ni někdo klepl, takže smí hrát
 }
 
 interface RoomState {
@@ -141,6 +144,12 @@ export class Room extends DurableObject<Env> {
     );
   }
 
+  /** Poslední nahrávka z Pozpátku. S parametrem ji uloží. */
+  private tape(d?: string): string | null {
+    if (d !== undefined) this.ctx.storage.sql.exec("INSERT INTO kv (k, v) VALUES ('tape', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", d);
+    return d ?? this.ctx.storage.sql.exec<{ v: string }>("SELECT v FROM kv WHERE k = 'tape'").toArray()[0]?.v ?? null;
+  }
+
   private get cleanupMs() {
     return Number(this.env.CLEANUP_MS ?? 15 * 60_000);
   }
@@ -207,7 +216,8 @@ export class Room extends DurableObject<Env> {
   }
 
   async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer) {
-    if (typeof raw !== "string" || raw.length > 4096) return;
+    // Velká smí být jen nahrávka z Pozpátku.
+    if (typeof raw !== "string" || raw.length > (raw.startsWith('{"t":"tape"') ? TAPE_MAX + 100 : 4096)) return;
     let msg: ClientMsg;
     try {
       msg = JSON.parse(raw);
@@ -371,6 +381,7 @@ export class Room extends DurableObject<Env> {
     }
 
     ws.serializeAttachment({ playerId: player.id } satisfies Attachment);
+    if (player.role === "screen") player.sound = false;
     s.emptySince = null;
     if (player.id === s.masterId) s.masterAwaySince = null;
     this.refreshTeams();
@@ -596,6 +607,25 @@ export class Room extends DurableObject<Env> {
         else if (!msg.end) for (const w of this.openSockets()) if (w !== ws || out.all) this.sendTo(w, { t: "ink", ...out });
         if (msg.end || msg.op) this.save();
         return;
+      }
+      case "sound": {
+        if (player.role !== "screen" || player.sound === !!msg.ok) return;
+        player.sound = !!msg.ok;
+        break;
+      }
+      case "tape": {
+        // Nahrávka je moc velká na stav místnosti, má vlastní řádek a posílá se jen jednou.
+        const g = s.game;
+        if (g?.kind !== "reverse") return;
+        if (msg.d === undefined) {
+          const d = g.tape ? this.tape() : null;
+          if (d) this.sendTo(ws, { t: "tape", n: g.index, d });
+          return;
+        }
+        if (s.paused || typeof msg.d !== "string" || msg.d.length > TAPE_MAX || !/^[A-Za-z0-9+/]+=*$/.test(msg.d) || !takeTape(g, player.id)) return;
+        this.tape(msg.d);
+        for (const w of this.openSockets()) this.sendTo(w, { t: "tape", n: g.index, d: msg.d });
+        break;
       }
       case "react": {
         // Reakce se nikam neukládá, jen proletí všem přes obrazovku.
@@ -888,12 +918,13 @@ export class Room extends DurableObject<Env> {
       }));
 
     const nameOf = (id: string) => s.players[id]?.name ?? "?";
+    // Obrazovka, na kterou nikdo neklepl, je němá. Pak hraje radši telefon mastera.
+    const tvSound = Object.values(s.players).some((p) => p.role === "screen" && p.sound && connected.has(p.id));
     let isAudioDevice = false;
     if (s.game) {
       const mode = gameAudioMode(s.game);
-      const screenOnline = Object.values(s.players).some((p) => p.role === "screen" && connected.has(p.id));
       if (mode === "all") isAudioDevice = true;
-      else if (mode === "host") isAudioDevice = screenOnline ? viewer?.role === "screen" : isMaster;
+      else if (mode === "host") isAudioDevice = tvSound ? viewer?.role === "screen" : isMaster;
     }
     const game = s.game
       ? gameView(s.game, {
@@ -919,6 +950,7 @@ export class Room extends DurableObject<Env> {
       masterAwaySince: s.masterAwaySince,
       claimAfterMs: this.claimMs,
       masterPlays: s.masterPlays,
+      tvSound,
       players,
       teamSize: s.teamSize,
       teams: s.teams,

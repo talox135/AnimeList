@@ -8,8 +8,10 @@ import { useTicker, type RoomConn } from "../net";
 const person = (view: RoomView, id: string | null) => view.players.find((p) => p.id === id);
 
 export const playerStandings = (view: RoomView, scores: Record<string, number>) =>
-  Object.entries(scores)
-    .map(([id, score]) => ({ name: person(view, id)?.name ?? "?", avatar: person(view, id)?.avatar ?? "❔", score }))
+  // I ten, kdo nezískal nic, patří do výsledků.
+  view.players
+    .filter((p) => p.role === "player" && (p.id in scores || (p.connected && (view.masterPlays || !p.isMaster))))
+    .map((p) => ({ name: p.name, avatar: p.avatar, score: scores[p.id] ?? 0 }))
     .sort((a, b) => b.score - a.score);
 
 /** Zvuky a otřesy podle událostí v boji. */
@@ -72,7 +74,7 @@ function Control({ c, send, off }: { c: MechaControl; send: (v?: number | boolea
       {c.type === "toggle" && (
         <button data-quiet className={`ctl-switch ${c.value ? "on" : ""}`} disabled={off} aria-pressed={c.value} onClick={() => send(!c.value)}>
           <i />
-          <span>{c.value ? "zapnuto" : "vypnuto"}</span>
+          <span>{c.value ? "ON" : "OFF"}</span>
         </button>
       )}
       {c.type === "dial" && (

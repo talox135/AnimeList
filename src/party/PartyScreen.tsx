@@ -78,7 +78,7 @@ function TvFit({ cls, children }: { cls: string; children: ReactNode }) {
     const el = box.current!;
     const fit = () => {
       const top = el.parentElement!.getBoundingClientRect().top + window.scrollY;
-      setScale(Math.max(0.7, Math.min((window.innerWidth * 0.87) / 720, (window.innerHeight - top - 16) / el.offsetHeight)));
+      setScale(Math.max(0.7, Math.min((window.innerWidth * 0.87) / 720, (window.innerHeight - top - 34) / el.offsetHeight)));
     };
     fit();
     const ro = new ResizeObserver(fit);

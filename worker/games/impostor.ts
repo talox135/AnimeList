@@ -3,7 +3,6 @@
 import type { Anime, AnimeCharacter } from "../../shared/anime";
 import { DEFAULT_IMPOSTOR, type ImpostorSettings, type ImpostorView, type SecretCard } from "../../shared/protocol";
 import { dataset, isSameFranchise } from "../data";
-import { GENRES } from "./krillion";
 import { clampInt, give, shuffle, type ActMsg, type ActResult, type PartyBase, type PartyCtx, type PartyViewCtx } from "./partykit";
 
 const SECRET_MS = 40_000;
@@ -118,10 +117,10 @@ function begin(s: ImpostorState, ctx: PartyCtx) {
   const similar = all.filter((b) => !isSameFranchise(a, b)).sort((x, y) => overlap(a, y) - overlap(a, x));
   const label = (x: Anime) => card(x, s.subject).title;
   // Nápověda je jen vodítko: žánr, aby impostor nebyl úplně ztracený.
-  const g = a.genres.map((x) => GENRES[x]?.replace(/ \(.*\)$/, "")).filter(Boolean).slice(0, 2);
+  const g = a.genres.slice(0, 2);
   s.topic = {
     ...card(a, s.subject),
-    hint: s.subject === "character" ? `Postava z anime (${g.join(", ")})` : g.join(", "),
+    hint: s.subject === "character" ? `Character, ${g.join(" / ")} anime` : `${g.join(" / ")} anime`,
     options: shuffle([label(a), ...similar.slice(0, 5).map(label)]),
   };
   s.twin = s.settings.mode === "twin" && similar.length ? card(similar[Math.floor(Math.random() * Math.min(3, similar.length))], s.subject) : null;

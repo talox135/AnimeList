@@ -61,11 +61,12 @@ npm run sim
 
 Dalších 19 her (Na čele, Zakázaná slova, Jedno slovo, Kreslení, Kontakt, Na stejné vlně, Bomba, Pět věcí, Dvě duše, Hluchá pošta, Pozpátku, Dokonči hlášku, Pravda nebo lež, Žebříček, Anime milionář, Riskuj, Máte padáka, Souboj týmů, Kolo štěstí) stojí na společném základu:
 
+- **Jazyk:** ovládání a pravidla jsou česky, herní obsah (hlášky, karty, témata, otázky, žánry) anglicky nebo v originále.
 - **Texty** (zakázaná slova, hlášky, témata, škály) jsou v `worker/content.ts`. Stačí připsat řádek.
 - **Otázky** do Milionáře, Riskuj a Padáka se skládají samy z datasetu ve `worker/questions.ts`, takže s novým anime listem přibydou i otázky.
 - **Pravidla** jsou ve `worker/games/{stage,draw,match,bomb,trivia,shows,boards,voices}.ts`, pomocné funkce v `partykit.ts`, seznam her v `party.ts`.
 - **Obrazovky** jsou v `src/party/` (`talk.tsx`, `shows.tsx`, rám `PartyScreen.tsx`). Na TV běží stejná obrazovka, jen se sama zvětší.
-- **Pozpátku** potřebuje mikrofon v telefonu. Nahrávka zůstává jen v tom telefonu, na server se neposílá.
+- **Pozpátku** potřebuje mikrofon v telefonu. Nahrávka (mono 16 kHz, nejvýš 6 s) se pošle do místnosti zprávou `tape`, všem se pustí naráz a s místností se smaže.
 
 ## Emoji kvíz: vlastní sady
 

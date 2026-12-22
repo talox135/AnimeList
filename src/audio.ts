@@ -29,6 +29,10 @@ function media(): HTMLVideoElement {
 export function isAudioUnlocked() {
   return unlocked;
 }
+export function onAudioUnlock(f: () => void) {
+  listeners.add(f);
+  return () => void listeners.delete(f);
+}
 
 /** Zavolat z klepnutí (gesta). Odemkne přehrávání zvuku na celý zbytek večera. */
 export function unlockAudio() {

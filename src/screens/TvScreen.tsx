@@ -16,7 +16,8 @@ import { TvImpostor } from "./ImpostorScreen";
 import { TvCase } from "./CaseScreen";
 import { PartyScreen, isPartyView } from "../party/PartyScreen";
 import { Lanterns, Sky } from "../components/Sky";
-import { isAudioUnlocked, unlockAudio, useOpeningAudio } from "../audio";
+import { isAudioUnlocked, onAudioUnlock, unlockAudio, useOpeningAudio } from "../audio";
+import { useEffect, useState } from "react";
 
 export function TvScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
   const players = view.players.filter((p) => p.role === "player");
@@ -27,6 +28,15 @@ export function TvScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
   const krillion = view.game?.kind === "krillion" && view.phase === "game" ? (view.game as KrillionView) : null;
   const emoji = view.game?.kind === "emoji" && view.phase === "game" ? (view.game as EmojiView) : null;
   const reveal = view.game?.kind === "reveal" && view.phase === "game" ? (view.game as RevealView) : null;
+
+  // Prohlížeč na TV nepustí zvuk, dokud na něj někdo jednou neklepne. Místnost to musí vědět,
+  // jinak by čekala na zvuk z TV a neslyšel by nikdo nic.
+  const [canPlay, setCanPlay] = useState(isAudioUnlocked());
+  useEffect(() => onAudioUnlock(() => setCanPlay(isAudioUnlocked())), []);
+  const online = conn.status === "open";
+  useEffect(() => {
+    if (online && view.tvSound !== canPlay) conn.send({ t: "sound", ok: canPlay });
+  }, [online, canPlay, view.tvSound, conn.send]);
 
   const game = view.phase === "game" ? view.game : null;
   const lobby = !game;
@@ -49,6 +59,11 @@ export function TvScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
       {game?.kind === "impostor" && <TvImpostor view={view} g={game} conn={conn} />}
       {game?.kind === "case" && <TvCase view={view} g={game} conn={conn} />}
 
+      {!canPlay && !opening && (
+        <button className="tap-sound" onClick={unlockAudio}>
+          🔊 Klikni sem, ať může TV hrát zvuk
+        </button>
+      )}
       {lobby && (
         <div className="tv-lobby">
           <Lanterns n={11} />

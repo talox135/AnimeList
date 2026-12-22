@@ -1,6 +1,6 @@
 # Poznámky pro vývoj
 
-- UI i texty jsou česky. Primárně mobil, TV režim na `/tv/KÓD`.
+- Ovládání, pravidla a hlášení jsou česky, herní obsah (hlášky, karty, zadání, otázky, žánry, názvy ovladačů) anglicky nebo v originále. Primárně mobil, TV režim na `/tv/KÓD`.
 - Projekt používá **Wrangler** (`wrangler.jsonc`) + čistý Vite build do `dist/`. Nasazuje se přes Cloudflare Workers Builds (`npm run build`, `npx wrangler deploy`). Nepřidávat `cloudflare.config.ts`, ani `@cloudflare/vite-plugin` 2.x (ten Wrangler konfiguraci nečte).
 - Server je autoritativní: správné odpovědi a skryté informace posílá `Room.viewFor()` jen tomu, kdo je smí vidět.
 - Stav místnosti se ukládá jako JSON do SQLite tabulky `kv` po každé změně (`save()`), po hibernaci se načte v konstruktoru.
@@ -12,3 +12,4 @@
 - Po změně serveru spustit `npm run sim` proti `wrangler dev` (viz README).
 - Hry ze stavebnice (`PartyKind` v protokolu): pravidla jako `PartyModule` (`worker/games/partykit.ts`), registrace v `worker/games/party.ts` (STARTERS + MODULES), tělo obrazovky v `src/party/` a zápis do `BODY` v `PartyScreen.tsx`, položka v `src/games.tsx` (`auto` = paleta odvozená z barvy, `settings` = formulář se složí sám). Texty jsou ve `worker/content.ts`.
 - `game.reveal` musí každou hru dovést k `reveal`, aby master mohl vždycky skončit (hlídá to simulace „dojde do konce“).
+- Zvuk: společné zvuky hraje obrazovka, jen když na ni někdo klepl (`view.tvSound`), jinak telefon mastera. Nahrávky z Pozpátku (`src/tape.ts`) chodí zprávou `tape` mimo stav místnosti.

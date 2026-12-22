@@ -68,7 +68,13 @@ export function TriviaBody({ view, g, me, tv, act }: BodyProps<TriviaView>) {
       {over && (
         <>
           {g.note && <div className="note-line">{g.note}</div>}
-          <Rows view={view} me={me} rows={gained(g).map((r) => ({ ...r, note: g.options ? undefined : `tip ${g.answers?.[r.id]}.` }))} />
+          <Rows view={view} me={me} rows={
+              g.options
+                ? gained(g)
+                : Object.entries(g.answers ?? {})
+                    .map(([id, n]) => ({ id, note: `tip ${n}. místo`, pts: g.lastPoints?.[id] ?? 0 }))
+                    .sort((a, b) => b.pts - a.pts)
+            } />
         </>
       )}
     </>

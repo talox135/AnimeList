@@ -10,16 +10,16 @@ interface Question {
 
 // Pár testovacích otázek. Pravá odpověď je vždy první, server je při startu zamíchá.
 const SAMPLE: { prompt: string; options: [string, string, string, string] }[] = [
-  { prompt: "Jak se jmenuje kapitán Slaměných klobouků?", options: ["Monkey D. Luffy", "Roronoa Zoro", "Portgas D. Ace", "Trafalgar Law"] },
-  { prompt: "Které studio animovalo Jujutsu Kaisen?", options: ["MAPPA", "ufotable", "Wit Studio", "Bones"] },
-  { prompt: "Jak se jmenuje démon zapečetěný v Narutovi?", options: ["Kurama", "Shukaku", "Gyuki", "Matatabi"] },
-  { prompt: "Kolik Dragon Ballů je potřeba k přivolání Shenlonga?", options: ["7", "5", "9", "12"] },
-  { prompt: "Který shinigami upustil Death Note do lidského světa?", options: ["Ryuk", "Rem", "Sidoh", "Gelus"] },
-  { prompt: "Kdo je autorem mangy Attack on Titan?", options: ["Hajime Isayama", "Eiichiro Oda", "Masashi Kishimoto", "Tite Kubo"] },
-  { prompt: "Jak se jmenuje hlavní hrdina Demon Slayer?", options: ["Tanjiro Kamado", "Zenitsu Agatsuma", "Inosuke Hashibira", "Giyu Tomioka"] },
-  { prompt: "Jakou barvu mají vlasy Satorua Goja?", options: ["Bílou", "Černou", "Modrou", "Růžovou"] },
-  { prompt: "Jak se jmenuje pes v Cowboy Bebop?", options: ["Ein", "Ichi", "Akamaru", "Pakkun"] },
-  { prompt: "Jakou schopnost má Anya ve SPY×FAMILY?", options: ["Čte myšlenky", "Vidí budoucnost", "Teleportuje se", "Je nesmrtelná"] },
+  { prompt: "Who is the captain of the Straw Hats?", options: ["Monkey D. Luffy", "Roronoa Zoro", "Portgas D. Ace", "Trafalgar Law"] },
+  { prompt: "Which studio animated Jujutsu Kaisen?", options: ["MAPPA", "ufotable", "Wit Studio", "Bones"] },
+  { prompt: "What is the name of the demon sealed inside Naruto?", options: ["Kurama", "Shukaku", "Gyuki", "Matatabi"] },
+  { prompt: "How many Dragon Balls do you need to summon Shenron?", options: ["7", "5", "9", "12"] },
+  { prompt: "Which shinigami dropped the Death Note Light found?", options: ["Ryuk", "Rem", "Sidoh", "Gelus"] },
+  { prompt: "Who created Attack on Titan?", options: ["Hajime Isayama", "Eiichiro Oda", "Masashi Kishimoto", "Tite Kubo"] },
+  { prompt: "Who is the main character of Demon Slayer?", options: ["Tanjiro Kamado", "Zenitsu Agatsuma", "Inosuke Hashibira", "Giyu Tomioka"] },
+  { prompt: "What color is Satoru Gojo's hair?", options: ["White", "Black", "Blue", "Pink"] },
+  { prompt: "What is the dog in Cowboy Bebop called?", options: ["Ein", "Ichi", "Akamaru", "Pakkun"] },
+  { prompt: "What power does Anya have in SPY x FAMILY?", options: ["Mind reading", "Seeing the future", "Teleportation", "Immortality"] },
 ];
 
 export interface QuizState {
