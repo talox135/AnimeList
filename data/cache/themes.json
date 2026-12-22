@@ -7710,6 +7710,34 @@
       "video": "https://v.animethemes.moe/Shikimori-ED1.webm"
     }
   ],
+  "128705": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "EVERBLUE",
+      "artists": [
+        "Omoinotake"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BluePeriod-OP1.ogg",
+      "video": "https://v.animethemes.moe/BluePeriod-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Replica",
+      "artists": [],
+      "episodes": "2-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BluePeriod-ED1.ogg",
+      "video": "https://v.animethemes.moe/BluePeriod-ED1.webm"
+    }
+  ],
   "128893": [
     {
       "type": "OP",

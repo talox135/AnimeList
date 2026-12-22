@@ -2977,5 +2977,14 @@
         "year": 2023
       }
     ]
+  },
+  "blue period": {
+    "query": "Blue Period",
+    "id": 128705,
+    "title": "Blue Period",
+    "year": 2021,
+    "format": "ONA",
+    "score": 1.05,
+    "alternatives": []
   }
 }

@@ -1,10 +1,10 @@
 # Report párování anime listů
 
-Vygenerováno: 2026-12-21T18:37:35.224Z
+Vygenerováno: 2026-12-22T12:52:34.154Z
 
-Lidé: BULLYPRIME, Kubax, Mikey, talox · Anime celkem: **175** · s openingy/endingy: **170**
+Lidé: BULLYPRIME, Kubax, Mikey, Pajda, talox · Anime celkem: **176** · s openingy/endingy: **171**
 
-Obtížnost: niche (1 člověk) **95** · střední (2–3) **71** · známé (4+) **9**
+Obtížnost: niche (1 člověk) **94** · střední (2–3) **63** · známé (4+) **19**
 
 Špatné spárování opravíš v `data/overrides.json`: název z listu → AniList ID (z adresy anilist.co/anime/ID), nebo `null` = přeskočit.
 
@@ -224,6 +224,32 @@ Obtížnost: niche (1 člověk) **95** · střední (2–3) **71** · známé (4
 | Dan Da Dan | [DAN DA DAN](https://anilist.co/anime/171018) (2024, TV) | 1.07 |
 | Death Note | [Death Note](https://anilist.co/anime/1535) (2006, TV) | 1.07 |
 | Demon Slayer: Kimetsu no Yaiba | [Demon Slayer: Kimetsu no Yaiba](https://anilist.co/anime/101922) (2019, TV) | 1.07 |
+
+## Pajda
+
+| Z listu | Spárováno | Skóre |
+|---|---|---|
+| Black Clover | [Black Clover](https://anilist.co/anime/97940) (2017, TV) | 1.07 |
+| Blue Lock | [BLUE LOCK](https://anilist.co/anime/137822) (2022, TV) | 1.07 |
+| Blue Period | [Blue Period](https://anilist.co/anime/128705) (2021, ONA) | 1.05 |
+| Classroom of the Elite | [Classroom of the Elite](https://anilist.co/anime/98659) (2017, TV) | 1.07 |
+| Darling in the Franxx | [DARLING in the FRANXX](https://anilist.co/anime/99423) (2018, TV) | 1.07 |
+| Death Note | [Death Note](https://anilist.co/anime/1535) (2006, TV) | 1.07 |
+| Demon Slayer: Kimetsu no Yaiba | [Demon Slayer: Kimetsu no Yaiba](https://anilist.co/anime/101922) (2019, TV) | 1.07 |
+| Frieren: Beyond Journey's End | [Frieren: Beyond Journey’s End](https://anilist.co/anime/154587) (2023, TV) | 1.05 |
+| Haikyuu!! | [HAIKYU!!](https://anilist.co/anime/20464) (2014, TV) | 1.07 |
+| Hunter x Hunter | [Hunter x Hunter (2011)](https://anilist.co/anime/11061) (2011, TV) | ✍️ ručně |
+| Hyouka | [Hyouka](https://anilist.co/anime/12189) (2012, TV) | 1.07 |
+| Jujutsu Kaisen | [JUJUTSU KAISEN](https://anilist.co/anime/113415) (2020, TV) | 1.07 |
+| Kuroko's Basketball | [Kuroko's Basketball](https://anilist.co/anime/11771) (2012, TV) | 1.07 |
+| Lord of Mysteries | [Lord of Mysteries](https://anilist.co/anime/137667) (2025, ONA) | 1.05 |
+| My Hero Academia | [My Hero Academia](https://anilist.co/anime/21459) (2016, TV) | 1.07 |
+| Solo Leveling | [Solo Leveling](https://anilist.co/anime/151807) (2024, TV) | 1.07 |
+| Sword Art Online | [Sword Art Online](https://anilist.co/anime/11757) (2012, TV) | 1.07 |
+| Wind Breaker | [WIND BREAKER](https://anilist.co/anime/163270) (2024, TV) | 1.07 |
+| Your Lie in April | [Your lie in April](https://anilist.co/anime/20665) (2014, TV) | 1.07 |
+| Witch Hat Atelier | [Witch Hat Atelier](https://anilist.co/anime/147105) (2026, ONA) | 1.05 |
+| Vinland Saga | [Vinland Saga](https://anilist.co/anime/101348) (2019, TV) | 1.07 |
 
 ## talox
 
