@@ -17,7 +17,7 @@ shared/protocol.ts   typy zpráv mezi serverem a webem
 worker/index.ts      API: založení místnosti, WebSocket do místnosti
 worker/room.ts       Durable Object místnosti (připojení, master, pauza, úklid)
 worker/teams.ts      týmy: sólo/dvojice/trojice, míchání se zámky, ruční přesuny
-worker/games/        jednotlivé hry (zatím zkušební kvíz)
+worker/games/        jednotlivé hry
 src/                 React web (mobil + TV režim)
 scripts/sim.mjs      simulace party s několika "telefony"
 ```
@@ -56,6 +56,16 @@ npm run sim
 - **Mecha posádka** (`worker/games/mecha.ts`): každý má na telefonu jiné ovladače, rozkaz ale vidí někdo jiný. Názvy ovladačů a rozkazů jsou v seznamech nahoře v souboru.
 - **Impostor** (`worker/games/impostor.ts`): všichni vidí stejné tajemství, jen impostor ne (nebo má podobné a neví to).
 - **Tajný spis** (`worker/games/case.ts`): stopy a spisy jsou rozdělené mezi hráče, řešení je vždycky právě jedno.
+
+### Hry ze stavebnice
+
+Dalších 19 her (Na čele, Zakázaná slova, Jedno slovo, Kreslení, Kontakt, Na stejné vlně, Bomba, Pět věcí, Dvě duše, Hluchá pošta, Pozpátku, Dokonči hlášku, Pravda nebo lež, Žebříček, Anime milionář, Riskuj, Máte padáka, Souboj týmů, Kolo štěstí) stojí na společném základu:
+
+- **Texty** (zakázaná slova, hlášky, témata, škály) jsou v `worker/content.ts`. Stačí připsat řádek.
+- **Otázky** do Milionáře, Riskuj a Padáka se skládají samy z datasetu ve `worker/questions.ts`, takže s novým anime listem přibydou i otázky.
+- **Pravidla** jsou ve `worker/games/{stage,draw,match,bomb,trivia,shows,boards,voices}.ts`, pomocné funkce v `partykit.ts`, seznam her v `party.ts`.
+- **Obrazovky** jsou v `src/party/` (`talk.tsx`, `shows.tsx`, rám `PartyScreen.tsx`). Na TV běží stejná obrazovka, jen se sama zvětší.
+- **Pozpátku** potřebuje mikrofon v telefonu. Nahrávka zůstává jen v tom telefonu, na server se neposílá.
 
 ## Emoji kvíz: vlastní sady
 

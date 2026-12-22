@@ -4,7 +4,7 @@ import type { Anime, AnimeCharacter } from "../../shared/anime";
 import { DEFAULT_IMPOSTOR, type ImpostorSettings, type ImpostorView, type SecretCard } from "../../shared/protocol";
 import { dataset, isSameFranchise } from "../data";
 import { GENRES } from "./krillion";
-import { clampInt, give, shuffle, type ActMsg, type ActResult, type PartyBase, type PartyCtx, type PartyViewCtx } from "./party";
+import { clampInt, give, shuffle, type ActMsg, type ActResult, type PartyBase, type PartyCtx, type PartyViewCtx } from "./partykit";
 
 const SECRET_MS = 40_000;
 const CLUE_MS = 30_000;
@@ -38,6 +38,7 @@ export interface ImpostorState extends PartyBase {
   deadline: number | null;
   durationMs: number;
   lists: Record<string, string | null>;
+  senses: ImpostorView["senses"];
 }
 
 export function cleanImpostorSettings(i: Partial<ImpostorSettings> | undefined): ImpostorSettings {
@@ -49,6 +50,7 @@ export function cleanImpostorSettings(i: Partial<ImpostorSettings> | undefined):
     hint: i?.hint === undefined ? d.hint : !!i.hint,
     clueRounds: i?.clueRounds === 1 ? 1 : 2,
     discuss: clampInt(i?.discuss, 30, 240, d.discuss),
+    senses: !!i?.senses,
   };
 }
 
@@ -76,6 +78,7 @@ export function startImpostor(settings: ImpostorSettings, active: string[], list
     deadline: null,
     durationMs: 0,
     lists,
+    senses: {},
     award: {},
     gameScores: {},
     lastPoints: null,
@@ -134,6 +137,8 @@ function begin(s: ImpostorState, ctx: PartyCtx) {
     const i = s.order.findIndex((p) => !s.impostors.includes(p));
     [s.order[0], s.order[i]] = [s.order[i], s.order[0]];
   }
+  const [deaf, blind, mute] = shuffle(s.players);
+  s.senses = s.settings.senses ? { [deaf]: "deaf", [blind]: "blind", [mute]: "mute" } : {};
   s.turn = 0;
   s.clueRound = 0;
   s.votes = {};
@@ -311,6 +316,7 @@ export function view(s: ImpostorState, ctx: PartyViewCtx): ImpostorView {
       : blank
         ? { role: imp ? "impostor" : "crew", card: imp ? null : secret, hint: imp && s.settings.hint ? hint : null }
         : { role: null, card: imp ? s.twin : secret, hint: null },
+    senses: s.senses,
     order: s.order,
     readyIds: s.ready,
     clueRound: s.clueRound,

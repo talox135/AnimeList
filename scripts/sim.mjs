@@ -752,6 +752,314 @@ async function main() {
     for (const p of all) p.close();
   }
 
+  // ---------- Hry ze stavebnice ----------
+  const A = (p, a, id, v) => p.send({ t: "act", a, id, v });
+  const by = (all, id) => all.find((p) => p.view.me.id === id);
+  const begin = async (kind, party_, n = 3, title = kind) => {
+    console.log(`23) ${title}`);
+    const names = ["Kuba", "Mikey", "Bully", "Ondra"].slice(0, n);
+    const r = await party(names);
+    r.boss.send({ t: "game.start", settings: { game: kind, party: party_ } });
+    await r.boss.waitFor((v) => v.game?.kind === kind, "start");
+    await sleep(150);
+    r.g = () => r.boss.view.game;
+    r.until = (f, l) => r.boss.waitFor((v) => v.game && f(v.game), l, 9000);
+    r.end = async () => {
+      // Master hru doklikne až do konce, nic se nesmí zaseknout.
+      for (let i = 0; i < 200 && r.g().stage !== "final"; i++) {
+        r.boss.send({ t: r.g().stage === "reveal" ? "game.next" : "game.reveal" });
+        await sleep(25);
+      }
+      check(r.g().stage === "final", `${title}: dojde do konce`);
+      r.boss.send({ t: "game.next" });
+      await r.boss.waitFor((v) => v.phase === "lobby", "lobby");
+      for (const p of r.all) p.close();
+    };
+    return r;
+  };
+
+  {
+    const r = await begin("forehead", { seconds: 45 }, 3, "Na čele");
+    const perf = by(r.all, r.g().performer);
+    const other = r.all.find((p) => p !== perf);
+    A(other, "go");
+    await sleep(80);
+    if (other !== r.boss) check(r.g().stage === "ready", "start mačká jen ten na řadě");
+    A(perf, "go");
+    await r.until((g) => g.stage === "play", "hraje se");
+    await sleep(80);
+    const no = other.view.game.no;
+    r.all.filter((p) => p !== perf).forEach((p) => A(p, "hit", undefined, no));
+    await sleep(200);
+    check(r.g().hits === 1, "dvě klepnutí naráz se počítají jednou");
+    await r.end();
+  }
+  {
+    const r = await begin("taboo", {}, 3, "Zakázaná slova");
+    const perf = by(r.all, r.g().performer);
+    const help = by(r.all, r.g().helper);
+    const rest = r.all.filter((p) => p !== perf && p !== help);
+    A(perf, "go");
+    await r.until((g) => g.stage === "play", "hraje se");
+    await sleep(100);
+    check(perf.view.game.card.bad.length === 5 && help.view.game.card && rest.every((p) => !p.view.game.card), "kartu vidí jen hráč a hlídač");
+    A(perf, "hit", rest[0].view.me.id, perf.view.game.no);
+    await sleep(120);
+    A(help, "foul", undefined, help.view.game.no);
+    await sleep(150);
+    check(r.g().gameScores[perf.view.me.id] === 50 && r.g().gameScores[rest[0].view.me.id] === 100, "uhodnuto +100 oběma, bzučák −50");
+    await r.end();
+  }
+  {
+    const r = await begin("password", {}, 3, "Jedno slovo");
+    const perf = by(r.all, r.g().performer);
+    const o = r.all.find((p) => p !== perf);
+    A(perf, "go");
+    await r.until((g) => g.stage === "play", "hraje se");
+    await sleep(80);
+    A(perf, "clue", undefined, perf.view.game.no);
+    await sleep(100);
+    check(r.g().value === 200, "další slovo zlevní kartu");
+    A(perf, "hit", o.view.me.id, perf.view.game.no);
+    await sleep(120);
+    check(r.g().gameScores[o.view.me.id] === 200, "body podle hodnoty");
+    await r.end();
+  }
+  {
+    const r = await begin("deaf", {}, 3, "Hluchá pošta");
+    const perf = by(r.all, r.g().performer);
+    A(perf, "go");
+    await r.until((g) => g.stage === "play", "hraje se");
+    await sleep(80);
+    check(!perf.view.game.card && by(r.all, r.g().helper).view.game.card.answer, "otázku nevidí ten se sluchátky");
+    await r.end();
+  }
+  {
+    const r = await begin("five", { seconds: 20 }, 2, "Pět věcí");
+    const perf = by(r.all, r.g().performer);
+    const ref = by(r.all, r.g().helper);
+    A(perf, "go");
+    await r.until((g) => g.stage === "play", "hraje se");
+    for (let i = 0; i < 5; i++) {
+      await sleep(70);
+      A(ref, "hit", undefined, ref.view.game.no);
+    }
+    await r.until((g) => g.stage === "reveal", "pět");
+    check(r.g().gameScores[perf.view.me.id] === 500, "pět věcí = 500");
+    await r.end();
+  }
+  {
+    const r = await begin("draw", {}, 3, "Kreslení");
+    const d = by(r.all, r.g().drawer);
+    const o = r.all.filter((p) => p !== d);
+    check(d.view.game.choices.length === 3 && o.every((p) => !p.view.game.choices), "slova vidí jen kreslíř");
+    A(d, "pick", 0);
+    await r.until((g) => g.stage === "play", "kreslí se");
+    await sleep(80);
+    check(o.every((p) => !p.view.game.word && p.view.game.mask.includes("_")), "ostatní mají jen tajenku");
+    d.send({ t: "ink", s: { c: 1, w: 8, p: [10, 10, 200, 200] } });
+    d.send({ t: "ink", s: { c: 1, w: 8, p: [300, 300] } });
+    d.send({ t: "ink", end: true });
+    o[0].send({ t: "ink", s: { c: 1, w: 8, p: [1, 1] } });
+    await sleep(200);
+    const inks = o[1].msgs.filter((m) => m.t === "ink");
+    check(inks.length === 2 && inks[1].join, "tahy chodí živě a kreslit může jen jeden");
+    o[1].send({ t: "ink", op: "all" });
+    await sleep(120);
+    check(o[1].msgs.filter((m) => m.all).at(-1).all[0].p.length === 6, "kdo přijde později, dostane celý obrázek");
+    A(o[0], "guess", undefined, "uplny nesmysl");
+    o.forEach((p) => A(p, "guess", undefined, d.view.game.word));
+    await r.until((g) => g.stage === "reveal", "všichni uhodli");
+    check(o.every((p) => r.g().gameScores[p.view.me.id] > 200) && r.g().gameScores[d.view.me.id] === 120 * o.length, "body hádajícím i kreslíři");
+    await r.end();
+  }
+  {
+    const r = await begin("same", { mode: "mix", rounds: 3 }, 2, "Dvě duše");
+    A(r.all[0], "say", undefined, "Naruto");
+    A(r.all[1], "say", undefined, "naruto ");
+    await sleep(120);
+    check(!r.g().groups && r.g().doneIds.length === 2, "odpovědi jsou do konce tajné");
+    A(r.all[2], "say", undefined, "Luffy");
+    await r.until((g) => g.stage === "reveal", "vyhodnoceno");
+    check(r.g().groups[0].pids.length === 2 && r.g().lastPoints[r.all[0].view.me.id] === 300, "shoda i přes velká písmena");
+    r.boss.send({ t: "game.next" });
+    await r.until((g) => g.index === 1, "2. kolo");
+    r.all.forEach((p, i) => A(p, "say", undefined, ["Goku", "Goku", "Levi"][i]));
+    await r.until((g) => g.stage === "reveal", "vyhodnoceno");
+    check(r.g().mode === "different" && r.g().lastPoints[r.all[2].view.me.id] === 400 && !r.g().lastPoints[r.all[0].view.me.id], "podruhé vyhrává ten, kdo je jiný");
+    await r.end();
+  }
+  {
+    const r = await begin("scale", {}, 2, "Na stejné vlně");
+    const s = by(r.all, r.g().speaker);
+    const o = r.all.filter((p) => p !== s);
+    const t = s.view.game.target;
+    check(t >= 1 && o.every((p) => p.view.game.target === null), "číslo zná jen jeden");
+    A(s, "clue", undefined, "Saitama");
+    await r.until((g) => g.stage === "play", "hádá se");
+    A(o[0], "guess", undefined, t);
+    A(o[1], "guess", undefined, t > 5 ? 1 : 10);
+    await r.until((g) => g.stage === "reveal", "vyhodnoceno");
+    check(r.g().lastPoints[o[0].view.me.id] === 500 && r.g().lastPoints[s.view.me.id] === 250, "trefa 500, napovídající dostane průměr");
+    await r.end();
+  }
+  {
+    const r = await begin("bomb", { lives: 1 }, 2, "Bomba");
+    check(r.g().deadline === null, "nikdo neví, kdy bouchne");
+    const h = by(r.all, r.g().holder);
+    A(r.all.find((p) => p !== h), "pass");
+    A(h, "pass");
+    await sleep(150);
+    check(r.g().holder !== h.view.me.id && r.g().passes === 1, "podává jen ten, kdo ji drží");
+    r.boss.send({ t: "act", a: "blame" });
+    await sleep(120);
+    if (h !== r.boss) check(r.g().holder === h.view.me.id, "neplatná odpověď bombu vrátí");
+    await r.end();
+  }
+  for (const k of ["quote", "truth", "rank"]) {
+    const r = await begin(k, { rounds: 3 }, 2, k);
+    check(r.g().correct === null && r.g().note === null, "správná odpověď se předem neposílá");
+    r.all.forEach((p, i) => A(p, "answer", undefined, i % 2));
+    await r.until((g) => g.stage === "reveal", "vyhodnoceno");
+    check(r.g().correct !== null && Object.keys(r.g().answers).length === 3, "odhaleno");
+    await r.end();
+  }
+  {
+    const r = await begin("tower", { floors: 6 }, 2, "Anime milionář");
+    A(r.all[0], "life", "half");
+    A(r.all[1], "life", "shield");
+    await sleep(150);
+    check(r.all[0].view.game.hidden.length === 2 && !r.all[2].view.game.hidden.length, "50:50 platí jen mně");
+    // Zkoušíme odpovědi, dokud něco neprojde: s druhým pokusem jde mýlit jednou.
+    r.all.forEach((p) => A(p, "answer", undefined, [0, 1, 2, 3].find((i) => !p.view.game.hidden.includes(i))));
+    await sleep(150);
+    if (r.g().stage === "play") A(r.all[1], "answer", undefined, [0, 1, 2, 3].find((i) => !r.all[1].view.game.hidden.includes(i)));
+    await r.until((g) => g.stage === "reveal", "vyhodnoceno");
+    const g = r.g();
+    check(Object.entries(g.answers).every(([p, a]) => (a === g.correct) === g.alive.includes(p)), "chyba shodí, správná pustí dál");
+    await r.end();
+  }
+  {
+    const r = await begin("jeopardy", { cats: 3 }, 2, "Riskuj");
+    const ch = by(r.all, r.g().chooser);
+    A(ch, "pick", "0:0");
+    await r.until((g) => g.stage === "buzz", "otázka");
+    check(!r.g().options, "možnosti se ukážou až po přihlášení");
+    r.all.forEach((p) => A(p, "buzz"));
+    await r.until((g) => g.stage === "answer", "bzučák");
+    const b = by(r.all, r.g().buzzer);
+    await sleep(80);
+    r.all.filter((p) => p !== b).forEach((p) => A(p, "answer", undefined, 0));
+    await sleep(100);
+    check(r.g().stage === "answer", "odpovídá jen ten nejrychlejší");
+    A(b, "answer", undefined, 0);
+    await r.until((g) => g.stage !== "answer", "odpověď");
+    check([100, -50].includes(r.g().gameScores[b.view.me.id]), "správně plus, vedle mínus polovina");
+    await r.end();
+  }
+  {
+    const r = await begin("weakest", { seconds: 45 }, 3, "Máte padáka");
+    for (let i = 0; i < 6; i++) {
+      const t = by(r.all, r.g().turn);
+      if (r.g().chain) A(t, "bank");
+      A(t, "answer", undefined, i % 4);
+      await sleep(70);
+    }
+    check(r.g().stage === "play" && r.g().bank === 0, "kolo běží");
+    r.boss.send({ t: "game.reveal" });
+    await r.until((g) => g.stage === "vote", "hlasování");
+    const v = r.all[2].view.me.id;
+    r.all.forEach((p, i) => A(p, "vote", i === 2 ? r.all[0].view.me.id : v));
+    await r.until((g) => g.stage === "reveal", "padák");
+    check(r.g().outId === v, "letí ten s nejvíc hlasy");
+    r.boss.send({ t: "game.next" });
+    await r.until((g) => g.index === 1, "2. kolo");
+    check(r.g().alive.length === 3, "o jednoho míň");
+    await r.end();
+  }
+  {
+    const r = await begin("feud", { rounds: 2 }, 3, "Souboj týmů");
+    check(r.g().board.every((b) => b === null) && r.g().sides[0].length === 2, "tabule zakrytá, dva týmy");
+    for (let i = 0; i < 3; i++) {
+      A(by(r.all, r.g().turn), "say", undefined, "xqzwv");
+      await sleep(80);
+    }
+    check(r.g().stage === "steal" && r.g().side === 1, "po třech chybách krade soupeř");
+    A(by(r.all, r.g().sides[1][0]), "say", undefined, "xqzwv");
+    await r.until((g) => g.stage === "reveal", "konec kola");
+    check(r.g().board.every((b) => b && b.label), "na konci se ukáže všechno");
+    await r.end();
+  }
+  {
+    const r = await begin("wheel", { rounds: 1 }, 2, "Kolo štěstí");
+    check(/^[^A-Za-z]*$/.test(r.g().puzzle), "tajenka je zakrytá");
+    for (let i = 0; i < 4; i++) {
+      const t = by(r.all, r.g().turn);
+      A(t, "spin");
+      await r.until((g) => g.stage === "letter" || g.stage === "reveal", "točí se");
+      A(t, "letter", undefined, "E");
+      await sleep(100);
+      check(r.g().stage === "letter", "dokud se kolo točí, písmena nejdou");
+      if (r.g().value > 0) {
+        await sleep(4000);
+        A(t, "letter", undefined, "E");
+        await sleep(200);
+        check(r.g().used.includes("E"), `písmeno za ${r.g().value}: ${r.g().puzzle}`);
+        break;
+      }
+      await r.until((g) => g.stage === "spin", "další");
+      check(true, "bankrot nebo ztráta tahu");
+    }
+    await r.end();
+  }
+  {
+    const r = await begin("reverse", {}, 2, "Pozpátku");
+    const p = by(r.all, r.g().performer);
+    const o = r.all.filter((x) => x !== p);
+    check(p.view.game.phrase && o.every((x) => !x.view.game.phrase), "hlášku zná jen jeden");
+    A(p, "ready");
+    await r.until((g) => g.stage === "play", "hádá se");
+    A(o[0], "answer", undefined, p.view.game.phrase);
+    A(o[1], "answer", undefined, p.view.game.options.find((x) => x !== p.view.game.phrase));
+    await r.until((g) => g.stage === "reveal", "vyhodnoceno");
+    check(r.g().lastPoints[o[0].view.me.id] === 300 && r.g().lastPoints[p.view.me.id] === 150, "body za poznanou hlášku");
+    await r.end();
+  }
+  {
+    console.log("23) Rozšíření: Impostor s hendikepy, Odhalovačka se scénami");
+    const { boss, all } = await party(["Kuba", "Mikey", "Bully", "Ondra"].slice(0, 3));
+    boss.send({ t: "game.start", settings: { game: "impostor", impostor: { rounds: 1, clueRounds: 1, senses: true } } });
+    await boss.waitFor((v) => v.game?.kind === "impostor", "start");
+    await sleep(100);
+    check(new Set(Object.values(boss.view.game.senses)).size === 3, "jeden neslyší, jeden nevidí, jeden nemluví");
+    boss.send({ t: "game.stop" });
+    await boss.waitFor((v) => v.phase === "lobby", "lobby");
+    boss.send({ t: "game.start", settings: { game: "reveal", reveal: { rounds: 3, seconds: 15, source: "scene", effect: "colors" } } });
+    await boss.waitFor((v) => v.game?.kind === "reveal", "start");
+    check(["scene", "cover"].includes(boss.view.game.source) && boss.view.game.effect === "colors", "scéna rozložená na barvy");
+    for (const p of all) p.close();
+  }
+  {
+    const r = await begin("contact", { rounds: 1 }, 3, "Kontakt");
+    const t = by(r.all, r.g().thinker);
+    const [a, b, c] = r.all.filter((p) => p !== t);
+    check(t.view.game.word && !a.view.game.word && r.g().prefix.length === 1, "slovo zná jen myslitel");
+    const px = r.g().prefix;
+    A(a, "clue", undefined, `${px}ababa`);
+    await r.until((g) => g.clue, "nápověda");
+    check(c.view.game.clue.word === null && a.view.game.clue.word, "slovo nápovědy vidí jen autor");
+    A(b, "contact", undefined, `${px}ababa`);
+    await r.until((g) => g.clue?.at, "odpočet");
+    await r.until((g) => !g.clue, "kontakt");
+    check(r.g().prefix.length === 2, "kontakt odkryl písmeno");
+    A(a, "clue", undefined, `${r.g().prefix}xyz`);
+    await r.until((g) => g.clue, "nápověda");
+    A(t, "break", undefined, `${r.g().prefix}xyz`);
+    await r.until((g) => !g.clue, "prokouknuto");
+    check(r.g().prefix.length === 2, "prokouknutá nápověda nic neodkryje");
+    await r.end();
+  }
+
   console.log(failures === 0 ? "\n🎉 Všechno prošlo" : `\n💥 ${failures} kontrol selhalo`);
   process.exit(failures === 0 ? 0 : 1);
 }

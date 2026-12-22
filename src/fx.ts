@@ -160,6 +160,53 @@ export function sfx(name: Sfx, shared = false) {
   }
 }
 
+/** Hlasitá smyčka do sluchátek, aby hráč neslyšel ostatní. Vrací funkci na vypnutí. */
+export function earNoise(): () => void {
+  try {
+    ctx ??= new AudioContext();
+    void ctx.resume();
+  } catch {
+    return () => {};
+  }
+  const c = ctx;
+  const out = c.createGain();
+  out.gain.value = 0.5;
+  out.connect(c.destination);
+  const buf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
+  const d = buf.getChannelData(0);
+  let b = 0;
+  for (let i = 0; i < d.length; i++) {
+    b = (b + 0.03 * (Math.random() * 2 - 1)) / 1.02;
+    d[i] = b * 3 + (Math.random() * 2 - 1) * 0.08;
+  }
+  const n = c.createBufferSource();
+  n.buffer = buf;
+  n.loop = true;
+  n.connect(out);
+  n.start();
+  const notes = [220, 262, 330, 392, 440, 392, 330, 262];
+  let i = 0;
+  const id = window.setInterval(() => {
+    const t = c.currentTime + 0.02;
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = "sawtooth";
+    o.frequency.value = notes[i % 8] * (i % 32 > 15 ? 0.89 : 1);
+    g.gain.setValueAtTime(0.16, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
+    o.connect(g).connect(out);
+    o.start(t);
+    o.stop(t + 0.2);
+    if (i % 2 === 0) tone(i % 4 ? 160 : 90, t, 0.12, "square", 0.25, 45);
+    i++;
+  }, 170);
+  return () => {
+    window.clearInterval(id);
+    n.stop();
+    out.disconnect();
+  };
+}
+
 export function buzz(pattern: number | number[]) {
   try {
     navigator.vibrate?.(pattern);

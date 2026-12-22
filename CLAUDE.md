@@ -10,3 +10,5 @@
 - Společné hry (mecha, impostor, case) hrají hráči, ne týmy: rozhraní je ve `worker/games/party.ts`, zpráva od klienta je `act`, body přes `give()`.
 - Nová hra = soubor ve `worker/games/` (stav + view funkce), typy ve `shared/protocol.ts`, obrazovka v `src/screens/`.
 - Po změně serveru spustit `npm run sim` proti `wrangler dev` (viz README).
+- Hry ze stavebnice (`PartyKind` v protokolu): pravidla jako `PartyModule` (`worker/games/partykit.ts`), registrace v `worker/games/party.ts` (STARTERS + MODULES), tělo obrazovky v `src/party/` a zápis do `BODY` v `PartyScreen.tsx`, položka v `src/games.tsx` (`auto` = paleta odvozená z barvy, `settings` = formulář se složí sám). Texty jsou ve `worker/content.ts`.
+- `game.reveal` musí každou hru dovést k `reveal`, aby master mohl vždycky skončit (hlídá to simulace „dojde do konce“).

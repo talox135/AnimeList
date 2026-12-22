@@ -101,7 +101,7 @@ export const GENRES: Record<string, string> = {
   Mecha: "s mechy",
 };
 
-const TAGS: Record<string, string> = {
+export const TAGS: Record<string, string> = {
   School: "které se odehrává ve škole",
   Swordplay: "kde se bojuje meči",
   Demons: "s démony",

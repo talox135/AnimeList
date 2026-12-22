@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { GameKind, PublicPlayer, RoomView, TeamSize } from "../../shared/protocol";
 import { useAnimeIndex } from "../animeIndex";
-import { GAMES, GameArt, gameMeta, type GameMeta } from "../games";
+import { GAMES, GROUPS, GameArt, gameMeta, type GameMeta, type Group } from "../games";
 import type { RoomConn } from "../net";
 import { Card, CountUp, PlayerChip, Podium, Qr } from "../components/ui";
 import { ReactionRow } from "../components/TopBar";
@@ -118,6 +118,7 @@ export function Crowd({ players, view, big = false }: { players: PublicPlayer[];
 }
 
 function Gallery({ view, onOpen }: { view: RoomView; onOpen: (id: GameKind) => void }) {
+  const [tab, setTab] = useState<Group | "all" | "new">("new");
   const mine = view.players.find((p) => p.id === view.me?.id)?.wish;
   const votes = (id: GameKind) => view.players.filter((p) => p.wish === id);
   const poster = (g: GameMeta, i: number) => {
@@ -128,6 +129,7 @@ function Gallery({ view, onOpen }: { view: RoomView; onOpen: (id: GameKind) => v
           {g.jp}
         </span>
         <GameArt id={g.id} />
+        {g.isNew && tab !== "new" && <span className="poster-new">nové</span>}
         <span className="poster-name">{g.name}</span>
         <span className="poster-desc">{g.desc}</span>
         {v.length > 0 && (
@@ -139,12 +141,24 @@ function Gallery({ view, onOpen }: { view: RoomView; onOpen: (id: GameKind) => v
       </button>
     );
   };
+  const list = GAMES.filter((g) => (tab === "all" ? true : tab === "new" ? g.isNew : g.group === tab));
+  const wished = GAMES.some((g) => votes(g.id).length > 0);
+  if (tab === "all" && wished) list.sort((a, b) => votes(b.id).length - votes(a.id).length);
   return (
     <>
-      <h2 className="gallery-title">Hrajeme spolu</h2>
-      <div className="gallery spolu">{GAMES.filter((g) => g.group === "spolu").map(poster)}</div>
-      <h2 className="gallery-title">Kvízy</h2>
-      <div className="gallery">{GAMES.filter((g) => g.group === "kviz").map(poster)}</div>
+      <div className="chips-row" role="tablist" aria-label="Kategorie her">
+        {[{ id: "new" as const, name: "🆕 Novinky" }, ...GROUPS, { id: "all" as const, name: `Všech ${GAMES.length}` }].map((c) => (
+          <button key={c.id} role="tab" aria-selected={tab === c.id} className={`pill ${tab === c.id ? "on" : ""}`} onClick={() => setTab(c.id)}>
+            {c.name}
+          </button>
+        ))}
+      </div>
+      <div key={tab} className="gallery">
+        {list.map(poster)}
+      </div>
+      <button className="btn wide dice" onClick={() => onOpen(list[Math.floor(Math.random() * list.length)].id)}>
+        🎲 Nevím, vyber za mě
+      </button>
     </>
   );
 }

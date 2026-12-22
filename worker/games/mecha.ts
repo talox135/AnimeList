@@ -1,7 +1,7 @@
 // Mecha posádka: všichni sedí v jednom robotovi a mají na telefonu kousek kokpitu.
 // Rozkaz se ukáže tobě, ale ovladač má skoro vždycky někdo jiný, takže se musí křičet.
 import { DEFAULT_MECHA, type MechaControl, type MechaEvent, type MechaSettings, type MechaView, type PlayerPoints } from "../../shared/protocol";
-import { clampInt, give, shuffle, type ActMsg, type ActResult, type PartyBase, type PartyCtx, type PartyViewCtx } from "./party";
+import { clampInt, give, shuffle, type ActMsg, type ActResult, type PartyBase, type PartyCtx, type PartyViewCtx } from "./partykit";
 
 const BRIEFING_MS = 9000;
 const SYNC_MS = 15000;

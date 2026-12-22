@@ -4,7 +4,7 @@ import { Countdown, Podium } from "../components/ui";
 import { useTicker, type RoomConn } from "../net";
 import { TitleInput, openingStandings, teamLabel } from "./OpeningScreen";
 
-const EFFECT_NAME: Record<RevealEffect, string> = { pixel: "🟪 Pixely", zoom: "🔍 Přiblížení", tiles: "🧩 Dílky" };
+const EFFECT_NAME: Record<RevealEffect, string> = { pixel: "🟪 Pixely", zoom: "🔍 Přiblížení", tiles: "🧩 Dílky", colors: "🎨 Barvy" };
 const FULL_AT = 0.85; // obrázek je celý vidět v 85 % času
 
 function mulberry32(seed: number) {
@@ -54,6 +54,16 @@ function draw(ctx: CanvasRenderingContext2D, img: HTMLImageElement, effect: Reve
     t.drawImage(img, sr.x, sr.y, sr.w, sr.h);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(tmp, 0, 0, cols, rows, 0, 0, W, H);
+  } else if (effect === "colors") {
+    // Nejdřív jen barevné pruhy (paleta obrázku), pruhy se zužují a nakonec je z nich obraz.
+    const n = Math.max(5, Math.round(5 * Math.pow(W / 10, Math.pow(p, 1.6))));
+    tmp.width = n;
+    tmp.height = p < 0.5 ? 1 : Math.max(1, Math.round(1 + (p - 0.5) * 2 * n * 1.5));
+    const t = tmp.getContext("2d")!;
+    const sr = coverRect(img, tmp.width, (tmp.width * H) / W);
+    t.drawImage(img, sr.x, 0, sr.w, tmp.height);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(tmp, 0, 0, tmp.width, tmp.height, 0, 0, W, H);
   } else if (effect === "zoom") {
     const rnd = mulberry32(seed);
     const fx = 0.3 + rnd() * 0.4;
@@ -158,7 +168,7 @@ export function RevealCanvas({ g, conn, big = false }: { g: RevealView; conn: Ro
   }, [img]);
 
   return (
-    <div className={`rv-frame ${big ? "big" : ""} ${g.stage === "reveal" ? "done" : ""}`}>
+    <div className={`rv-frame ${g.source === "scene" ? "wide" : ""} ${big ? "big" : ""} ${g.stage === "reveal" ? "done" : ""}`}>
       <canvas ref={ref} className="rv-canvas" />
       {!img && !failed && <div className="rv-over">⏳</div>}
       {failed && <div className="rv-over small">Obrázek se nenačetl 😢</div>}
@@ -242,7 +252,7 @@ export function RevealScreen({ view, conn }: { view: RoomView; conn: RoomConn })
           Obrázek {g.index + 1}
           <span> z {g.total}</span>
         </span>
-        <span className="muted small">{g.source === "character" ? "👤 Postava" : "🖼️ Obal anime"}</span>
+        <span className="muted small">{g.source === "character" ? "👤 Postava" : g.source === "scene" ? "🎬 Scéna" : "🖼️ Obal anime"}</span>
       </div>
       {g.stage === "question" && <Countdown deadline={g.deadline} remainingMs={g.remainingMs} durationMs={g.durationMs} now={conn.now} />}
       <RevealCanvas g={g} conn={conn} />

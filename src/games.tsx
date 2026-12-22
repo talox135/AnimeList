@@ -9,10 +9,28 @@ export interface GameMeta {
   color: string;
   desc: string;
   how: string[]; // tři krátké věty na titulní kartu
-  group: "spolu" | "kviz";
+  group: Group;
   min: number;
   time: string;
+  /** Hry ze stavebnice: barvy světa se dopočítají z color, hodnota určuje vzor pozadí. */
+  auto?: "rays" | "spot" | "grid";
+  isNew?: boolean;
+  settings?: { k: string; label: string; opts: [string | number, string][]; def: string | number }[];
+  tip?: string;
 }
+
+export type Group = "spolu" | "napovidani" | "chaos" | "hadani" | "show";
+export const GROUPS: { id: Group; name: string }[] = [
+  { id: "spolu", name: "🤝 Spolu a proti sobě" },
+  { id: "napovidani", name: "🗣️ Napovídání" },
+  { id: "chaos", name: "💥 Chaos" },
+  { id: "hadani", name: "🔎 Hádání" },
+  { id: "show", name: "📺 TV soutěže" },
+];
+
+const secs = (def: number, ...o: number[]) => ({ k: "seconds", label: "Čas", opts: o.map((n) => [n, `${n} s`] as [number, string]), def });
+const turns = { k: "turns", label: "Kolikrát je každý na řadě", opts: [[1, "1×"], [2, "2×"], [3, "3×"]] as [number, string][], def: 1 };
+const rounds = (def: number, ...o: number[]) => ({ k: "rounds", label: "Počet kol", opts: o.map((n) => [n, `${n}`] as [number, string]), def });
 
 export const GAMES: GameMeta[] = [
   {
@@ -49,13 +67,130 @@ export const GAMES: GameMeta[] = [
     time: "10–15 min",
   },
   {
+    id: "contact", name: "Kontakt", jp: "暗号", color: "#6fd3a8", group: "spolu", min: 3, time: "10–15 min", auto: "grid", isNew: true,
+    desc: "Jeden střeží tajné slovo. Ostatní si napovídají tak, aby to on neprokoukl.",
+    how: ["Vymysli slovo na daná písmena", "Naznač ho nahlas ostatním", "Kdo rozumí, zmáčkne Kontakt"],
+    settings: [{ k: "minutes", label: "Čas na slovo", opts: [[3, "3 min"], [4, "4 min"], [6, "6 min"]], def: 4 }, rounds(3, 2, 3, 5)],
+  },
+  {
+    id: "forehead", name: "Na čele", jp: "額", color: "#ffd166", group: "napovidani", min: 2, time: "5–10 min", auto: "spot", isNew: true,
+    desc: "Telefon na čelo! Postavu vidí všichni kromě tebe a popisují ti ji, co stíhají.",
+    how: ["Dej si telefon na čelo", "Ostatní ti postavu popisují", "Kolik jich dáš za minutu?"],
+    settings: [secs(60, 45, 60, 90), turns],
+  },
+  {
+    id: "taboo", name: "Zakázaná slova", jp: "禁", color: "#ff6f61", group: "napovidani", min: 3, time: "10 min", auto: "spot", isNew: true,
+    desc: "Popiš Naruta bez slov ninja, liška a ramen. Hlídač ti kouká pod ruce.",
+    how: ["Popisuj, co máš na kartě", "Pěti slovům se vyhni", "Hlídač při chybě bzučí"],
+    settings: [secs(60, 45, 60, 90), turns],
+  },
+  {
+    id: "password", name: "Jedno slovo", jp: "一言", color: "#7cc6fe", group: "napovidani", min: 3, time: "10 min", auto: "spot", isNew: true,
+    desc: "Napovídáš jediným slovem. Když nikdo netrefí, přidáš další, ale karta zlevní.",
+    how: ["Řekni jen jedno slovo", "Kdokoli může tipovat", "Každé další slovo bere body"],
+    settings: [secs(90, 60, 90, 120), turns],
+  },
+  {
+    id: "draw", name: "Kreslení", jp: "絵", color: "#ff9f5a", group: "napovidani", min: 2, time: "10–15 min", auto: "grid", isNew: true,
+    desc: "Kreslíš prstem, ostatní to vidí živě a předhánějí se, kdo to pozná první.",
+    how: ["Vyber si ze tří slov", "Kresli, žádná písmena", "Ostatní píšou, co to je"],
+    settings: [secs(80, 60, 80, 120), turns],
+  },
+  {
+    id: "scale", name: "Na stejné vlně", jp: "波", color: "#c69cff", group: "napovidani", min: 2, time: "10 min", auto: "rays", isNew: true,
+    desc: "Znáš číslo od 1 do 10 na zvláštní škále. Napověz ho postavou nebo anime.",
+    how: ["Jeden zná číslo na škále", "Napoví postavou nebo anime", "Ostatní se dohodnou a tipují"],
+    settings: [{ ...secs(45, 30, 45, 75), label: "Čas na dohadování" }, turns],
+  },
+  {
+    id: "bomb", name: "Bomba", jp: "爆弾", color: "#ff5252", group: "chaos", min: 2, time: "5–10 min", auto: "rays", isNew: true,
+    desc: "Řekni něco k tématu a rychle podej bombu dál. Kdy bouchne, neví nikdo.",
+    how: ["Řekni odpověď nahlas", "Podej bombu dál", "Komu bouchne, ztrácí život"],
+    settings: [{ k: "lives", label: "Životů", opts: [[1, "❤️"], [2, "❤️❤️"], [3, "❤️❤️❤️"]], def: 2 }],
+  },
+  {
+    id: "five", name: "Pět věcí", jp: "五", color: "#4dd0e1", group: "chaos", min: 2, time: "5 min", auto: "rays", isNew: true,
+    desc: "Pět věcí k tématu a na všechno jen pár vteřin. Snadné, dokud nestojíš na pódiu.",
+    how: ["Dostaneš téma", "Vysyp ze sebe pět věcí", "Rozhodčí odklikává platné"],
+    settings: [secs(20, 15, 20, 30), turns],
+  },
+  {
+    id: "same", name: "Dvě duše", jp: "双子", color: "#ff8fc7", group: "chaos", min: 2, time: "5 min", auto: "rays", isNew: true,
+    desc: "Jednou máte všichni napsat to samé, podruhé se naopak nesmíte shodnout.",
+    how: ["Koukni, jestli se máte shodnout", "Napiš jednu odpověď", "Nedomlouvejte se!"],
+    settings: [{ k: "mode", label: "Co se hraje", opts: [["same", "To samé"], ["different", "Každý jinak"], ["mix", "Střídat"]], def: "mix" }, rounds(8, 5, 8, 12), secs(25, 15, 25, 40)],
+  },
+  {
+    id: "deaf", name: "Hluchá pošta", jp: "耳", color: "#a3d95b", group: "chaos", min: 2, time: "5–10 min", auto: "rays", isNew: true,
+    desc: "Máš sluchátka plná rámusu a z pusy ostatních odezíráš rychlé otázky.",
+    how: ["Nasaď si sluchátka", "Odezírej otázku ze rtů", "Odpověz, co stihneš"],
+    settings: [secs(60, 45, 60, 90), turns],
+    tip: "Hodí se sluchátka. Rámus do nich pouští sám telefon hráče na řadě.",
+  },
+  {
+    id: "reverse", name: "Pozpátku", jp: "逆", color: "#b2a4ff", group: "chaos", min: 2, time: "10 min", auto: "rays", isNew: true,
+    desc: "Napodob hlášku přehranou pozpátku. Telefon ji otočí zpátky a ostatní hádají, co to mělo být.",
+    how: ["Nahraj hlášku", "Napodob ji pozpátku", "Ostatní hádají, co to bylo"],
+    settings: [turns],
+    tip: "Telefon se zeptá na mikrofon. Nahrávky nikam neodcházejí, zůstávají jen v něm.",
+  },
+  {
+    id: "quote", name: "Dokonči hlášku", jp: "名言", color: "#ffc75f", group: "hadani", min: 1, time: "5 min", auto: "rays", isNew: true,
+    desc: "Slavná hláška bez konce. Víš, jak pokračuje?",
+    how: ["Přečti začátek hlášky", "Vyber správný konec", "Rychlost dělá body"],
+    settings: [rounds(8, 5, 8, 12), secs(15, 10, 15, 25)],
+  },
+  {
+    id: "truth", name: "Pravda, nebo lež", jp: "嘘", color: "#5ad1c8", group: "hadani", min: 1, time: "5 min", auto: "rays", isNew: true,
+    desc: "Existuje anime o nápojovém automatu? Některé pravdy znějí hůř než výmysly.",
+    how: ["Přečti tvrzení", "Pravda, nebo lež?", "Rychlost dělá body"],
+    settings: [rounds(10, 5, 10, 15), secs(15, 10, 15, 25)],
+  },
+  {
+    id: "rank", name: "Žebříček", jp: "順位", color: "#8bd450", group: "hadani", min: 1, time: "5 min", auto: "grid", isNew: true,
+    desc: "Kolikáté je mezi vašimi anime Naruto? Čím blíž tipneš, tím víc bodů.",
+    how: ["Koukni na anime", "Tipni, kolikáté je v žebříčku", "Přesná trefa je za tisíc"],
+    settings: [rounds(8, 5, 8, 12), secs(25, 15, 25, 40)],
+  },
+  {
+    id: "tower", name: "Anime milionář", jp: "百万", color: "#6c8cff", group: "show", min: 1, time: "10 min", auto: "spot", isNew: true,
+    desc: "Stoupáte všichni naráz, každé patro je těžší. Tři nápovědy, dvě záchytné zastávky.",
+    how: ["Každé patro jedna otázka", "Špatná odpověď tě shodí", "Včas odejít se počítá"],
+    settings: [{ k: "floors", label: "Pater", opts: [[8, "8"], [10, "10"], [12, "12"]], def: 10 }, secs(30, 20, 30, 45)],
+  },
+  {
+    id: "jeopardy", name: "Riskuj", jp: "賭", color: "#4f7cff", group: "show", min: 2, time: "10–15 min", auto: "grid", isNew: true,
+    desc: "Vyber téma a cenu, buď první na bzučáku. Špatná odpověď body bere.",
+    how: ["Vyber téma a cenu", "Kdo ví, zmáčkne bzučák", "Vedle znamená mínus"],
+    settings: [{ k: "cats", label: "Témat", opts: [[3, "3"], [4, "4"], [5, "5"]], def: 4 }],
+  },
+  {
+    id: "weakest", name: "Máte padáka", jp: "弱", color: "#e4576d", group: "show", min: 3, time: "15–20 min", auto: "spot", isNew: true,
+    desc: "Společně stavíte řetěz odpovědí do banku. Po každém kole někoho vyhodíte.",
+    how: ["Odpovídáte jeden po druhém", "Včas řekni banka", "Po kole hlasujete, kdo letí"],
+    settings: [{ ...secs(75, 60, 75, 120), label: "Délka kola" }],
+  },
+  {
+    id: "feud", name: "Souboj týmů", jp: "対決", color: "#ff9a3c", group: "show", min: 2, time: "10 min", auto: "rays", isNew: true,
+    desc: "Co je na tabuli nejčastějších odpovědí? Tři chyby a kradou to soupeři.",
+    how: ["Hádejte odpovědi z tabule", "Tři chyby a jste venku", "Soupeř může všechno ukrást"],
+    settings: [rounds(4, 2, 4, 6)],
+    tip: "Rozdělíme vás na dva týmy sami. Pořadí na tabuli je podle skutečné popularity na AniListu.",
+  },
+  {
+    id: "wheel", name: "Kolo štěstí", jp: "輪", color: "#f7c948", group: "show", min: 2, time: "10 min", auto: "rays", isNew: true,
+    desc: "Roztoč kolo, hádej písmena a vyřeš tajenku. Pozor na bankrot.",
+    how: ["Roztoč kolo", "Hádej písmena v tajence", "Kdo tajenku řekne, bere vše"],
+    settings: [rounds(3, 2, 3, 5)],
+  },
+  {
     id: "whoami",
     name: "Kdo jsem?",
     jp: "誰？",
     color: "#b78bff",
     desc: "Hádáš postavu, kterou vidí jen ostatní. Horká židle, nebo všichni najednou.",
     how: ["Ostatní vidí tvoji postavu", "Ptej se, na co chceš", "Čím dřív, tím víc bodů"],
-    group: "spolu",
+    group: "napovidani",
     min: 2,
     time: "10–20 min",
   },
@@ -66,7 +201,7 @@ export const GAMES: GameMeta[] = [
     color: "#ff5fa2",
     desc: "Hraje ukázka, hádáte anime. 4 možnosti nebo psaní, a sázka na název písničky.",
     how: ["Poslouchej ukázku", "Vyber nebo napiš anime", "Vsaď si na název písničky"],
-    group: "kviz",
+    group: "hadani",
     min: 1,
     time: "10 min",
   },
@@ -77,7 +212,7 @@ export const GAMES: GameMeta[] = [
     color: "#45e0b0",
     desc: "Hledáte tajné anime. Každý tip ukáže, jestli je novější, delší nebo líp hodnocené.",
     how: ["Tipni jakékoli anime", "Zelená sedí, žlutá je blízko", "Šipka říká výš nebo níž"],
-    group: "kviz",
+    group: "hadani",
     min: 1,
     time: "5–10 min",
   },
@@ -88,7 +223,7 @@ export const GAMES: GameMeta[] = [
     color: "#5fd4e6",
     desc: "„Anime od studia MAPPA.“ Platí cokoli správného, ale čím vzácnější, tím hlubší a dražší.",
     how: ["Napiš anime, které sedí na zadání", "Čím míň známé, tím víc bodů", "Stejná odpověď bere body oběma"],
-    group: "kviz",
+    group: "chaos",
     min: 1,
     time: "5 min",
   },
@@ -99,7 +234,7 @@ export const GAMES: GameMeta[] = [
     color: "#ffb02e",
     desc: "Poznej anime podle 3–5 emoji. Buď z našich sad, nebo je vymýšlíte vy sami.",
     how: ["Luští se 3 až 5 emoji", "Máte tři pokusy", "Dřív znamená víc bodů"],
-    group: "kviz",
+    group: "hadani",
     min: 1,
     time: "5–10 min",
   },
@@ -110,7 +245,7 @@ export const GAMES: GameMeta[] = [
     color: "#ff8a70",
     desc: "Obal nebo postava se pomalu vynořuje z pixelů, detailu nebo dílků.",
     how: ["Obrázek se pomalu odkrývá", "Napiš, z jakého je anime", "Dřív znamená víc bodů"],
-    group: "kviz",
+    group: "hadani",
     min: 1,
     time: "5–10 min",
   },
@@ -121,7 +256,7 @@ export const GAMES: GameMeta[] = [
     color: "#8f8bff",
     desc: "Pár anime otázek se 4 možnostmi. Na rozjezd a otestování.",
     how: ["Přečti otázku", "Klepni na odpověď", "Rychlost dělá body"],
-    group: "kviz",
+    group: "show",
     min: 1,
     time: "2 min",
   },
@@ -174,6 +309,182 @@ const ART: Record<GameKind, ReactNode> = {
       </g>
       <circle cx="152" cy="36" r="17" fill="#cfefff" fillOpacity=".85" />
       <path d="M164 49l14 16" strokeWidth="9" />
+    </g>
+  ),
+  contact: (
+    <g {...S}>
+      <path d="M20 26h72v44H56l-16 16V70H20z" fill="#fff" />
+      <path d="M108 44h72v44h-20v16l-16-16h-36z" fill="#ff8fc7" />
+      <path d="M34 42h44M34 54h28" stroke="#6fd3a8" />
+      <path d="M100 20l-10 34h18l-12 38 34-50h-20l12-22z" fill="#ffcf3f" />
+      <path d="M124 60h42M124 72h26" stroke="#fff" />
+    </g>
+  ),
+  forehead: (
+    <g {...S}>
+      <path d="M50 132q6-26 50-26t50 26z" fill="#4c6ef5" />
+      <path d="M64 66h72q4 50-36 52-40-2-36-52z" fill="#ffd9b8" />
+      <rect x="46" y="14" width="108" height="52" rx="10" fill="#1d1b3a" />
+      <rect x="54" y="21" width="92" height="38" rx="4" fill="#fff36b" />
+      <text x="100" y="49" textAnchor="middle" fontSize="24" fill={I} stroke="none" fontFamily="var(--display)">
+        GOKU
+      </text>
+      <path d="M84 82v6M116 82v6" />
+      <path d="M90 100q10-8 20 0" fill="none" />
+    </g>
+  ),
+  taboo: (
+    <g {...S}>
+      <rect x="56" y="10" width="88" height="116" rx="10" fill="#fff" />
+      <rect x="56" y="10" width="88" height="34" rx="10" fill="#ffcf3f" />
+      <path d="M72 60h56M72 76h56M72 92h56M72 108h36" stroke="#ff4b3e" />
+      <circle cx="146" cy="96" r="28" fill="#ff4b3e" />
+      <path d="M130 80l32 32" strokeWidth="9" stroke="#fff" />
+    </g>
+  ),
+  password: (
+    <g {...S}>
+      <path d="M24 24h112v64H84l-24 26V88H24z" fill="#fff" />
+      <text x="80" y="70" textAnchor="middle" fontSize="42" fill={I} stroke="none" fontFamily="var(--display)">
+        1
+      </text>
+      <circle cx="150" cy="88" r="26" fill="#ffcf3f" />
+      <circle cx="150" cy="84" r="7" fill={I} />
+      <path d="M150 86v18" strokeWidth="8" />
+    </g>
+  ),
+  draw: (
+    <g {...S}>
+      <rect x="30" y="16" width="116" height="100" rx="6" fill="#fff" />
+      <path d="M48 96q10-50 34-24t36-30" fill="none" stroke="#59c8ff" strokeWidth="7" />
+      <circle cx="62" cy="44" r="10" fill="#ff4b3e" />
+      <path d="M112 100l46-66 18 12-46 66-22 8z" fill="#ffcf3f" />
+      <path d="M150 46l18 12" />
+    </g>
+  ),
+  scale: (
+    <g {...S}>
+      <path d="M22 112a78 78 0 01156 0z" fill="#fff" />
+      <path d="M22 112a78 78 0 0130-61l48 61z" fill="#59c8ff" />
+      <path d="M178 112a78 78 0 00-30-61l-48 61z" fill="#ff4b3e" />
+      <path d="M100 112l28-62" strokeWidth="9" />
+      <circle cx="100" cy="112" r="13" fill="#ffcf3f" />
+    </g>
+  ),
+  bomb: (
+    <g {...S}>
+      <circle cx="90" cy="80" r="46" fill="#2b2840" />
+      <rect x="106" y="26" width="26" height="22" rx="4" fill="#6d6a8a" transform="rotate(38 119 37)" />
+      <path d="M130 30q14-20 30-8" fill="none" stroke="#c98a4c" strokeWidth="6" />
+      <path d="M164 6l4 12 12-4-6 11 11 6-13 3 1 13-9-9-9 8 1-13-12-4 12-5-4-11 10 6z" fill="#ffcf3f" />
+      <path d="M62 64q8-16 24-18" fill="none" stroke="#fff" />
+    </g>
+  ),
+  five: (
+    <g {...S}>
+      <path d="M72 124V74L54 50q-4-10 6-10l18 20V18q0-8 8-8t8 8v34V10q0-8 8-8t8 8v42V16q0-8 8-8t8 8v42l6-22q4-8 12-4v60l-14 32z" fill="#ffd9b8" />
+      <path d="M72 108h58" stroke="#ff4b3e" strokeWidth="9" />
+    </g>
+  ),
+  same: (
+    <g {...S}>
+      <circle cx="68" cy="68" r="42" fill="#ff8fc7" />
+      <circle cx="132" cy="68" r="42" fill="#fff" />
+      <path d="M100 41a42 42 0 010 54 42 42 0 010-54z" fill="#ffcf3f" />
+      <path d="M50 60v6M68 60v6M132 60v6M150 60v6M52 82q8 6 14 0M134 82q8 6 14 0" fill="none" />
+    </g>
+  ),
+  deaf: (
+    <g {...S}>
+      <circle cx="100" cy="76" r="42" fill="#ffd9b8" />
+      <path d="M50 80a50 50 0 01100 0" fill="none" strokeWidth="13" />
+      <path d="M50 80a50 50 0 01100 0" fill="none" stroke="#a3d95b" strokeWidth="6" />
+      <rect x="38" y="66" width="24" height="38" rx="9" fill="#ff4b3e" />
+      <rect x="138" y="66" width="24" height="38" rx="9" fill="#ff4b3e" />
+      <path d="M82 72l10 4-10 4M118 72l-10 4 10 4" fill="none" />
+      <ellipse cx="100" cy="98" rx="9" ry="7" fill={I} />
+      <path d="M20 60l10 6M16 84h12M180 60l-10 6M184 84h-12" />
+    </g>
+  ),
+  reverse: (
+    <g {...S}>
+      <rect x="78" y="10" width="44" height="66" rx="22" fill="#e9edff" />
+      <path d="M78 34h44M78 50h44" />
+      <path d="M62 56q0 40 38 40t38-40M100 96v26M76 124h48" fill="none" strokeWidth="6" />
+      <path d="M46 40L18 66l28 26V76h14V56H46z" fill="#ff4b3e" />
+      <path d="M154 40l28 26-28 26V76h-14V56h14z" fill="#ffcf3f" />
+    </g>
+  ),
+  quote: (
+    <g {...S}>
+      <path d="M22 18h156v74H96l-28 28V92H22z" fill="#fff" />
+      <path d="M46 66q-6-22 16-32l4 8q-8 4-8 10h10v18H48zM86 66q-6-22 16-32l4 8q-8 4-8 10h10v18H88z" fill="#ff4b3e" />
+      <path d="M126 66h4M142 66h4M158 66h4" strokeWidth="8" />
+    </g>
+  ),
+  truth: (
+    <g {...S}>
+      <rect x="22" y="26" width="74" height="84" rx="10" fill="#39d98a" transform="rotate(-6 59 68)" />
+      <rect x="104" y="26" width="74" height="84" rx="10" fill="#ff4b3e" transform="rotate(6 141 68)" />
+      <path d="M40 70l14 14 26-32" fill="none" stroke="#fff" strokeWidth="10" />
+      <path d="M124 50l34 34M158 50l-34 34" stroke="#fff" strokeWidth="10" />
+    </g>
+  ),
+  rank: (
+    <g {...S}>
+      <path d="M24 124V76h50v48zM126 124V88h50v36z" fill="#e9edff" />
+      <path d="M74 124V46h52v78z" fill="#ffcf3f" />
+      <text x="100" y="94" textAnchor="middle" fontSize="34" fill={I} stroke="none" fontFamily="var(--display)">
+        ?
+      </text>
+      <path d="M100 6l7 14 15 2-11 10 3 15-14-7-14 7 3-15-11-10 15-2z" fill="#ff4b3e" />
+    </g>
+  ),
+  tower: (
+    <g {...S}>
+      <path d="M56 126l10-88h68l10 88z" fill="#3a4b9c" />
+      <path d="M62 96h76M66 66h68" />
+      <path d="M50 38h100l-16-16H66z" fill="#ff4b3e" />
+      <path d="M100 22V4M100 4l18 6-18 6" fill="#ffcf3f" />
+      <path d="M82 76h12v12H82zM106 76h12v12h-12zM82 106h12v12H82zM106 46h12v12h-12z" fill="#ffe48a" />
+    </g>
+  ),
+  jeopardy: (
+    <g {...S}>
+      <rect x="24" y="14" width="152" height="76" rx="6" fill="#2743b8" />
+      <path d="M62 14v76M100 14v76M138 14v76M24 40h152M24 65h152" stroke="#8fa8ff" />
+      <path d="M62 40h38v25H62z" fill="#ffcf3f" />
+      <path d="M66 126q0-26 34-26t34 26z" fill="#ff4b3e" />
+      <path d="M56 126h88" strokeWidth="8" />
+    </g>
+  ),
+  weakest: (
+    <g {...S}>
+      <path d="M36 62q6-50 64-50t64 50q-16-12-32 0-16-12-32 0-16-12-32 0-16-12-32 0z" fill="#ff4b3e" />
+      <path d="M68 62q4-40 32-50 28 10 32 50-16-12-32 0-16-12-32 0z" fill="#fff" />
+      <path d="M36 62l52 44M164 62l-52 44M68 62l24 42M132 62l-24 42" fill="none" />
+      <circle cx="100" cy="106" r="13" fill="#ffd9b8" />
+      <path d="M86 132q2-14 14-14t14 14" fill="#4c6ef5" />
+    </g>
+  ),
+  feud: (
+    <g {...S}>
+      <rect x="34" y="12" width="132" height="110" rx="10" fill="#7a3b12" />
+      <path d="M46 24h108v18H46zM46 50h108v18H46zM46 76h108v18H46z" fill="#ffcf3f" />
+      <path d="M56 33h50M56 59h34" />
+      <path d="M66 100l12 14M78 100l-12 14M94 100l12 14M106 100l-12 14M122 100l12 14M134 100l-12 14" stroke="#ff4b3e" strokeWidth="6" />
+    </g>
+  ),
+  wheel: (
+    <g {...S}>
+      <circle cx="100" cy="74" r="54" fill="#fff" />
+      {["#ff4b3e", "#ffcf3f", "#59c8ff", "#39d98a", "#ff7ad9", "#b78bff"].map((c, i) => {
+        const a = (i * Math.PI) / 3;
+        const b = a + Math.PI / 3;
+        return <path key={c} d={`M100 74L${100 + 54 * Math.cos(a)} ${74 + 54 * Math.sin(a)}A54 54 0 01${100 + 54 * Math.cos(b)} ${74 + 54 * Math.sin(b)}z`} fill={c} />;
+      })}
+      <circle cx="100" cy="74" r="12" fill="#fff" />
+      <path d="M88 6h24l-12 22z" fill={I} />
     </g>
   ),
   whoami: (

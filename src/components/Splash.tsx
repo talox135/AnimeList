@@ -4,6 +4,9 @@ import type { GameKind, RoomView } from "../../shared/protocol";
 import { GameArt, gameMeta } from "../games";
 import { buzz, fx, setHostAudio, sfx } from "../fx";
 
+/** Hry, kde v každém kole hrají všichni, takže nula bodů znamená „vedle“. */
+const EVERYONE: GameKind[] = ["impostor", "case", "same", "quote", "truth", "rank"];
+
 export const SPLASH_MS = 2800;
 
 export function Splash({ id }: { id: GameKind }) {
@@ -52,9 +55,17 @@ export function useGameFx(view: RoomView | null): GameKind | null {
 
   const world = view?.phase === "game" && view.game ? view.game.kind : view ? "lobby" : "home";
   useEffect(() => {
-    document.documentElement.dataset.world = world;
+    const root = document.documentElement;
+    root.dataset.world = world;
+    const m = world !== "home" && world !== "lobby" ? gameMeta(world) : null;
+    if (m?.auto) {
+      root.dataset.auto = m.auto;
+      root.style.setProperty("--world", m.color);
+    }
     return () => {
-      document.documentElement.dataset.world = "home";
+      root.dataset.world = "home";
+      delete root.dataset.auto;
+      root.style.removeProperty("--world");
     };
   }, [world]);
 
@@ -74,8 +85,8 @@ export function useGameFx(view: RoomView | null): GameKind | null {
     const g = view.phase === "game" ? view.game : null;
     if (now.kind !== was.kind || now.index !== was.index || now.stage !== was.stage) window.scrollTo({ top: 0, behavior: "smooth" });
     if (!g) return;
-    if (now.index !== was.index && now.stage !== "final") {
-      const word = g.kind === "mecha" ? "Vlna" : g.kind === "case" ? "Případ" : g.kind === "quiz" ? "Otázka" : g.kind === "reveal" ? "Obrázek" : "Kolo";
+    if (now.index !== was.index && now.stage !== "final" && g.kind !== "jeopardy") {
+      const word = g.kind === "mecha" ? "Vlna" : g.kind === "case" ? "Případ" : g.kind === "quiz" ? "Otázka" : g.kind === "reveal" ? "Obrázek" : g.kind === "tower" ? "Patro" : "Kolo";
       fx({ t: "wipe", text: `${word} ${now.index + 1}` });
       sfx("whoosh");
       return;
@@ -105,13 +116,15 @@ export function useGameFx(view: RoomView | null): GameKind | null {
       return;
     }
     const pts = "lastPoints" in g && g.lastPoints ? g.lastPoints : null;
-    const party = g.kind === "impostor" || g.kind === "case";
+    const party = "inGame" in g;
     const id = party ? view.me?.id : "myTeamId" in g ? g.myTeamId : null;
     if (!id || (party && "inGame" in g && !g.inGame)) return;
     const mine = pts?.[id] ?? 0;
     // Horká židle: body řeší jen ten, kdo hádal. Pomocník bez bodů nic neprohrál.
     if (g.kind === "whoami" && mine === 0 && !g.cards.some((c) => c.teamId === id)) return;
     if (g.kind === "emoji" && mine === 0 && g.composerTeamId === id) return;
+    // Kde neodpovídali všichni, tam nula není prohra.
+    if (party && mine === 0 && !EVERYONE.includes(g.kind)) return;
     if (mine > 0) {
       fx({ t: "impact", jp: mine >= 900 ? "ドドーン！" : "ドン！", text: `+${mine}`, tone: mine >= 900 ? "gold" : "good" });
       fx({ t: "confetti", amount: mine >= 900 ? 130 : 70 });

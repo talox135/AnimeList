@@ -11,11 +11,11 @@ import {
 import { dataset, getAnime, isSameFranchise, matchText } from "../data";
 
 const READY_MS = 3500; // odpočet 3-2-1, mezitím se obrázek načte
-const EFFECTS: RevealEffect[] = ["pixel", "zoom", "tiles"];
+const EFFECTS: RevealEffect[] = ["pixel", "zoom", "tiles", "colors"];
 
 interface Round {
   animeId: number;
-  source: "cover" | "character";
+  source: "cover" | "character" | "scene";
   effect: RevealEffect;
   url: string;
   character: string | null;
@@ -63,7 +63,7 @@ export function cleanRevealSettings(input: Partial<RevealSettings> | undefined):
   const i = input ?? {};
   const tiers = (Array.isArray(i.tiers) ? i.tiers : DEFAULT_REVEAL.tiers).filter((t): t is Tier => t === "known" || t === "mid" || t === "niche");
   return {
-    source: i.source === "cover" || i.source === "character" || i.source === "mix" ? i.source : DEFAULT_REVEAL.source,
+    source: i.source === "cover" || i.source === "character" || i.source === "scene" || i.source === "mix" ? i.source : DEFAULT_REVEAL.source,
     effect: i.effect === "mix" || EFFECTS.includes(i.effect as RevealEffect) ? (i.effect as RevealSettings["effect"]) : DEFAULT_REVEAL.effect,
     rounds: clamp(i.rounds, 3, 20, DEFAULT_REVEAL.rounds),
     seconds: clamp(i.seconds, 15, 90, DEFAULT_REVEAL.seconds),
@@ -89,10 +89,11 @@ export function startReveal(settings: RevealSettings, teamIds: string[], now: nu
     if (rounds.length >= settings.rounds) break;
     if (used.some((b) => isSameFranchise(a, b))) continue;
     const i = rounds.length;
-    let source: "cover" | "character" = settings.source === "mix" ? (i % 2 ? "character" : "cover") : settings.source;
+    let source: Round["source"] = settings.source === "mix" ? (["cover", "character", "scene"] as const)[i % 3] : settings.source;
     const ch = source === "character" ? pickCharacter(a) : null;
     if (source === "character" && !ch) source = "cover";
-    const url = source === "character" ? ch!.image : a.cover;
+    if (source === "scene" && !a.banner) source = "cover";
+    const url = source === "character" ? ch!.image : source === "scene" ? a.banner : a.cover;
     if (!hasRealImage(url)) continue;
     const effect = settings.effect === "mix" ? EFFECTS[i % EFFECTS.length] : settings.effect;
     rounds.push({ animeId: a.id, source, effect, url: url!, character: ch?.name ?? null, seed: Math.floor(Math.random() * 1e9) });

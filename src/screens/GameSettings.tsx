@@ -22,6 +22,7 @@ import {
 } from "../../shared/protocol";
 import { useAnimeIndex } from "../animeIndex";
 import type { RoomConn } from "../net";
+import { gameMeta } from "../games";
 
 type FormProps = { conn: RoomConn };
 
@@ -47,7 +48,30 @@ export function GameSettings({ id, conn }: { id: GameKind; conn: RoomConn }): Re
       return <RevealSettingsForm conn={conn} />;
     case "quiz":
       return <QuizSettingsForm conn={conn} />;
+    default:
+      return <PartySettingsForm key={id} id={id} conn={conn} />;
   }
+}
+
+/** Hry ze stavebnice mají nastavení popsané v src/games.tsx. */
+function PartySettingsForm({ id, conn }: { id: GameKind; conn: RoomConn }) {
+  const m = gameMeta(id);
+  const defs = m.settings ?? [];
+  const [st, set] = useSaved<Record<string, string | number>>(`as:${id}-settings`, Object.fromEntries(defs.map((d) => [d.k, d.def])));
+  return (
+    <div className="settings">
+      {defs.map((d) => (
+        <div key={d.k} className="setting">
+          {d.label}
+          <Pills value={st[d.k]} options={d.opts.map(([v, label]) => ({ v, label }))} onChange={(v) => set(d.k, v)} />
+        </div>
+      ))}
+      {m.tip && <span className="muted small">{m.tip}</span>}
+      <button className="btn primary wide" onClick={() => conn.send({ t: "game.start", settings: { game: id, party: st } })}>
+        ▶ Spustit
+      </button>
+    </div>
+  );
 }
 
 /** Nastavení, které si telefon pamatuje mezi hrami. */
@@ -157,6 +181,18 @@ function ImpostorSettingsForm({ conn }: FormProps) {
           ]}
           onChange={(v) => set("clueRounds", v as 1 | 2)}
         />
+      </div>
+      <div className="setting">
+        Hendikepy
+        <Pills
+          value={st.senses ? 1 : 0}
+          options={[
+            { v: 0, label: "Bez nich" },
+            { v: 1, label: "🙉 🙈 🙊" },
+          ]}
+          onChange={(v) => set("senses", v === 1)}
+        />
+        <span className="muted small">Jeden neslyší, druhý nevidí a třetí nemluví. Každé kolo někdo jiný.</span>
       </div>
       <div className="setting">
         Čas na hádku
@@ -419,6 +455,7 @@ function RevealSettingsForm({ conn }: { conn: RoomConn }) {
           options={[
             { v: "cover", label: "🖼️ Obal anime" },
             { v: "character", label: "👤 Postava" },
+            { v: "scene", label: "🎬 Scéna" },
             { v: "mix", label: "🔀 Střídání" },
           ]}
           onChange={(v) => set("source", v)}
@@ -433,6 +470,7 @@ function RevealSettingsForm({ conn }: { conn: RoomConn }) {
             { v: "pixel", label: "🟪 Pixely" },
             { v: "zoom", label: "🔍 Přiblížení" },
             { v: "tiles", label: "🧩 Dílky" },
+            { v: "colors", label: "🎨 Barvy" },
             { v: "mix", label: "🔀 Mix" },
           ]}
           onChange={(v) => set("effect", v)}

@@ -3,7 +3,18 @@
 export type Role = "player" | "screen";
 export type Phase = "lobby" | "game" | "ended";
 export type TeamSize = 1 | 2 | 3;
-export type GameKind = "quiz" | "opening" | "whoami" | "animedle" | "krillion" | "emoji" | "reveal" | "mecha" | "impostor" | "case";
+export type GameKind = "quiz" | "opening" | "whoami" | "animedle" | "krillion" | "emoji" | "reveal" | "mecha" | "impostor" | "case" | PartyKind;
+
+/** Hry postavené na společné stavebnici (worker/games/partykit.ts). */
+export type PartyKind =
+  | "forehead" | "taboo" | "password" | "deaf" | "five" // na pódiu je jeden hráč
+  | "draw"
+  | "same" | "scale"
+  | "bomb"
+  | "quote" | "truth" | "rank"
+  | "tower" | "jeopardy" | "weakest" | "feud" | "wheel"
+  | "reverse"
+  | "contact";
 
 export interface PublicPlayer {
   id: string;
@@ -374,10 +385,10 @@ export interface EmojiView {
 
 // ---------- Odhalovačka ----------
 
-export type RevealEffect = "pixel" | "zoom" | "tiles";
+export type RevealEffect = "pixel" | "zoom" | "tiles" | "colors";
 
 export interface RevealSettings {
-  source: "cover" | "character" | "mix"; // obal anime / postava / střídání
+  source: "cover" | "character" | "scene" | "mix"; // obal anime / postava / střídání
   effect: RevealEffect | "mix";
   rounds: number;
   seconds: number;
@@ -408,7 +419,7 @@ export interface RevealView {
   stage: "ready" | "question" | "reveal" | "final";
   index: number;
   total: number;
-  source: "cover" | "character";
+  source: "cover" | "character" | "scene";
   effect: RevealEffect;
   seed: number;
   image: string; // obrázek z AniListu (adresa obsahuje jen číslo, ne název)
@@ -486,6 +497,7 @@ export interface ImpostorSettings {
   hint: boolean; // impostor (blank) dostane nápovědu
   clueRounds: 1 | 2;
   discuss: number; // vteřin na debatu
+  senses: boolean; // jeden neslyší, druhý nevidí, třetí nemluví
 }
 
 export const DEFAULT_IMPOSTOR: ImpostorSettings = {
@@ -495,6 +507,7 @@ export const DEFAULT_IMPOSTOR: ImpostorSettings = {
   hint: true,
   clueRounds: 2,
   discuss: 90,
+  senses: false,
 };
 
 export interface SecretCard {
@@ -516,6 +529,7 @@ export interface ImpostorView {
   inGame: boolean;
   /** Moje tajemství. role je null, když ji hráč nemá znát (režim twin). */
   my: { role: "impostor" | "crew" | null; card: SecretCard | null; hint: string | null } | null;
+  senses: Record<string, "deaf" | "blind" | "mute">; // hendikepy v tomhle kole
   order: string[]; // pořadí hráčů
   readyIds: string[];
   clueRound: number; // od 0
@@ -581,7 +595,201 @@ export interface CaseView {
   gameScores: PlayerPoints;
 }
 
+// ---------- Hry ze společné stavebnice ----------
+
+export interface PartyViewBase<K extends string, St extends string> {
+  kind: K;
+  stage: St;
+  index: number;
+  total: number;
+  deadline: number | null;
+  durationMs: number;
+  inGame: boolean;
+  lastPoints: PlayerPoints | null;
+  gameScores: PlayerPoints;
+}
+
+/** Jeden na pódiu, ostatní hádají (nebo naopak). */
+export interface StageView extends PartyViewBase<"forehead" | "taboo" | "password" | "deaf" | "five", "ready" | "play" | "reveal" | "final"> {
+  performer: string;
+  helper: string | null; // hlídač, předčítač nebo rozhodčí
+  role: "performer" | "helper" | "crowd";
+  no: number; // číslo karty, ať se dvě klepnutí nepočítají dvakrát
+  card: { word: string; sub: string | null; bad: string[]; answer: string | null } | null;
+  value: number; // kolik je karta zrovna za bodů
+  hits: number;
+  log: { word: string; ok: boolean; pid: string | null }[];
+}
+
+export interface Stroke {
+  c: number; // barva
+  w: number; // tloušťka
+  p: number[]; // x, y, x, y… v rozsahu 0–1000
+}
+
+export interface DrawView extends PartyViewBase<"draw", "pick" | "play" | "reveal" | "final"> {
+  drawer: string;
+  choices: string[] | null; // vidí jen kreslíř
+  word: string | null; // kreslíř, nebo všichni po odhalení
+  mask: string; // tajenka pro ostatní
+  guessed: string[];
+  chat: { pid: string; text: string }[];
+}
+
+export interface SameView extends PartyViewBase<"same", "play" | "reveal" | "final"> {
+  mode: "same" | "different";
+  topic: string;
+  mine: string | null;
+  doneIds: string[];
+  groups: { label: string; pids: string[]; points: number }[] | null;
+}
+
+export interface ScaleView extends PartyViewBase<"scale", "clue" | "play" | "reveal" | "final"> {
+  speaker: string;
+  low: string;
+  high: string;
+  target: number | null;
+  clue: string | null;
+  mine: number | null;
+  doneIds: string[];
+  guesses: Record<string, number> | null;
+}
+
+export interface BombView extends PartyViewBase<"bomb", "play" | "reveal" | "final"> {
+  topic: string;
+  holder: string | null;
+  lives: Record<string, number>;
+  order: string[];
+  passes: number;
+  blame: string[]; // kdo tvrdí, že poslední odpověď neplatí
+  blameNeed: number;
+  lastPasser: string | null;
+}
+
+export interface TriviaView extends PartyViewBase<"quote" | "truth" | "rank", "play" | "reveal" | "final"> {
+  text: string;
+  sub: string | null;
+  image: string | null;
+  options: string[] | null; // null = tipuje se číslo
+  max: number;
+  mine: number | null;
+  doneIds: string[];
+  answers: Record<string, number> | null;
+  correct: number | null;
+  note: string | null;
+}
+
+export interface TowerView extends PartyViewBase<"tower", "play" | "reveal" | "final"> {
+  cat: string;
+  text: string;
+  options: string[];
+  ladder: number[];
+  safe: number[]; // patra, ze kterých se už nespadne níž
+  alive: string[];
+  won: Record<string, number>; // kdo už skončil a s kolika body
+  hidden: number[]; // možnosti škrtnuté padesátkou (moje)
+  crowd: number[] | null; // jak odpověděli ostatní (moje nápověda)
+  used: string[]; // moje použité nápovědy
+  shield: boolean; // mám zapnutý druhý pokus
+  mine: number | null;
+  doneIds: string[];
+  correct: number | null;
+  answers: Record<string, number> | null;
+  note: string | null;
+}
+
+export interface JeopardyView extends PartyViewBase<"jeopardy", "pick" | "buzz" | "answer" | "reveal" | "final"> {
+  cats: string[];
+  values: number[];
+  taken: string[]; // "kategorie:řádek"
+  chooser: string;
+  cell: string | null;
+  text: string | null;
+  options: string[] | null; // ukážou se, až se někdo přihlásí
+  buzzer: string | null;
+  out: string[]; // kdo už u téhle otázky odpověděl špatně
+  correct: number | null;
+  picked: number | null;
+}
+
+export interface WeakestView extends PartyViewBase<"weakest", "play" | "vote" | "reveal" | "final"> {
+  duel: boolean;
+  alive: string[];
+  turn: string | null;
+  text: string | null;
+  options: string[] | null;
+  chain: number; // kolik správných odpovědí v řadě
+  steps: number[];
+  bank: number;
+  roundBank: number;
+  lastAnswer: { pid: string; ok: boolean; right: string } | null;
+  votedIds: string[];
+  myVote: string | null;
+  votes: Record<string, string> | null;
+  outId: string | null;
+  duelScore: Record<string, number>;
+}
+
+export interface FeudView extends PartyViewBase<"feud", "play" | "steal" | "reveal" | "final"> {
+  text: string;
+  board: ({ label: string; points: number; by: number | null } | null)[]; // null = ještě skryté
+  sides: [string[], string[]];
+  side: 0 | 1;
+  turn: string;
+  strikes: number;
+  pot: number;
+  sideScore: [number, number];
+  last: { pid: string; text: string; ok: boolean } | null;
+}
+
+export interface WheelView extends PartyViewBase<"wheel", "spin" | "letter" | "reveal" | "final"> {
+  hint: string;
+  puzzle: string; // neodkrytá písmena jako _
+  used: string[];
+  turn: string;
+  spin: { n: number; seg: number; at: number } | null;
+  value: number;
+  money: Record<string, number>;
+  said: string | null; // co se právě stalo
+}
+
+export interface ReverseView extends PartyViewBase<"reverse", "record" | "play" | "reveal" | "final"> {
+  performer: string;
+  phrase: string | null;
+  options: string[] | null;
+  mine: string | null;
+  doneIds: string[];
+  answers: Record<string, string> | null;
+}
+
+export interface ContactView extends PartyViewBase<"contact", "play" | "reveal" | "final"> {
+  thinker: string;
+  word: string | null;
+  prefix: string;
+  length: number;
+  clue: { by: string; with: string | null; at: number | null; word: string | null } | null;
+  log: { text: string; good: boolean }[];
+}
+
+export type PartyView =
+  | StageView
+  | DrawView
+  | SameView
+  | ScaleView
+  | BombView
+  | TriviaView
+  | TowerView
+  | JeopardyView
+  | WeakestView
+  | FeudView
+  | WheelView
+  | ReverseView
+  | ContactView;
+
+export const WHEEL = [100, 300, 0, 200, 500, 150, -1, 400, 100, 250, 800, 200, -1, 350, 150, 600]; // 0 = bankrot, -1 = další hráč
+
 export type GameView =
+  | PartyView
   | QuizView
   | OpeningView
   | WhoAmIView
@@ -605,6 +813,8 @@ export interface GameStartSettings {
   mecha?: Partial<MechaSettings>;
   impostor?: Partial<ImpostorSettings>;
   case?: Partial<CaseSettings>;
+  /** Nastavení her ze stavebnice, viz src/games.tsx. */
+  party?: Record<string, string | number | boolean>;
 }
 
 /** Zjednodušený seznam anime pro našeptávač a nastavení (GET /api/anime). */
@@ -653,6 +863,7 @@ export type ClientMsg =
   | { t: "act"; a: string; id?: string | number; v?: string | number | boolean | null }
   | { t: "wish"; game: GameKind | null }
   | { t: "react"; e: string }
+  | { t: "ink"; s?: Stroke; end?: boolean; op?: "undo" | "clear" | "all" }
   | { t: "game.bonus"; choice: number | null }
   | { t: "game.accept"; teamId: string }
   | { t: "game.replay" }
@@ -674,6 +885,7 @@ export type ServerMsg =
   | { t: "state"; view: RoomView }
   | { t: "error"; code: string; message: string; fatal?: boolean }
   | { t: "fx"; pid: string; e: string }
+  | { t: "ink"; s?: Stroke; join?: boolean; all?: Stroke[] }
   | { t: "kicked" }
   | { t: "ended"; standings: Standing[] };
 

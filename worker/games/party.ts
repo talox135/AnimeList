@@ -1,115 +1,128 @@
-// Společné hry, kde hrají jednotliví hráči (ne týmy) a hlavně spolu mluví.
-// Všechny mají stejné rozhraní, takže místnost nemusí znát jejich detaily.
-import type { CaseView, ImpostorView, MechaView, PlayerPoints } from "../../shared/protocol";
+// Rejstřík společných her: hrají je jednotliví hráči (ne týmy) a hlavně u nich mluví.
+// Nová hra = modul s rozhraním PartyModule a řádek ve STARTERS a MODULES.
+import type { GameKind, GameView } from "../../shared/protocol";
+import type { ActMsg, ActResult, PartyBase, PartyCtx, PartyModule, PartyViewCtx } from "./partykit";
 import * as mecha from "./mecha";
 import * as impostor from "./impostor";
 import * as kase from "./case";
+import * as stage from "./stage";
+import * as draw from "./draw";
+import * as match from "./match";
+import * as bomb from "./bomb";
+import * as trivia from "./trivia";
+import * as shows from "./shows";
+import * as boards from "./boards";
+import * as voices from "./voices";
 
-export type PartyState = mecha.MechaState | impostor.ImpostorState | kase.CaseState;
+export type { PartyCtx } from "./partykit";
 
-export interface PartyBase {
-  /** Body čekající na připsání do celkového pořadí večera (vyzvedne si je místnost). */
-  award: PlayerPoints;
-  gameScores: PlayerPoints;
-  lastPoints: PlayerPoints | null;
-}
+export type PartyState = PartyBase & { deadline: number | null; stage: string } & (
+    | mecha.MechaState
+    | impostor.ImpostorState
+    | kase.CaseState
+    | stage.StageState
+    | draw.DrawState
+    | match.SameState
+    | match.ScaleState
+    | bomb.BombState
+    | trivia.TriviaState
+    | shows.TowerState
+    | shows.JeopardyState
+    | shows.WeakestState
+    | boards.FeudState
+    | boards.WheelState
+    | voices.ReverseState
+    | voices.ContactState
+  );
 
-export interface PartyCtx {
-  now: number;
-  /** Připojení hráči, kteří teď hrají. */
-  active: string[];
-}
+type Opts = Record<string, unknown>;
+type Lists = Record<string, string | null>;
+type Starter = (o: Opts, active: string[], now: number, lists: Lists) => PartyState | { error: string };
 
-export interface PartyViewCtx {
-  viewerId: string;
-  isScreen: boolean;
-  active: string[];
-  now: number;
-}
-
-export interface ActMsg {
-  a: string;
-  id?: string | number;
-  v?: string | number | boolean | null;
-  isMaster: boolean;
-}
-
-/** true = stav se změnil, text = chyba pro hráče, false = nic. */
-export type ActResult = boolean | string;
-
-export function isParty(g: { kind: string } | null | undefined): g is PartyState {
-  return !!g && (g.kind === "mecha" || g.kind === "impostor" || g.kind === "case");
-}
-
-export function give(s: PartyBase, pid: string, points: number) {
-  if (!points) return;
-  s.award[pid] = (s.award[pid] ?? 0) + points;
-  s.gameScores[pid] = (s.gameScores[pid] ?? 0) + points;
-  s.lastPoints ??= {};
-  s.lastPoints[pid] = (s.lastPoints[pid] ?? 0) + points;
-}
-
-export function shuffle<T>(arr: readonly T[]): T[] {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-export const clampInt = (n: unknown, lo: number, hi: number, def: number) => {
-  const x = Number(n);
-  return Number.isFinite(x) ? Math.max(lo, Math.min(hi, Math.round(x))) : def;
+const STARTERS: Partial<Record<GameKind, Starter>> = {
+  mecha: (o, a, n) => mecha.startMecha(mecha.cleanMechaSettings(o), a, n),
+  impostor: (o, a, n, l) => impostor.startImpostor(impostor.cleanImpostorSettings(o), a, l, n),
+  case: (o, a, n) => kase.startCase(kase.cleanCaseSettings(o as never), a, n),
+  forehead: (o, a, n) => stage.start("forehead", o, a, n),
+  taboo: (o, a, n) => stage.start("taboo", o, a, n),
+  password: (o, a, n) => stage.start("password", o, a, n),
+  deaf: (o, a, n) => stage.start("deaf", o, a, n),
+  five: (o, a, n) => stage.start("five", o, a, n),
+  draw: draw.start,
+  same: match.startSame,
+  scale: match.startScale,
+  bomb: bomb.start,
+  quote: (o, a, n) => trivia.start("quote", o, a, n),
+  truth: (o, a, n) => trivia.start("truth", o, a, n),
+  rank: (o, a, n) => trivia.start("rank", o, a, n),
+  tower: shows.startTower,
+  jeopardy: shows.startJeopardy,
+  weakest: shows.startWeakest,
+  feud: boards.startFeud,
+  wheel: boards.startWheel,
+  reverse: voices.startReverse,
+  contact: voices.startContact,
 };
 
-export function partyDeadline(g: PartyState): number | null {
-  if (g.kind === "mecha") return mecha.deadline(g);
-  if (g.kind === "impostor") return impostor.deadline(g);
-  return kase.deadline(g);
+const MODULES: Partial<Record<GameKind, unknown>> = {
+  mecha,
+  impostor,
+  case: kase,
+  forehead: stage.mod,
+  taboo: stage.mod,
+  password: stage.mod,
+  deaf: stage.mod,
+  five: stage.mod,
+  draw: draw.mod,
+  same: match.same,
+  scale: match.scale,
+  bomb: bomb.mod,
+  quote: trivia.mod,
+  truth: trivia.mod,
+  rank: trivia.mod,
+  tower: shows.tower,
+  jeopardy: shows.jeopardy,
+  weakest: shows.weakest,
+  feud: boards.feud,
+  wheel: boards.wheel,
+  reverse: voices.reverse,
+  contact: voices.contact,
+};
+const mod = (g: PartyState) => MODULES[g.kind] as PartyModule<PartyState>;
+
+export const isPartyKind = (k: unknown): k is GameKind => typeof k === "string" && Object.hasOwn(STARTERS, k);
+
+export function isParty(g: { kind: string } | null | undefined): g is PartyState {
+  return !!g && isPartyKind(g.kind);
 }
 
-export function partyOnDeadline(g: PartyState, ctx: PartyCtx): boolean {
-  if (g.kind === "mecha") return mecha.onDeadline(g, ctx);
-  if (g.kind === "impostor") return impostor.onDeadline(g, ctx);
-  return kase.onDeadline(g, ctx);
+export function partyStart(kind: GameKind, opts: Opts | undefined, active: string[], now: number, lists: Lists) {
+  if (!active.length) return { error: "Nikdo nehraje." };
+  return STARTERS[kind]!(opts ?? {}, active, now, lists);
 }
+
+export function partyDeadline(g: PartyState): number | null {
+  const m = mod(g);
+  return m.deadline ? m.deadline(g) : g.deadline;
+}
+
+export const partyOnDeadline = (g: PartyState, ctx: PartyCtx): boolean => mod(g).onDeadline(g, ctx);
 
 /** Po pauze se všechny časy posunou o délku pauzy. */
 export function partyShift(g: PartyState, ms: number) {
-  if (g.kind === "mecha") mecha.shift(g, ms);
-  else if (g.kind === "impostor") impostor.shift(g, ms);
-  else kase.shift(g, ms);
+  const m = mod(g);
+  if (m.shift) m.shift(g, ms);
+  else if (g.deadline !== null) g.deadline += ms;
 }
 
-export function partyAct(g: PartyState, pid: string, msg: ActMsg, ctx: PartyCtx): ActResult {
-  if (g.kind === "mecha") return mecha.act(g, pid, msg, ctx);
-  if (g.kind === "impostor") return impostor.act(g, pid, msg, ctx);
-  return kase.act(g, pid, msg, ctx);
-}
+export const partyAct = (g: PartyState, pid: string, msg: ActMsg, ctx: PartyCtx): ActResult => mod(g).act(g, pid, msg, ctx);
 
 /** Master přeskočí, na co se zrovna čeká. */
-export function partySkip(g: PartyState, ctx: PartyCtx): boolean {
-  if (g.kind === "mecha") return mecha.skip(g, ctx);
-  if (g.kind === "impostor") return impostor.skip(g, ctx);
-  return kase.skip(g, ctx);
-}
+export const partySkip = (g: PartyState, ctx: PartyCtx): boolean => mod(g).skip(g, ctx);
 
-export function partyNext(g: PartyState, ctx: PartyCtx) {
-  if (g.kind === "mecha") mecha.next(g, ctx);
-  else if (g.kind === "impostor") impostor.next(g, ctx);
-  else kase.next(g, ctx);
-}
+export const partyNext = (g: PartyState, ctx: PartyCtx) => mod(g).next(g, ctx);
 
-/** Někdo se odpojil: třeba už se nemá na koho čekat. */
-export function partyPresence(g: PartyState, ctx: PartyCtx) {
-  if (g.kind === "impostor") impostor.presence(g, ctx);
-  else if (g.kind === "case") kase.presence(g, ctx);
-  else mecha.presence(g, ctx);
-}
+/** Někdo se odpojil nebo vrátil: třeba už se nemá na koho čekat. */
+export const partyPresence = (g: PartyState, ctx: PartyCtx) => mod(g).presence?.(g, ctx);
 
-export function partyView(g: PartyState, ctx: PartyViewCtx): MechaView | ImpostorView | CaseView {
-  if (g.kind === "mecha") return mecha.view(g, ctx);
-  if (g.kind === "impostor") return impostor.view(g, ctx);
-  return kase.view(g, ctx);
-}
+export const partyView = (g: PartyState, ctx: PartyViewCtx) => mod(g).view(g, ctx) as GameView;

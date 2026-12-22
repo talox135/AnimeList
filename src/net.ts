@@ -10,6 +10,14 @@ export interface HelloInfo {
   asScreen: boolean;
 }
 
+/** Tahy štětcem z hry Kreslení, chodí mimo stav místnosti. */
+export type InkMsg = Extract<ServerMsg, { t: "ink" }>;
+const inkListeners = new Set<(m: InkMsg) => void>();
+export function onInk(f: (m: InkMsg) => void) {
+  inkListeners.add(f);
+  return () => void inkListeners.delete(f);
+}
+
 export type ConnStatus = "connecting" | "open" | "reconnecting";
 
 export interface RoomConn {
@@ -130,6 +138,9 @@ export function useRoom(code: string, hello: HelloInfo | null): RoomConn {
             sfx("pop", true);
             break;
           }
+          case "ink":
+            inkListeners.forEach((f) => f(msg));
+            break;
           case "kicked":
             stop();
             store.clearToken(code, asScreen);

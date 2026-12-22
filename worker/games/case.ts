@@ -4,7 +4,7 @@ import type { Anime } from "../../shared/anime";
 import { CASE_MISTAKES, DEFAULT_CASE, type CaseDossier, type CaseSettings, type CaseView } from "../../shared/protocol";
 import { dataset, getAnime, isSameFranchise } from "../data";
 import { FORMAT_CZ, GENRES, SOURCE_CZ, shortStudio } from "./krillion";
-import { clampInt, give, shuffle, type ActMsg, type ActResult, type PartyBase, type PartyCtx, type PartyViewCtx } from "./party";
+import { clampInt, give, shuffle, type ActMsg, type ActResult, type PartyBase, type PartyCtx, type PartyViewCtx } from "./partykit";
 
 const MISTAKE_MS = 30_000;
 

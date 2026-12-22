@@ -74,6 +74,12 @@ function Card({ card }: { card: SecretCard }) {
   );
 }
 
+const SENSE = {
+  deaf: { icon: "🙉", text: "Neslyšíš. Dej si sluchátka a nahlas pusť hudbu, dokud se nehlasuje." },
+  blind: { icon: "🙈", text: "Nevidíš. Zapamatuj si kartu, zavři oči a otevři je až na hlasování." },
+  mute: { icon: "🙊", text: "Nemluvíš. Svoje slovo ukaž rukama a obličejem." },
+};
+
 function Circle({ view, g, big = false }: { view: RoomView; g: ImpostorView; big?: boolean }) {
   const at = g.speakerId ? g.order.indexOf(g.speakerId) : -1;
   return (
@@ -85,6 +91,7 @@ function Circle({ view, g, big = false }: { view: RoomView; g: ImpostorView; big
         return (
           <span key={id} className={`seat ${state} ${p?.connected ? "" : "offline"}`}>
             <i>{p?.avatar}</i>
+            {g.senses[id] && <em>{SENSE[g.senses[id]].icon}</em>}
             <small>{p?.name}</small>
           </span>
         );
@@ -191,6 +198,11 @@ export function ImpostorScreen({ view, conn }: { view: RoomView; conn: RoomConn 
 
       {g.stage === "secret" && (
         <>
+          {g.senses[me] && (
+            <div className="banner">
+              {SENSE[g.senses[me]].icon} {SENSE[g.senses[me]].text}
+            </div>
+          )}
           {g.inGame ? <Peek g={g} /> : <p className="center muted">Sleduješ. Do dalšího kola naskočíš taky.</p>}
           <p className="center">
             Mezi vámi {g.impostorCount > 1 ? "jsou dva impostoři" : "je jeden impostor"}.{g.mode === "twin" && " Možná jsi to ty a nevíš o tom."}

@@ -25,10 +25,8 @@ import { cleanAnimedleSettings, startAnimedle } from "./games/animedle";
 import { cleanKrillionSettings, startKrillion } from "./games/krillion";
 import { cleanEmojiSettings, emojiCompose, emojiReroll, startEmoji } from "./games/emoji";
 import { cleanRevealSettings, startReveal } from "./games/reveal";
-import { isParty, partyAct, partyNext, partyOnDeadline, partyPresence, partyShift, partySkip, type PartyCtx } from "./games/party";
-import { cleanMechaSettings, startMecha } from "./games/mecha";
-import { cleanImpostorSettings, startImpostor } from "./games/impostor";
-import { cleanCaseSettings, startCase } from "./games/case";
+import { isParty, isPartyKind, partyAct, partyNext, partyOnDeadline, partyPresence, partyShift, partySkip, partyStart, type PartyCtx } from "./games/party";
+import { ink } from "./games/draw";
 import { dataset } from "./data";
 import {
   gameAccept,
@@ -551,15 +549,12 @@ export class Room extends DurableObject<Env> {
             return;
           }
           s.game = started;
-        } else if (msg.settings?.game === "mecha" || msg.settings?.game === "impostor" || msg.settings?.game === "case") {
+        } else if (isPartyKind(msg.settings?.game)) {
+          const kind = msg.settings.game;
           const active = this.partyCtx(now).active;
           const lists = Object.fromEntries(active.map((id) => [id, s.players[id]?.list ?? null]));
-          const started =
-            msg.settings.game === "mecha"
-              ? startMecha(cleanMechaSettings(msg.settings.mecha), active, now)
-              : msg.settings.game === "impostor"
-                ? startImpostor(cleanImpostorSettings(msg.settings.impostor), active, lists, now)
-                : startCase(cleanCaseSettings(msg.settings.case), active, now);
+          const opts = msg.settings.party ?? (kind === "mecha" ? msg.settings.mecha : kind === "impostor" ? msg.settings.impostor : msg.settings.case);
+          const started = partyStart(kind, opts as Record<string, unknown> | undefined, active, now, lists);
           if ("error" in started) {
             this.sendTo(ws, { t: "error", code: "game_error", message: started.error });
             return;
@@ -568,7 +563,8 @@ export class Room extends DurableObject<Env> {
         } else return;
         for (const p of Object.values(s.players)) if (p.wish === msg.settings.game) p.wish = null;
         // Na telefonech teď pár vteřin běží titulní karta, tak ať hráčům neubírá čas.
-        if ("deadline" in s.game && s.game.deadline) s.game.deadline += TITLE_MS;
+        if (isParty(s.game)) partyShift(s.game, TITLE_MS);
+        else if ("deadline" in s.game && s.game.deadline) s.game.deadline += TITLE_MS;
         s.phase = "game";
         s.paused = null;
         break;
@@ -589,6 +585,17 @@ export class Room extends DurableObject<Env> {
         if (player.role !== "player" || s.phase !== "lobby") return;
         player.wish = msg.game && typeof msg.game === "string" && player.wish !== msg.game ? (String(msg.game).slice(0, 20) as GameKind) : null;
         break;
+      }
+      case "ink": {
+        // Tahy štětcem chodí mimo stav místnosti, ať se při každém pohybu neposílá všechno.
+        const g = s.game;
+        if (g?.kind !== "draw" || s.paused) return;
+        const out = ink(g, player.id, msg);
+        if (!out) return;
+        if (msg.op === "all") this.sendTo(ws, { t: "ink", ...out });
+        else if (!msg.end) for (const w of this.openSockets()) if (w !== ws || out.all) this.sendTo(w, { t: "ink", ...out });
+        if (msg.end || msg.op) this.save();
+        return;
       }
       case "react": {
         // Reakce se nikam neukládá, jen proletí všem přes obrazovku.

@@ -14,6 +14,7 @@ import { TvReveal } from "./RevealScreen";
 import { TvMecha } from "./MechaScreen";
 import { TvImpostor } from "./ImpostorScreen";
 import { TvCase } from "./CaseScreen";
+import { PartyScreen, isPartyView } from "../party/PartyScreen";
 import { Lanterns, Sky } from "../components/Sky";
 import { isAudioUnlocked, unlockAudio, useOpeningAudio } from "../audio";
 
@@ -43,6 +44,7 @@ export function TvScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
       {krillion && <TvKrillion view={view} g={krillion} conn={conn} />}
       {emoji && <TvEmoji view={view} g={emoji} conn={conn} />}
       {reveal && <TvReveal view={view} g={reveal} conn={conn} />}
+      {isPartyView(game) && <PartyScreen view={view} conn={conn} tv />}
       {game?.kind === "mecha" && <TvMecha view={view} g={game} conn={conn} />}
       {game?.kind === "impostor" && <TvImpostor view={view} g={game} conn={conn} />}
       {game?.kind === "case" && <TvCase view={view} g={game} conn={conn} />}

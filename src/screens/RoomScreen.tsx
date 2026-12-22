@@ -18,6 +18,7 @@ import { TvScreen } from "./TvScreen";
 import { MechaScreen } from "./MechaScreen";
 import { ImpostorScreen } from "./ImpostorScreen";
 import { CaseScreen } from "./CaseScreen";
+import { PartyScreen, isPartyView } from "../party/PartyScreen";
 import type { RoomView } from "../../shared/protocol";
 import type { RoomConn } from "../net";
 
@@ -123,7 +124,9 @@ export function RoomScreen({ code, asScreen }: { code: string; asScreen: boolean
       <TopBar view={view} conn={conn} />
       <MasterAwayBanner view={view} conn={conn} />
       {view.phase === "game" && view.game ? (
-        view.game.kind === "opening" ? (
+        isPartyView(view.game) ? (
+          <PartyScreen view={view} conn={conn} />
+        ) : view.game.kind === "opening" ? (
           <OpeningScreen view={view} conn={conn} />
         ) : view.game.kind === "whoami" ? (
           <WhoAmIScreen view={view} conn={conn} />
