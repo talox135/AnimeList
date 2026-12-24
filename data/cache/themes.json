@@ -1211,6 +1211,34 @@
       "video": "https://v.animethemes.moe/Gantz-ED1.webm"
     }
   ],
+  "395": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Super Shooter",
+      "artists": [],
+      "episodes": "1-8",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/Gantz2ndStage-OP1.ogg",
+      "video": "https://v.animethemes.moe/Gantz2ndStage-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Last Kiss",
+      "artists": [
+        "BONNIE PINK"
+      ],
+      "episodes": null,
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/Gantz2ndStage-ED1.ogg",
+      "video": "https://v.animethemes.moe/Gantz2ndStage-ED1.webm"
+    }
+  ],
   "1535": [
     {
       "type": "OP",
@@ -2192,6 +2220,64 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/Clannad-ED1.ogg",
       "video": "https://v.animethemes.moe/Clannad-ED1.webm"
+    }
+  ],
+  "2904": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "02~O-Two~",
+      "artists": [
+        "Orange Range"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/CodeGeassR2-OP1.ogg",
+      "video": "https://v.animethemes.moe/CodeGeassR2-OP1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "WORLD END",
+      "artists": [
+        "FLOW"
+      ],
+      "episodes": "13-25",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/CodeGeassR2-OP2.ogg",
+      "video": "https://v.animethemes.moe/CodeGeassR2-OP2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Shiawase Neiro",
+      "artists": [
+        "Orange Range"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/CodeGeassR2-ED1.ogg",
+      "video": "https://v.animethemes.moe/CodeGeassR2-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Waga Routashi Aku no Hana",
+      "artists": [
+        "ALI PROJECT"
+      ],
+      "episodes": "13-24",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/CodeGeassR2-ED2.ogg",
+      "video": "https://v.animethemes.moe/CodeGeassR2-ED2.webm"
     }
   ],
   "4181": [
@@ -3320,6 +3406,68 @@
       "video": "https://v.animethemes.moe/OreGairu-ED3.webm"
     }
   ],
+  "15451": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Sympathy",
+      "artists": [],
+      "episodes": "1-6",
+      "spoiler": false,
+      "nsfw": true,
+      "audio": "https://a.animethemes.moe/HighSchoolDxDNew-OP1.ogg",
+      "video": "https://v.animethemes.moe/HighSchoolDxDNew-OP1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "Gekijouron",
+      "artists": [
+        "ZAQ"
+      ],
+      "episodes": "7-12",
+      "spoiler": false,
+      "nsfw": true,
+      "audio": "https://a.animethemes.moe/HighSchoolDxDNew-OP2.ogg",
+      "video": "https://v.animethemes.moe/HighSchoolDxDNew-OP2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Houteishiki wa Kotaenai",
+      "artists": [
+        "Ayana Taketatsu",
+        "Shizuka Itou",
+        "Youko Hikasa"
+      ],
+      "episodes": "1-6",
+      "spoiler": false,
+      "nsfw": true,
+      "audio": "https://a.animethemes.moe/HighSchoolDxDNew-ED1.ogg",
+      "video": "https://v.animethemes.moe/HighSchoolDxDNew-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Lovely ♥ Devil",
+      "artists": [
+        "Ayana Taketatsu",
+        "Ayane Sakura",
+        "Risa Taneda",
+        "Shizuka Itou",
+        "Youko Hikasa"
+      ],
+      "episodes": "7-12",
+      "spoiler": false,
+      "nsfw": true,
+      "audio": "https://a.animethemes.moe/HighSchoolDxDNew-ED2.ogg",
+      "video": "https://v.animethemes.moe/HighSchoolDxDNew-ED2.webm"
+    }
+  ],
   "16498": [
     {
       "type": "OP",
@@ -3376,6 +3524,64 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/ShingekiNoKyojin-ED2.ogg",
       "video": "https://v.animethemes.moe/ShingekiNoKyojin-ED2.webm"
+    }
+  ],
+  "16894": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "The Other Self",
+      "artists": [
+        "GRANRODEO"
+      ],
+      "episodes": "1-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KurokoNoBasketS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/KurokoNoBasketS2-OP1-Lyrics.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "Hengen Jizai no Magical Star",
+      "artists": [
+        "GRANRODEO"
+      ],
+      "episodes": "14-24",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KurokoNoBasketS2-OP2.ogg",
+      "video": "https://v.animethemes.moe/KurokoNoBasketS2-OP2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "WALK",
+      "artists": [
+        "OLDCODEX"
+      ],
+      "episodes": "1-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KurokoNoBasketS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/KurokoNoBasketS2-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "FANTASTIC TUNE",
+      "artists": [
+        "Kenshou Ono"
+      ],
+      "episodes": "14-24",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KurokoNoBasketS2-ED2.ogg",
+      "video": "https://v.animethemes.moe/KurokoNoBasketS2-ED2.webm"
     }
   ],
   "17729": [
@@ -3692,6 +3898,92 @@
       "video": "https://v.animethemes.moe/Haikyuu-ED2.webm"
     }
   ],
+  "20594": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "IGNITE",
+      "artists": [
+        "Eir Aoi"
+      ],
+      "episodes": "1-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/SwordArtOnlineS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/SwordArtOnlineS2-OP1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "courage",
+      "artists": [
+        "Haruka Tomatsu"
+      ],
+      "episodes": "15-17",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/SwordArtOnlineS2-OP2.ogg",
+      "video": "https://v.animethemes.moe/SwordArtOnlineS2-OP2.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 3,
+      "slug": "OP3",
+      "song": "Separate Ways",
+      "artists": [
+        "Haruka Tomatsu"
+      ],
+      "episodes": "24",
+      "spoiler": true,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/SwordArtOnlineS2-OP3.ogg",
+      "video": "https://v.animethemes.moe/SwordArtOnlineS2-OP3.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Startear",
+      "artists": [
+        "Luna Haruna"
+      ],
+      "episodes": "2-14",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/SwordArtOnlineS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/SwordArtOnlineS2-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "No More Time Machine",
+      "artists": [
+        "LiSA"
+      ],
+      "episodes": "15-17",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/SwordArtOnlineS2-ED2.ogg",
+      "video": "https://v.animethemes.moe/SwordArtOnlineS2-ED2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 3,
+      "slug": "ED3",
+      "song": "Shirushi",
+      "artists": [
+        "LiSA"
+      ],
+      "episodes": "18-23",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/SwordArtOnlineS2-ED3.ogg",
+      "video": "https://v.animethemes.moe/SwordArtOnlineS2-ED3.webm"
+    }
+  ],
   "20605": [
     {
       "type": "OP",
@@ -3904,6 +4196,195 @@
       "nsfw": true,
       "audio": "https://a.animethemes.moe/ShinmaiMaouNoTestament-ED1.ogg",
       "video": "https://v.animethemes.moe/ShinmaiMaouNoTestament-ED1.webm"
+    }
+  ],
+  "20698": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Harumodoki",
+      "artists": [
+        "Nagi Yanagi"
+      ],
+      "episodes": "1-2",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/OreGairuS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/OreGairuS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Everyday World",
+      "artists": [
+        "Yui Yuigahama",
+        "Yukino Yukinoshita"
+      ],
+      "episodes": "1-6, 8-11, 13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/OreGairuS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/OreGairuS2-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Everyday World -Ballade Arrange-Yukino Solo Ver.",
+      "artists": [
+        "Yukino Yukinoshita"
+      ],
+      "episodes": "7",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/OreGairuS2-ED2.ogg",
+      "video": "https://v.animethemes.moe/OreGairuS2-ED2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 3,
+      "slug": "ED3",
+      "song": "Everyday World -Ballade Arrange-Yui Solo Ver.",
+      "artists": [
+        "Yui Yuigahama"
+      ],
+      "episodes": "12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/OreGairuS2-ED3.ogg",
+      "video": "https://v.animethemes.moe/OreGairuS2-ED3.webm"
+    }
+  ],
+  "20725": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Punky Funky Love",
+      "artists": [
+        "GRANRODEO"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KurokoNoBasketS3-OP1.ogg",
+      "video": "https://v.animethemes.moe/KurokoNoBasketS3-OP1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "ZERO",
+      "artists": [
+        "Kenshou Ono"
+      ],
+      "episodes": "13-16",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KurokoNoBasketS3-OP2.ogg",
+      "video": "https://v.animethemes.moe/KurokoNoBasketS3-OP2.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 3,
+      "slug": "OP3",
+      "song": "Memories",
+      "artists": [
+        "GRANRODEO"
+      ],
+      "episodes": "17-25",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KurokoNoBasketS3-OP3.ogg",
+      "video": "https://v.animethemes.moe/KurokoNoBasketS3-OP3.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "GLITTER DAYS",
+      "artists": [
+        "Fo'xTails"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KurokoNoBasketS3-ED1.ogg",
+      "video": "https://v.animethemes.moe/KurokoNoBasketS3-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Ambivalence",
+      "artists": [
+        "SCREEN mode"
+      ],
+      "episodes": "13-16",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KurokoNoBasketS3-ED2.ogg",
+      "video": "https://v.animethemes.moe/KurokoNoBasketS3-ED2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 3,
+      "slug": "ED3",
+      "song": "Lantana",
+      "artists": [
+        "OLDCODEX"
+      ],
+      "episodes": "17-18",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KurokoNoBasketS3-ED3.ogg",
+      "video": "https://v.animethemes.moe/KurokoNoBasketS3-ED3.webm"
+    }
+  ],
+  "20745": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "BLESS YoUr NAME",
+      "artists": [
+        "ChouCho"
+      ],
+      "episodes": "1-4, 6-9",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/HighSchoolDxDBorN-OP1.ogg",
+      "video": "https://v.animethemes.moe/HighSchoolDxDBorN-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Give Me Secret",
+      "artists": [
+        "StylipS"
+      ],
+      "episodes": "1-11",
+      "spoiler": false,
+      "nsfw": true,
+      "audio": "https://a.animethemes.moe/HighSchoolDxDBorN-ED1.ogg",
+      "video": "https://v.animethemes.moe/HighSchoolDxDBorN-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Oppai Dragon no Uta",
+      "artists": [
+        "Issei Hyoudou"
+      ],
+      "episodes": "12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/HighSchoolDxDBorN-ED2.ogg",
+      "video": "https://v.animethemes.moe/HighSchoolDxDBorN-ED2.webm"
     }
   ],
   "20755": [
@@ -4209,6 +4690,124 @@
       "video": "https://v.animethemes.moe/KoeNoKatachi-ED1.webm"
     }
   ],
+  "20958": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Shinzou wo Sasageyo!",
+      "artists": [
+        "Linked Horizon"
+      ],
+      "episodes": null,
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ShingekiNoKyojinS2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/ShingekiNoKyojinS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Yuugure no Tori",
+      "artists": [
+        "Shinsei Kamattechan"
+      ],
+      "episodes": null,
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ShingekiNoKyojinS2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/ShingekiNoKyojinS2-ED1.webm"
+    }
+  ],
+  "20992": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "I'm A Believer",
+      "artists": [
+        "SPYAIR"
+      ],
+      "episodes": "1-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/HaikyuuS2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/HaikyuuS2-OP1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "Fly High!!",
+      "artists": [
+        "BURNOUT SYNDROMES"
+      ],
+      "episodes": "14-25",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/HaikyuuS2-OP2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/HaikyuuS2-OP2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Climber",
+      "artists": [
+        "Galileo Galilei"
+      ],
+      "episodes": "1-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/HaikyuuS2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/HaikyuuS2-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Hatsunetsu",
+      "artists": [
+        "tacica"
+      ],
+      "episodes": "14-25",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/HaikyuuS2-ED2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/HaikyuuS2-ED2.webm"
+    }
+  ],
+  "20993": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Two souls -toward the truth-",
+      "artists": [
+        "fripSide"
+      ],
+      "episodes": "2-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/OwariNoSeraphS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/OwariNoSeraphS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Orarion",
+      "artists": [
+        "Nagi Yanagi"
+      ],
+      "episodes": null,
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/OwariNoSeraphS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/OwariNoSeraphS2-ED1.webm"
+    }
+  ],
   "20997": [
     {
       "type": "OP",
@@ -4251,6 +4850,74 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/Charlotte-ED2.ogg",
       "video": "https://v.animethemes.moe/Charlotte-ED2.webm"
+    }
+  ],
+  "21006": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Setsuna no Kajitsu",
+      "artists": [
+        "Maon Kurosaki"
+      ],
+      "episodes": "2-3",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/GrisaiaNoRakuen-OP1.ogg",
+      "video": "https://v.animethemes.moe/GrisaiaNoRakuen-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Tasogare no Starlight",
+      "artists": [
+        "Yoshino Nanjou"
+      ],
+      "episodes": "1-4",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/GrisaiaNoRakuen-ED1.ogg",
+      "video": "https://v.animethemes.moe/GrisaiaNoRakuen-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "FISSION",
+      "artists": [],
+      "episodes": "5",
+      "spoiler": true,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/GrisaiaNoRakuen-ED2.ogg",
+      "video": "https://v.animethemes.moe/GrisaiaNoRakuen-ED2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 3,
+      "slug": "ED3",
+      "song": "Kimi wo Sagashi ni",
+      "artists": [
+        "Yoshino Nanjou"
+      ],
+      "episodes": "6-9",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/GrisaiaNoRakuen-ED3.ogg",
+      "video": "https://v.animethemes.moe/GrisaiaNoRakuen-ED3.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 4,
+      "slug": "ED4",
+      "song": "Ceremony",
+      "artists": [],
+      "episodes": "10",
+      "spoiler": true,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/GrisaiaNoRakuen-ED4.ogg",
+      "video": "https://v.animethemes.moe/GrisaiaNoRakuen-ED4.webm"
     }
   ],
   "21049": [
@@ -4555,6 +5222,72 @@
       "video": "https://v.animethemes.moe/ShinmaiMaouNoTestamentS2-ED1.webm"
     }
   ],
+  "21170": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "QUESTION",
+      "artists": [
+        "3 Nen E Gumi Utatan",
+        "3 Nen E Gumi Utatan",
+        "3 Nen E Gumi Utatan",
+        "3 Nen E Gumi Utatan",
+        "3 Nen E Gumi Utatan"
+      ],
+      "episodes": "1-8",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/AnsatsuKyoushitsuS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/AnsatsuKyoushitsuS2-OP1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "Bye Bye Yesterday",
+      "artists": [
+        "3 Nen E Gumi Utatan",
+        "3 Nen E Gumi Utatan",
+        "3 Nen E Gumi Utatan",
+        "3 Nen E Gumi Utatan",
+        "3 Nen E Gumi Utatan"
+      ],
+      "episodes": "15-23, 25",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/AnsatsuKyoushitsuS2-OP2.ogg",
+      "video": "https://v.animethemes.moe/AnsatsuKyoushitsuS2-OP2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Kaketa Tsuki",
+      "artists": [
+        "Shion Miyawaki"
+      ],
+      "episodes": "1-14",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/AnsatsuKyoushitsuS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/AnsatsuKyoushitsuS2-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Mata Kimi ni Aeru Hi",
+      "artists": [
+        "Shion Miyawaki"
+      ],
+      "episodes": "15-25",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/AnsatsuKyoushitsuS2-ED2.ogg",
+      "video": "https://v.animethemes.moe/AnsatsuKyoushitsuS2-ED2.webm"
+    }
+  ],
   "21202": [
     {
       "type": "OP",
@@ -4757,6 +5490,36 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/ReZero-ED6.ogg",
       "video": "https://v.animethemes.moe/ReZero-ED6.webm"
+    }
+  ],
+  "21385": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "CLASSIC",
+      "artists": [
+        "MUCC"
+      ],
+      "episodes": null,
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/NanatsuNoTaizaiSeisenNoShirushi-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/NanatsuNoTaizaiSeisenNoShirushi-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Iroasenai Hitomi",
+      "artists": [
+        "Alisa Takigawa"
+      ],
+      "episodes": null,
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/NanatsuNoTaizaiSeisenNoShirushi-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/NanatsuNoTaizaiSeisenNoShirushi-ED1.webm"
     }
   ],
   "21459": [
@@ -5004,6 +5767,98 @@
       "video": "https://v.animethemes.moe/YoujoSenki-ED2.webm"
     }
   ],
+  "21679": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Reason Living",
+      "artists": [
+        "SCREEN mode"
+      ],
+      "episodes": "2",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BungouStrayDogsS2-OP1-BD1080.ogg",
+      "video": "https://v.animethemes.moe/BungouStrayDogsS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Kaze ga Fuku Machi",
+      "artists": [
+        "Luck Life"
+      ],
+      "episodes": "2-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BungouStrayDogsS2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/BungouStrayDogsS2-ED1.webm"
+    }
+  ],
+  "21698": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Hikari Are",
+      "artists": [
+        "BURNOUT SYNDROMES"
+      ],
+      "episodes": null,
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/HaikyuuS3-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/HaikyuuS3-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Mashi Mashi",
+      "artists": [
+        "NICO Touches the Walls"
+      ],
+      "episodes": null,
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/HaikyuuS3-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/HaikyuuS3-ED1.webm"
+    }
+  ],
+  "21699": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "TOMORROW",
+      "artists": [
+        "Machico"
+      ],
+      "episodes": "1-4, 6-10",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KonosubaS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/KonosubaS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Ouchi ni Kaeritai",
+      "artists": [
+        "Darkness",
+        "Megumin",
+        "Aqua"
+      ],
+      "episodes": "2-4, 6-10",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KonosubaS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/KonosubaS2-ED1.webm"
+    }
+  ],
   "21700": [
     {
       "type": "OP",
@@ -5138,6 +5993,98 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/VioletEvergarden-ED2.ogg",
       "video": "https://v.animethemes.moe/VioletEvergarden-ED2.webm"
+    }
+  ],
+  "21856": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Peace Sign",
+      "artists": [
+        "Kenshi Yonezu"
+      ],
+      "episodes": "1-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BokuNoHeroAcademiaS2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/BokuNoHeroAcademiaS2-OP1-NCBD1080.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "Sora ni Utaeba",
+      "artists": [
+        "amazarashi"
+      ],
+      "episodes": "14-25",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BokuNoHeroAcademiaS2-OP2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/BokuNoHeroAcademiaS2-OP2-NCBD1080.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Dakara, Hitori Janai",
+      "artists": [
+        "Little Glee Monster"
+      ],
+      "episodes": "1-5",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BokuNoHeroAcademiaS2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/BokuNoHeroAcademiaS2-ED1-NCBD1080.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Datte Atashi no Hero.",
+      "artists": [
+        "LiSA"
+      ],
+      "episodes": "14-24",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BokuNoHeroAcademiaS2-ED2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/BokuNoHeroAcademiaS2-ED2-NCBD1080.webm"
+    }
+  ],
+  "97668": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Seijaku no Apostle",
+      "artists": [
+        "JAM Project",
+        "JAM Project",
+        "JAM Project",
+        "JAM Project",
+        "JAM Project"
+      ],
+      "episodes": null,
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/OnePunchManS2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/OnePunchManS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Chizu ga Nakutemo Modoru kara",
+      "artists": [
+        "Makoto Furukawa"
+      ],
+      "episodes": "2-8, 10-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/OnePunchManS2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/OnePunchManS2-ED1.webm"
     }
   ],
   "97730": [
@@ -5279,6 +6226,32 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/Gamers-ED2.ogg",
       "video": "https://v.animethemes.moe/Gamers-ED2.webm"
+    }
+  ],
+  "97767": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "SWITCH",
+      "artists": [],
+      "episodes": "1-6",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/HighSchoolDxDHero-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/HighSchoolDxDHero-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Motenai Kuseni (｀；ω；´)",
+      "artists": [],
+      "episodes": null,
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/HighSchoolDxDHero-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/HighSchoolDxDHero-ED1.webm"
     }
   ],
   "97940": [
@@ -5861,6 +6834,37 @@
       "video": "https://v.animethemes.moe/ItsudatteBokuraNoKoiWa10cmDatta-ED2.webm"
     }
   ],
+  "99147": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Red Swan",
+      "artists": [
+        "Yoshiki",
+        "HYDE"
+      ],
+      "episodes": null,
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ShingekiNoKyojinS3-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/ShingekiNoKyojinS3-OP1-NCBD1080.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Akatsuki no Chinkonka",
+      "artists": [
+        "Linked Horizon"
+      ],
+      "episodes": "2-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ShingekiNoKyojinS3-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/ShingekiNoKyojinS3-ED1-NCBD1080.webm"
+    }
+  ],
   "99423": [
     {
       "type": "OP",
@@ -5999,6 +7003,63 @@
       "video": "https://v.animethemes.moe/DarlingInTheFranXX-ED6.webm"
     }
   ],
+  "99539": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Howling",
+      "artists": [
+        "FLOW",
+        "GRANRODEO"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/NanatsuNoTaizaiImashimeNoFukkatsu-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/NanatsuNoTaizaiImashimeNoFukkatsu-OP1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "Ame ga Furu kara Niji ga Deru",
+      "artists": [],
+      "episodes": "13-20",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/NanatsuNoTaizaiImashimeNoFukkatsu-OP2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/NanatsuNoTaizaiImashimeNoFukkatsu-OP2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Beautiful",
+      "artists": [
+        "Anly"
+      ],
+      "episodes": "2-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/NanatsuNoTaizaiImashimeNoFukkatsu-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/NanatsuNoTaizaiImashimeNoFukkatsu-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Chikai",
+      "artists": [
+        "Sora Amamiya"
+      ],
+      "episodes": "13-23",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/NanatsuNoTaizaiImashimeNoFukkatsu-ED2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/NanatsuNoTaizaiImashimeNoFukkatsu-ED2.webm"
+    }
+  ],
   "99578": [
     {
       "type": "OP",
@@ -6103,6 +7164,136 @@
       "video": "https://v.animethemes.moe/KimiSui-ED1.webm"
     }
   ],
+  "100166": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "ODD FUTURE",
+      "artists": [
+        "UVERworld"
+      ],
+      "episodes": "1-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BokuNoHeroAcademiaS3-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/BokuNoHeroAcademiaS3-OP1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "Make My Story",
+      "artists": [
+        "Lenny code fiction"
+      ],
+      "episodes": "14-25",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BokuNoHeroAcademiaS3-OP2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/BokuNoHeroAcademiaS3-OP2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Update",
+      "artists": [
+        "miwa"
+      ],
+      "episodes": "1-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BokuNoHeroAcademiaS3-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/BokuNoHeroAcademiaS3-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Long Hope Philia <TV Limited.>",
+      "artists": [
+        "Masaki Suda"
+      ],
+      "episodes": "14-25",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BokuNoHeroAcademiaS3-ED2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/BokuNoHeroAcademiaS3-ED2.webm"
+    }
+  ],
+  "100182": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "ADAMAS",
+      "artists": [
+        "LiSA"
+      ],
+      "episodes": "1-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/SwordArtOnlineAlicization-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/SwordArtOnlineAlicization-OP1-NCBD1080.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "RESISTER",
+      "artists": [
+        "ASCA"
+      ],
+      "episodes": "14-20",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/SwordArtOnlineAlicization-OP2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/SwordArtOnlineAlicization-OP2-NCBD1080.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Iris",
+      "artists": [
+        "Eir Aoi"
+      ],
+      "episodes": "2-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/SwordArtOnlineAlicization-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/SwordArtOnlineAlicization-ED1-NCBD1080.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "forget-me-not",
+      "artists": [
+        "ReoNa"
+      ],
+      "episodes": "14-18, 20-22, 24",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/SwordArtOnlineAlicization-ED2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/SwordArtOnlineAlicization-ED2-NCBD1080.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 3,
+      "slug": "ED3",
+      "song": "Niji no Kanata ni",
+      "artists": [
+        "ReoNa"
+      ],
+      "episodes": "19",
+      "spoiler": true,
+      "nsfw": true,
+      "audio": "https://a.animethemes.moe/SwordArtOnlineAlicization-ED3.ogg",
+      "video": "https://v.animethemes.moe/SwordArtOnlineAlicization-ED3.webm"
+    }
+  ],
   "100240": [
     {
       "type": "OP",
@@ -6187,6 +7378,34 @@
       "nsfw": true,
       "audio": "https://a.animethemes.moe/KakeguruiS2-ED1-NCBD1080.ogg",
       "video": "https://v.animethemes.moe/KakeguruiS2-ED1.webm"
+    }
+  ],
+  "101167": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "HELLO to DREAM",
+      "artists": [
+        "Yuka Iguchi"
+      ],
+      "episodes": null,
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/DanMachiS2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/DanMachiS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Sasayaka na Shukusai",
+      "artists": [],
+      "episodes": "2-10",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/DanMachiS2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/DanMachiS2-ED1.webm"
     }
   ],
   "101231": [
@@ -6483,6 +7702,7 @@
       "video": "https://v.animethemes.moe/VinlandSaga-ED2-NCBD1080.webm"
     }
   ],
+  "101410": [],
   "101759": [
     {
       "type": "OP",
@@ -6616,7 +7836,36 @@
       "video": "https://v.animethemes.moe/KimetsuNoYaiba-ED2-Lyrics.webm"
     }
   ],
+  "102351": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "katharsis",
+      "artists": [
+        "TK from Ling tosite sigure"
+      ],
+      "episodes": null,
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/TokyoGhoulRES2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/TokyoGhoulRES2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Rakuen no Kimi",
+      "artists": [],
+      "episodes": null,
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/TokyoGhoulRES2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/TokyoGhoulRES2-ED1.webm"
+    }
+  ],
   "102755": [],
+  "102997": [],
   "103139": [
     {
       "type": "OP",
@@ -6659,6 +7908,36 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/DomesticNaKanojo-ED2.ogg",
       "video": "https://v.animethemes.moe/DomesticNaKanojo-ED2.webm"
+    }
+  ],
+  "103223": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Setsuna no Ai",
+      "artists": [
+        "GRANRODEO"
+      ],
+      "episodes": "1-2",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BungouStrayDogsS3-OP1-BD1080.ogg",
+      "video": "https://v.animethemes.moe/BungouStrayDogsS3-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Lily",
+      "artists": [
+        "Luck Life"
+      ],
+      "episodes": "2-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BungouStrayDogsS3-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/BungouStrayDogsS3-ED1.webm"
     }
   ],
   "103572": [
@@ -6715,6 +7994,95 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/AobutaMovie-ED1.ogg",
       "video": "https://v.animethemes.moe/AobutaMovie-ED1.webm"
+    }
+  ],
+  "104243": [],
+  "104276": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Polaris",
+      "artists": [
+        "BLUE ENCOUNT"
+      ],
+      "episodes": "1-14",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BokuNoHeroAcademiaS4-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/BokuNoHeroAcademiaS4-OP1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "Star Marker",
+      "artists": [
+        "KANA-BOON"
+      ],
+      "episodes": "15-25",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BokuNoHeroAcademiaS4-OP2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/BokuNoHeroAcademiaS4-OP2-NCDVD480.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Koukai no Uta",
+      "artists": [
+        "Sayuri"
+      ],
+      "episodes": "1-14",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BokuNoHeroAcademiaS4-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/BokuNoHeroAcademiaS4-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Shout Baby",
+      "artists": [
+        "Ryokuoushoku Shakai"
+      ],
+      "episodes": "15-25",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BokuNoHeroAcademiaS4-ED2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/BokuNoHeroAcademiaS4-ED2-NCDVD480.webm"
+    }
+  ],
+  "104578": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Shoukei to Shikabane no Michi",
+      "artists": [
+        "Linked Horizon"
+      ],
+      "episodes": "1-5, 7, 9-10",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ShingekiNoKyojinS3Part2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/ShingekiNoKyojinS3Part2-OP1-NCBD1080.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Name of Love",
+      "artists": [
+        "Cinema Staff"
+      ],
+      "episodes": "1-8",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ShingekiNoKyojinS3Part2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/ShingekiNoKyojinS3Part2-ED1-NCBD1080.webm"
     }
   ],
   "105310": [
@@ -6863,6 +8231,37 @@
       "video": "https://v.animethemes.moe/HelloWorld-ED1.webm"
     }
   ],
+  "106625": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "PHOENIX",
+      "artists": [
+        "BURNOUT SYNDROMES"
+      ],
+      "episodes": null,
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/HaikyuuS4-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/HaikyuuS4-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Kessen Spirit",
+      "artists": [
+        "CHiCO",
+        "HoneyWorks"
+      ],
+      "episodes": null,
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/HaikyuuS4-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/HaikyuuS4-ED1.webm"
+    }
+  ],
   "108465": [
     {
       "type": "OP",
@@ -6905,6 +8304,546 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/MushokuTensei-OP2-NCBD1080.ogg",
       "video": "https://v.animethemes.moe/MushokuTensei-OP2.webm"
+    }
+  ],
+  "108489": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Megumi no Ame",
+      "artists": [
+        "Nagi Yanagi"
+      ],
+      "episodes": "1-2",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/OreGairuS3-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/OreGairuS3-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Diamond no Jundo",
+      "artists": [
+        "Yui Yuigahama",
+        "Yukino Yukinoshita"
+      ],
+      "episodes": "1-3, 5-9",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/OreGairuS3-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/OreGairuS3-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Diamond no Jundo ~Yui Ballade~",
+      "artists": [
+        "Yui Yuigahama"
+      ],
+      "episodes": "4",
+      "spoiler": true,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/OreGairuS3-ED2.ogg",
+      "video": "https://v.animethemes.moe/OreGairuS3-ED2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 3,
+      "slug": "ED3",
+      "song": "Diamond no Jundo ~Yukino Ballade~",
+      "artists": [
+        "Yukino Yukinoshita"
+      ],
+      "episodes": "11",
+      "spoiler": true,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/OreGairuS3-ED3.ogg",
+      "video": "https://v.animethemes.moe/OreGairuS3-ED3.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 4,
+      "slug": "ED4",
+      "song": "Yukitoki",
+      "artists": [
+        "Nagi Yanagi"
+      ],
+      "episodes": "12",
+      "spoiler": true,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/OreGairuS3-ED4.ogg",
+      "video": "https://v.animethemes.moe/OreGairuS3-ED4.webm"
+    }
+  ],
+  "108511": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Storyteller",
+      "artists": [
+        "TRUE"
+      ],
+      "episodes": "1-10, 12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/TensuraS2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/TensuraS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "STORYSEEKER",
+      "artists": [
+        "STEREO DIVE FOUNDATION"
+      ],
+      "episodes": "1-9, 11-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/TensuraS2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/TensuraS2-ED1.webm"
+    }
+  ],
+  "108632": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Realize",
+      "artists": [
+        "Konomi Suzuki"
+      ],
+      "episodes": "2, 5, 8",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ReZeroS2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/ReZeroS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Memento",
+      "artists": [
+        "nonoc"
+      ],
+      "episodes": "3-4, 6-7, 9-11, 13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ReZeroS2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/ReZeroS2-ED1.webm"
+    }
+  ],
+  "108725": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Identity",
+      "artists": [
+        "Kiro Akiyama"
+      ],
+      "episodes": "1-5",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/YakusokuNoNeverlandS2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/YakusokuNoNeverlandS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Mahou",
+      "artists": [
+        "Myuk"
+      ],
+      "episodes": "1-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/YakusokuNoNeverlandS2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/YakusokuNoNeverlandS2-ED1.webm"
+    }
+  ],
+  "108759": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Resolution",
+      "artists": [
+        "Haruka Tomatsu"
+      ],
+      "episodes": "1-8",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/SwordArtOnlineAlicizationS2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/SwordArtOnlineAlicizationS2-OP1-NCBD1080.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "unlasting",
+      "artists": [
+        "LiSA"
+      ],
+      "episodes": null,
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/SwordArtOnlineAlicizationS2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/SwordArtOnlineAlicizationS2-ED1-NCBD1080.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Blazing the future",
+      "artists": [
+        "Alice",
+        "Eugeo",
+        "Kirito"
+      ],
+      "episodes": null,
+      "spoiler": true,
+      "nsfw": true,
+      "audio": "https://a.animethemes.moe/SwordArtOnlineAlicizationReflection-ED1.ogg",
+      "video": "https://v.animethemes.moe/SwordArtOnlineAlicizationReflection-ED1.webm"
+    }
+  ],
+  "108928": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "ROB THE FRONTIER",
+      "artists": [
+        "UVERworld"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/NanatsuNoTaizaiKamigamiNoGekirin-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/NanatsuNoTaizaiKamigamiNoGekirin-OP1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "delete",
+      "artists": [
+        "SID"
+      ],
+      "episodes": "13-24",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/NanatsuNoTaizaiKamigamiNoGekirin-OP2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/NanatsuNoTaizaiKamigamiNoGekirin-OP2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Regeneration",
+      "artists": [
+        "Sora Amamiya"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/NanatsuNoTaizaiKamigamiNoGekirin-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/NanatsuNoTaizaiKamigamiNoGekirin-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Good day",
+      "artists": [],
+      "episodes": "13-24",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/NanatsuNoTaizaiKamigamiNoGekirin-ED2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/NanatsuNoTaizaiKamigamiNoGekirin-ED2.webm"
+    }
+  ],
+  "109261": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Gotoubun no Katachi",
+      "artists": [
+        "Nakano-ke no Itsutsugo",
+        "Nakano-ke no Itsutsugo",
+        "Nakano-ke no Itsutsugo",
+        "Nakano-ke no Itsutsugo",
+        "Nakano-ke no Itsutsugo"
+      ],
+      "episodes": "1-3, 5, 7, 9-10",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/GotoubunNoHanayomeS2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/GotoubunNoHanayomeS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Hatsukoi",
+      "artists": [
+        "Nakano-ke no Itsutsugo",
+        "Nakano-ke no Itsutsugo",
+        "Nakano-ke no Itsutsugo",
+        "Nakano-ke no Itsutsugo",
+        "Nakano-ke no Itsutsugo"
+      ],
+      "episodes": "1-3, 5, 7-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/GotoubunNoHanayomeS2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/GotoubunNoHanayomeS2-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Gotoubun no Kimochi",
+      "artists": [
+        "Nakano-ke no Itsutsugo",
+        "Nakano-ke no Itsutsugo",
+        "Nakano-ke no Itsutsugo",
+        "Nakano-ke no Itsutsugo",
+        "Nakano-ke no Itsutsugo"
+      ],
+      "episodes": "12",
+      "spoiler": true,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/GotoubunNoHanayomeS2-ED2.ogg",
+      "video": "https://v.animethemes.moe/GotoubunNoHanayomeS2-ED2.webm"
+    }
+  ],
+  "110277": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Boku no Sensou",
+      "artists": [
+        "Shinsei Kamattechan"
+      ],
+      "episodes": null,
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ShingekiNoKyojinS4-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/ShingekiNoKyojinS4-OP1-NCBD1080.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Shougeki",
+      "artists": [],
+      "episodes": null,
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ShingekiNoKyojinS4-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/ShingekiNoKyojinS4-ED1-NCBD1080.webm"
+    }
+  ],
+  "111762": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Prism",
+      "artists": [
+        "AmPm",
+        "Miyuna"
+      ],
+      "episodes": "1-10",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/FruitsBasketS2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/FruitsBasketS2-OP1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "HOME",
+      "artists": [
+        "Asako Toki"
+      ],
+      "episodes": "14-22, 24-25",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/FruitsBasketS2-OP2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/FruitsBasketS2-OP2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "ad meliora",
+      "artists": [
+        "THE CHARM PARK"
+      ],
+      "episodes": "1-6, 8-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/FruitsBasketS2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/FruitsBasketS2-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Haseru Mirai",
+      "artists": [],
+      "episodes": "7",
+      "spoiler": true,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/FruitsBasketS2-ED2.ogg",
+      "video": "https://v.animethemes.moe/FruitsBasketS2-ED2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 3,
+      "slug": "ED3",
+      "song": "Eden",
+      "artists": [
+        "MONKEY MAJIK"
+      ],
+      "episodes": "14-25",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/FruitsBasketS2-ED3-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/FruitsBasketS2-ED3.webm"
+    }
+  ],
+  "112124": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "over and over",
+      "artists": [
+        "Yuka Iguchi"
+      ],
+      "episodes": null,
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/DanMachiS3-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/DanMachiS3-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Evergreen",
+      "artists": [
+        "sajou no hana",
+        "sajou no hana"
+      ],
+      "episodes": "2-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/DanMachiS3-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/DanMachiS3-ED1.webm"
+    }
+  ],
+  "112300": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Howling",
+      "artists": [
+        "ASCA"
+      ],
+      "episodes": null,
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MahoukaKoukouNoRettouseiS2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/MahoukaKoukouNoRettouseiS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Namonai Hana",
+      "artists": [
+        "Miki Satou"
+      ],
+      "episodes": "2-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MahoukaKoukouNoRettouseiS2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/MahoukaKoukouNoRettouseiS2-ED1.webm"
+    }
+  ],
+  "112323": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Daylight",
+      "artists": [
+        "MindaRyn"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ArifuretaS2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/ArifuretaS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Gedou Sanka",
+      "artists": [
+        "FantasticYouth"
+      ],
+      "episodes": "1, 3, 5, 7, 9, 11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ArifuretaS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/ArifuretaS2-ED1.webm"
+    }
+  ],
+  "112641": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "DADDY! DADDY! DO! feat. Airi Suzuki",
+      "artists": [
+        "Masayuki Suzuki",
+        "Airi Suzuki"
+      ],
+      "episodes": "1-10",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KaguyaSamaWaKokurasetaiS2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/KaguyaSamaWaKokurasetaiS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Kaze ni Fukarete",
+      "artists": [],
+      "episodes": "2-3",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KaguyaSamaWaKokurasetaiS2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/KaguyaSamaWaKokurasetaiS2-ED1.webm"
     }
   ],
   "113415": [
@@ -6963,6 +8902,50 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/JujutsuKaisen-ED2-NCBD1080.ogg",
       "video": "https://v.animethemes.moe/JujutsuKaisen-ED2.webm"
+    }
+  ],
+  "113538": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Toppakou",
+      "artists": [
+        "SUPER BEAVER"
+      ],
+      "episodes": null,
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/HaikyuuS5-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/HaikyuuS5-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "One Day",
+      "artists": [
+        "SPYAIR"
+      ],
+      "episodes": "1-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/HaikyuuS5-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/HaikyuuS5-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Imagination",
+      "artists": [
+        "SPYAIR"
+      ],
+      "episodes": "12",
+      "spoiler": true,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/HaikyuuS5-ED2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/HaikyuuS5-ED2.webm"
     }
   ],
   "113814": [
@@ -7105,6 +9088,106 @@
       "video": "https://v.animethemes.moe/XianWangDeRichangShenghuo-ED1.webm"
     }
   ],
+  "114236": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "SPARK-AGAIN",
+      "artists": [
+        "Aimer"
+      ],
+      "episodes": "1-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/EnenNoShouboutaiS2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/EnenNoShouboutaiS2-OP1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "Torch of Liberty",
+      "artists": [
+        "KANA-BOON"
+      ],
+      "episodes": "14-24",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/EnenNoShouboutaiS2-OP2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/EnenNoShouboutaiS2-OP2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "ID",
+      "artists": [
+        "Cider Girl"
+      ],
+      "episodes": "1-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/EnenNoShouboutaiS2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/EnenNoShouboutaiS2-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Desire",
+      "artists": [
+        "PELICAN FANCLUB"
+      ],
+      "episodes": "14-23",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/EnenNoShouboutaiS2-ED2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/EnenNoShouboutaiS2-ED2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 3,
+      "slug": "ED3",
+      "song": "Inferno",
+      "artists": [],
+      "episodes": "24",
+      "spoiler": true,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/EnenNoShouboutaiS2-ED3.ogg",
+      "video": "https://v.animethemes.moe/EnenNoShouboutaiS2-ED3.webm"
+    }
+  ],
+  "114308": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "ANIMA",
+      "artists": [
+        "ReoNa"
+      ],
+      "episodes": "1-5",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/SwordArtOnlineAlicizationS3-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/SwordArtOnlineAlicizationS3-OP1-NCBD1080.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "I will...",
+      "artists": [
+        "Eir Aoi"
+      ],
+      "episodes": "1-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/SwordArtOnlineAlicizationS3-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/SwordArtOnlineAlicizationS3-ED1-NCBD1080.webm"
+    }
+  ],
   "114535": [
     {
       "type": "OP",
@@ -7131,6 +9214,50 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/FumetsuNoAnataE-ED1.ogg",
       "video": "https://v.animethemes.moe/FumetsuNoAnataE-ED1.webm"
+    }
+  ],
+  "114745": [
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "Katachi",
+      "artists": [
+        "Riko Azuna"
+      ],
+      "episodes": "1-6, 8-9, 11-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MadeInAbyssS2-OP2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/MadeInAbyssS2-OP2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Endless Embrace",
+      "artists": [
+        "MYTH & ROID"
+      ],
+      "episodes": "2-8, 10-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MadeInAbyssS2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/MadeInAbyssS2-ED1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "GRAVITY",
+      "artists": [
+        "Arnór Dan"
+      ],
+      "episodes": "1",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MadeInAbyssS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/MadeInAbyssS2-OP1.webm"
     }
   ],
   "115230": [
@@ -7237,6 +9364,209 @@
       "video": "https://v.animethemes.moe/86-ED2.webm"
     }
   ],
+  "116674": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Scar",
+      "artists": [
+        "Tatsuya Kitani"
+      ],
+      "episodes": "2-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/Bleach2022-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/Bleach2022-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Saihate",
+      "artists": [
+        "SennaRin"
+      ],
+      "episodes": "2-6, 8-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/Bleach2022-ED2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/Bleach2022-ED2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Rapport",
+      "artists": [
+        "Tatsuya Kitani"
+      ],
+      "episodes": "1",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/Bleach2022-ED1.ogg",
+      "video": "https://v.animethemes.moe/Bleach2022-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 3,
+      "slug": "ED3",
+      "song": "Number One - Bankai",
+      "artists": [
+        "Hazel Fernandes"
+      ],
+      "episodes": "13",
+      "spoiler": true,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/Bleach2022-ED3.ogg",
+      "video": "https://v.animethemes.moe/Bleach2022-ED3.webm"
+    }
+  ],
+  "116742": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Like Flames",
+      "artists": [
+        "MindaRyn"
+      ],
+      "episodes": "1-9, 11-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/TensuraS2Part2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/TensuraS2Part2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Reincarnate",
+      "artists": [
+        "Takuma Terashima"
+      ],
+      "episodes": "1-8, 10-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/TensuraS2Part2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/TensuraS2Part2-ED1.webm"
+    }
+  ],
+  "116752": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Hikari Are",
+      "artists": [],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/NanatsuNoTaizaiFunnuNoShinpan-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/NanatsuNoTaizaiFunnuNoShinpan-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "time",
+      "artists": [
+        "ReoNa",
+        "SawanoHiroyuki[nZk]"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/NanatsuNoTaizaiFunnuNoShinpan-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/NanatsuNoTaizaiFunnuNoShinpan-ED1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "Eien no Aria",
+      "artists": [
+        "Sora Amamiya"
+      ],
+      "episodes": "13-24",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/NanatsuNoTaizaiFunnuNoShinpan-OP2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/NanatsuNoTaizaiFunnuNoShinpan-OP2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "NAMELY",
+      "artists": [
+        "UVERworld"
+      ],
+      "episodes": "13-24",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/NanatsuNoTaizaiFunnuNoShinpan-ED2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/NanatsuNoTaizaiFunnuNoShinpan-ED2.webm"
+    }
+  ],
+  "117193": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "No.1",
+      "artists": [
+        "DISH//"
+      ],
+      "episodes": "1-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BokuNoHeroAcademiaS5-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/BokuNoHeroAcademiaS5-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Ashiato",
+      "artists": [
+        "the peggies"
+      ],
+      "episodes": "1-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BokuNoHeroAcademiaS5-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/BokuNoHeroAcademiaS5-ED1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "Merry-Go-Round",
+      "artists": [
+        "MAN WITH A MISSION"
+      ],
+      "episodes": "14-19, 25",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BokuNoHeroAcademiaS5-OP2.ogg",
+      "video": "https://v.animethemes.moe/BokuNoHeroAcademiaS5-OP2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Uso ja Nai",
+      "artists": [
+        "Soushi Sakiyama"
+      ],
+      "episodes": "14-25",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BokuNoHeroAcademiaS5-ED2.ogg",
+      "video": "https://v.animethemes.moe/BokuNoHeroAcademiaS5-ED2.webm"
+    }
+  ],
   "117989": [
     {
       "type": "OP",
@@ -7261,6 +9591,78 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/MegamiRyouNoRyouboKun-ED1-NCBD1080.ogg",
       "video": "https://v.animethemes.moe/MegamiRyouNoRyouboKun-ED1.webm"
+    }
+  ],
+  "119661": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Long shot",
+      "artists": [
+        "Mayu Maeshima"
+      ],
+      "episodes": "6, 8, 12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ReZeroS2Part2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/ReZeroS2Part2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Memento",
+      "artists": [
+        "nonoc"
+      ],
+      "episodes": "1, 3",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ReZeroS2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/ReZeroS2-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Door",
+      "artists": [
+        "Emilia"
+      ],
+      "episodes": "2",
+      "spoiler": true,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ReZeroS2Part2-ED1.ogg",
+      "video": "https://v.animethemes.moe/ReZeroS2Part2-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 3,
+      "slug": "ED3",
+      "song": "Believe in you",
+      "artists": [
+        "nonoc"
+      ],
+      "episodes": "4-9, 11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ReZeroS2Part2-ED2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/ReZeroS2Part2-ED2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 4,
+      "slug": "ED4",
+      "song": "Anata no Shiranai Koto",
+      "artists": [
+        "Ram"
+      ],
+      "episodes": "10",
+      "spoiler": true,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ReZeroS2Part2-ED3.ogg",
+      "video": "https://v.animethemes.moe/ReZeroS2Part2-ED3.webm"
     }
   ],
   "120120": [
@@ -7403,6 +9805,112 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/Horimiya-ED1-NCBD1080.ogg",
       "video": "https://v.animethemes.moe/Horimiya-ED1.webm"
+    }
+  ],
+  "124194": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Pleasure",
+      "artists": [
+        "WARPs UP"
+      ],
+      "episodes": "1-3, 5-10, 12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/FruitsBasketS3-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/FruitsBasketS3-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Haru Urara",
+      "artists": [
+        "GENIC"
+      ],
+      "episodes": "1-11, 13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/FruitsBasketS3-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/FruitsBasketS3-ED1.webm"
+    }
+  ],
+  "125367": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "GIRI GIRI",
+      "artists": [
+        "Masayuki Suzuki",
+        "Sumire Yoshida"
+      ],
+      "episodes": "1-4, 6-8, 10-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KaguyaSamaWaKokurasetaiS3-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/KaguyaSamaWaKokurasetaiS3-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Heart wa Oteage",
+      "artists": [
+        "Airi Suzuki"
+      ],
+      "episodes": "2-4, 6-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KaguyaSamaWaKokurasetaiS3-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/KaguyaSamaWaKokurasetaiS3-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "My Nonfiction",
+      "artists": [
+        "Chika Fujiwara",
+        "Miyuki Shirogane"
+      ],
+      "episodes": "5",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KaguyaSamaWaKokurasetaiS3-ED2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/KaguyaSamaWaKokurasetaiS3-ED2.webm"
+    }
+  ],
+  "126357": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Arrival",
+      "artists": [
+        "Liao Jialin"
+      ],
+      "episodes": null,
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/XianWangDeRichangShenghuoS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/XianWangDeRichangShenghuoS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Around the Stars",
+      "artists": [
+        "Wang Xinyu"
+      ],
+      "episodes": null,
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/XianWangDeRichangShenghuoS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/XianWangDeRichangShenghuoS2-ED1.webm"
     }
   ],
   "126546": [
@@ -7680,6 +10188,92 @@
       "video": "https://v.animethemes.moe/ChainsawMan-ED12.webm"
     }
   ],
+  "127720": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Mezame no Uta",
+      "artists": [
+        "Yuiko Oohara"
+      ],
+      "episodes": "1-2",
+      "spoiler": true,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MushokuTenseiPart2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/MushokuTenseiPart2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Kaze to Iku Michi",
+      "artists": [
+        "Yuiko Oohara"
+      ],
+      "episodes": "1-10, 12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MushokuTenseiPart2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/MushokuTenseiPart2-ED1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "Keishou no Uta",
+      "artists": [
+        "Yuiko Oohara"
+      ],
+      "episodes": "3-4",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MushokuTenseiPart2-OP2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/MushokuTenseiPart2-OP2.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 3,
+      "slug": "OP3",
+      "song": "Inori no Uta",
+      "artists": [
+        "Yuiko Oohara"
+      ],
+      "episodes": "5-7",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MushokuTenseiPart2-OP3-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/MushokuTenseiPart2-OP3.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 4,
+      "slug": "OP4",
+      "song": "Tooku no Komori no Uta",
+      "artists": [
+        "Yuiko Oohara"
+      ],
+      "episodes": "8-10",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MushokuTenseiPart2-OP4-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/MushokuTenseiPart2-OP4.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 5,
+      "slug": "OP5",
+      "song": "Tabibito no uta ~Kikyou~",
+      "artists": [
+        "Yuiko Oohara"
+      ],
+      "episodes": "11-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MushokuTenseiPart2-OP5-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/MushokuTenseiPart2-OP5.webm"
+    }
+  ],
   "127911": [
     {
       "type": "OP",
@@ -7799,6 +10393,37 @@
       "video": "https://v.animethemes.moe/Imouza-ED1.webm"
     }
   ],
+  "129196": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Tentou",
+      "artists": [
+        "sajou no hana",
+        "sajou no hana"
+      ],
+      "episodes": "1-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/DanMachiS4-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/DanMachiS4-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Guide",
+      "artists": [
+        "Saori Hayami"
+      ],
+      "episodes": "2-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/DanMachiS4-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/DanMachiS4-ED1.webm"
+    }
+  ],
   "129201": [
     {
       "type": "OP",
@@ -7869,6 +10494,50 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/SummertimeRender-ED3.ogg",
       "video": "https://v.animethemes.moe/SummertimeRender-ED3.webm"
+    }
+  ],
+  "129874": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Akeboshi",
+      "artists": [
+        "LiSA"
+      ],
+      "episodes": "1-6",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KimetsuNoYaibaMugenResshaTV-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/KimetsuNoYaibaMugenResshaTV-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Shirogane",
+      "artists": [
+        "LiSA"
+      ],
+      "episodes": "2-6",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KimetsuNoYaibaMugenResshaTV-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/KimetsuNoYaibaMugenResshaTV-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Homura",
+      "artists": [
+        "LiSA"
+      ],
+      "episodes": "7",
+      "spoiler": true,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KimetsuNoYaibaMugenRessha-ED1.ogg",
+      "video": "https://v.animethemes.moe/KimetsuNoYaibaMugenRessha-ED1.webm"
     }
   ],
   "129898": [
@@ -8158,6 +10827,66 @@
       "video": "https://v.animethemes.moe/TaktOpDestiny-ED1.webm"
     }
   ],
+  "131586": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Kyoukaisen",
+      "artists": [
+        "amazarashi"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/86S2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/86S2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Alchemilla",
+      "artists": [
+        "Regal Lily"
+      ],
+      "episodes": "2-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/86S2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/86S2-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Avid",
+      "artists": [
+        "SawanoHiroyuki[nZk]",
+        "Mizuki"
+      ],
+      "episodes": "12",
+      "spoiler": true,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/86S2-ED2.ogg",
+      "video": "https://v.animethemes.moe/86S2-ED2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 3,
+      "slug": "ED3",
+      "song": "LilaS",
+      "artists": [
+        "SawanoHiroyuki[nZk]",
+        "Honoka Takahashi"
+      ],
+      "episodes": "12",
+      "spoiler": true,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/86S2-ED3.ogg",
+      "video": "https://v.animethemes.moe/86S2-ED3.webm"
+    }
+  ],
   "131646": [
     {
       "type": "OP",
@@ -8186,6 +10915,34 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/VanitasNoCarte-ED1-NCBD.ogg",
       "video": "https://v.animethemes.moe/VanitasNoCarte-ED1-NCBD.webm"
+    }
+  ],
+  "131681": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "The Rumbling",
+      "artists": [
+        "SiM"
+      ],
+      "episodes": "1-8, 10-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ShingekiNoKyojinS4Part2-OP1.ogg",
+      "video": "https://v.animethemes.moe/ShingekiNoKyojinS4Part2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Akuma no Ko",
+      "artists": [],
+      "episodes": "1-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ShingekiNoKyojinS4Part2-ED1.ogg",
+      "video": "https://v.animethemes.moe/ShingekiNoKyojinS4Part2-ED1.webm"
     }
   ],
   "132405": [
@@ -8318,6 +11075,154 @@
       "video": "https://v.animethemes.moe/AoAshi-ED2.webm"
     }
   ],
+  "135136": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Your Name",
+      "artists": [
+        "Little Glee Monster"
+      ],
+      "episodes": "1-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/VanitasNoCartePart2-OP1-NCBD.ogg",
+      "video": "https://v.animethemes.moe/VanitasNoCartePart2-OP1-NCBD.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "salvation",
+      "artists": [],
+      "episodes": "1-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/VanitasNoCartePart2-ED1-NCBD.ogg",
+      "video": "https://v.animethemes.moe/VanitasNoCartePart2-ED1-NCBD.webm"
+    }
+  ],
+  "135865": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Why? RED induction",
+      "artists": [
+        "MYTH & ROID"
+      ],
+      "episodes": "2-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/YoujoSenkiS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/YoujoSenkiS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Weiter! Weiter!",
+      "artists": [
+        "Tanya Degurechaff"
+      ],
+      "episodes": "2-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/YoujoSenkiS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/YoujoSenkiS2-ED1.webm"
+    }
+  ],
+  "136430": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "River",
+      "artists": [
+        "Anonymouz"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/VinlandSagaS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/VinlandSagaS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Without Love",
+      "artists": [
+        "LMYK"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/VinlandSagaS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/VinlandSagaS2-ED1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "Paradox",
+      "artists": [
+        "Survive Said The Prophet"
+      ],
+      "episodes": "13-24",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/VinlandSagaS2-OP2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/VinlandSagaS2-OP2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Ember",
+      "artists": [
+        "haju:harmonics"
+      ],
+      "episodes": "13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/VinlandSagaS2-ED2v3-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/VinlandSagaS2-ED2.webm"
+    }
+  ],
+  "136804": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Growing Up",
+      "artists": [
+        "Machico"
+      ],
+      "episodes": "1-5, 7-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KonosubaS3-OP1.ogg",
+      "video": "https://v.animethemes.moe/KonosubaS3-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Ano Hi no Mama no Bokura",
+      "artists": [
+        "Darkness",
+        "Megumin",
+        "Aqua"
+      ],
+      "episodes": "2-10",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KonosubaS3-ED1.ogg",
+      "video": "https://v.animethemes.moe/KonosubaS3-ED1.webm"
+    }
+  ],
   "137667": [
     {
       "type": "ED",
@@ -8334,6 +11239,7 @@
       "video": "https://v.animethemes.moe/GuimiZhiZhuXiaochouPian-ED1.webm"
     }
   ],
+  "137735": [],
   "137822": [
     {
       "type": "OP",
@@ -8390,6 +11296,125 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/BlueLock-ED2.ogg",
       "video": "https://v.animethemes.moe/BlueLock-ED2.webm"
+    }
+  ],
+  "138565": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "PINK BLOOD",
+      "artists": [
+        "Hikaru Utada"
+      ],
+      "episodes": "1-20",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/FumetsuNoAnataES2-OP1.ogg",
+      "video": "https://v.animethemes.moe/FumetsuNoAnataES2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Roots",
+      "artists": [],
+      "episodes": "1-19",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/FumetsuNoAnataES2-ED1.ogg",
+      "video": "https://v.animethemes.moe/FumetsuNoAnataES2-ED1.webm"
+    }
+  ],
+  "139630": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Hitamuki",
+      "artists": [
+        "SUPER BEAVER"
+      ],
+      "episodes": "1-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BokuNoHeroAcademiaS6-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/BokuNoHeroAcademiaS6-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "SKETCH",
+      "artists": [
+        "Kiro Akiyama"
+      ],
+      "episodes": "1-2, 4-8, 10, 12-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BokuNoHeroAcademiaS6-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/BokuNoHeroAcademiaS6-ED1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "Bokura no",
+      "artists": [
+        "Eve"
+      ],
+      "episodes": "14-25",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BokuNoHeroAcademiaS6-OP2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/BokuNoHeroAcademiaS6-OP2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Kitakaze",
+      "artists": [
+        "SIX LOUNGE"
+      ],
+      "episodes": "14-25",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BokuNoHeroAcademiaS6-ED2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/BokuNoHeroAcademiaS6-ED2.webm"
+    }
+  ],
+  "140596": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "LOVE CRAZY",
+      "artists": [
+        "Sumire Uesaka"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/IjiranaideNagatoroSanS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/IjiranaideNagatoroSanS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "MY SADISTIC ADOLESCENCE♡",
+      "artists": [
+        "Yosshii",
+        "Nagatoro-san",
+        "Gamo-chan",
+        "Sakura"
+      ],
+      "episodes": "1-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/IjiranaideNagatoroSanS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/IjiranaideNagatoroSanS2-ED1.webm"
     }
   ],
   "140960": [
@@ -8452,6 +11477,66 @@
       "video": "https://v.animethemes.moe/TomodachiGame-ED1.webm"
     }
   ],
+  "141182": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Auftakt",
+      "artists": [
+        "Aguri Oonishi"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/SeireiGensoukiS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/SeireiGensoukiS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Harumachi Uta",
+      "artists": [
+        "Nanaka Suwa"
+      ],
+      "episodes": "1-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/SeireiGensoukiS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/SeireiGensoukiS2-ED1.webm"
+    }
+  ],
+  "141249": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "TRUE STORY",
+      "artists": [
+        "SCREEN mode"
+      ],
+      "episodes": "1-2",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BungouStrayDogsS4-OP1.ogg",
+      "video": "https://v.animethemes.moe/BungouStrayDogsS4-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Shirushi",
+      "artists": [
+        "Luck Life"
+      ],
+      "episodes": "1-13",
+      "spoiler": true,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BungouStrayDogsS4-ED1.ogg",
+      "video": "https://v.animethemes.moe/BungouStrayDogsS4-ED1.webm"
+    }
+  ],
   "141391": [
     {
       "type": "OP",
@@ -8480,6 +11565,32 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/YofukashiNoUta-ED1-NCBD1080.ogg",
       "video": "https://v.animethemes.moe/YofukashiNoUta-ED1.webm"
+    }
+  ],
+  "141852": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Endless Dreams",
+      "artists": [],
+      "episodes": null,
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/XianWangDeRichangShenghuoS3-OP1.ogg",
+      "video": "https://v.animethemes.moe/XianWangDeRichangShenghuoS3-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Waiting For You At The End Of Time And Space",
+      "artists": [],
+      "episodes": null,
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/XianWangDeRichangShenghuoS3-ED1.ogg",
+      "video": "https://v.animethemes.moe/XianWangDeRichangShenghuoS3-ED1.webm"
     }
   ],
   "141949": [
@@ -8526,6 +11637,184 @@
       "video": "https://v.animethemes.moe/Fuukoi-ED2.webm"
     }
   ],
+  "142329": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Zankyou Zanka",
+      "artists": [
+        "Aimer"
+      ],
+      "episodes": "1-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KimetsuNoYaibaYuukakuHen-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/KimetsuNoYaibaYuukakuHen-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Asa ga Kuru",
+      "artists": [
+        "Aimer"
+      ],
+      "episodes": "2-9",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KimetsuNoYaibaYuukakuHen-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/KimetsuNoYaibaYuukakuHen-ED1.webm"
+    }
+  ],
+  "142838": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "SOUVENIR",
+      "artists": [
+        "BUMP OF CHICKEN"
+      ],
+      "episodes": "1-5, 7-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/SpyXFamilyPart2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/SpyXFamilyPart2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Shikisai",
+      "artists": [
+        "yama"
+      ],
+      "episodes": "1-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/SpyXFamilyPart2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/SpyXFamilyPart2-ED1.webm"
+    }
+  ],
+  "142853": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "White Noise",
+      "artists": [
+        "Official HIGE DANdism"
+      ],
+      "episodes": "1-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/TokyoRevengersS2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/TokyoRevengersS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Kizutsukedo, Aishiteru.",
+      "artists": [
+        "TUYU"
+      ],
+      "episodes": "2-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/TokyoRevengersS2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/TokyoRevengersS2-ED1.webm"
+    }
+  ],
+  "142984": [
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Koshaberi Biyori",
+      "artists": [
+        "FantasticYouth"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KomiSanWaKomyushouDesuS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/KomiSanWaKomyushouDesuS2-ED1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Ao 100 Shoku",
+      "artists": [
+        "Miku Itou"
+      ],
+      "episodes": "2, 4-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KomiSanWaKomyushouDesuS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/KomiSanWaKomyushouDesuS2-OP1.webm"
+    }
+  ],
+  "143271": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Shouted Serenade",
+      "artists": [
+        "LiSA"
+      ],
+      "episodes": "1-4",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MahoukaKoukouNoRettouseiS3-OP1.ogg",
+      "video": "https://v.animethemes.moe/MahoukaKoukouNoRettouseiS3-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "recall",
+      "artists": [
+        "Kairi Yagi"
+      ],
+      "episodes": "2-4",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MahoukaKoukouNoRettouseiS3-ED1.ogg",
+      "video": "https://v.animethemes.moe/MahoukaKoukouNoRettouseiS3-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Snow Noir",
+      "artists": [
+        "Sangatsu no Phantasia"
+      ],
+      "episodes": "5-8",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MahoukaKoukouNoRettouseiS3-ED2.ogg",
+      "video": "https://v.animethemes.moe/MahoukaKoukouNoRettouseiS3-ED2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 3,
+      "slug": "ED3",
+      "song": "Shion no Hanataba wo",
+      "artists": [
+        "ASCA"
+      ],
+      "episodes": "9-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MahoukaKoukouNoRettouseiS3-ED3.ogg",
+      "video": "https://v.animethemes.moe/MahoukaKoukouNoRettouseiS3-ED3.webm"
+    }
+  ],
   "144176": [
     {
       "type": "ED",
@@ -8554,6 +11843,286 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/KamiWaGameNiUeteiru-OP1.ogg",
       "video": "https://v.animethemes.moe/KamiWaGameNiUeteiru-OP1.webm"
+    }
+  ],
+  "145064": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Ao no Sumika",
+      "artists": [
+        "Tatsuya Kitani"
+      ],
+      "episodes": "1-5",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/JujutsuKaisenS2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/JujutsuKaisenS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Akari",
+      "artists": [
+        "Soushi Sakiyama"
+      ],
+      "episodes": "1-5",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/JujutsuKaisenS2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/JujutsuKaisenS2-ED1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "SPECIALZ",
+      "artists": [
+        "King Gnu"
+      ],
+      "episodes": "6-16, 18-19",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/JujutsuKaisenS2-OP2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/JujutsuKaisenS2-OP2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "more than words",
+      "artists": [
+        "Hitsujibungaku"
+      ],
+      "episodes": "6-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/JujutsuKaisenS2-ED2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/JujutsuKaisenS2-ED2.webm"
+    }
+  ],
+  "145139": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Kizuna no Kiseki",
+      "artists": [
+        "MAN WITH A MISSION",
+        "milet"
+      ],
+      "episodes": "1-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KimetsuNoYaibaKatanakajiNoSatoHen-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/KimetsuNoYaibaKatanakajiNoSatoHen-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Koi Kogare",
+      "artists": [
+        "MAN WITH A MISSION",
+        "milet"
+      ],
+      "episodes": "2-10",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KimetsuNoYaibaKatanakajiNoSatoHen-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/KimetsuNoYaibaKatanakajiNoSatoHen-ED1.webm"
+    }
+  ],
+  "145545": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Dance In The Game",
+      "artists": [
+        "ZAQ"
+      ],
+      "episodes": "1-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/YoukosoZitsuS2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/YoukosoZitsuS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Hito Shibai",
+      "artists": [
+        "Mai Fuchigami"
+      ],
+      "episodes": "1-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/YoukosoZitsuS2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/YoukosoZitsuS2-ED1.webm"
+    }
+  ],
+  "145740": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Zero Ignition",
+      "artists": [
+        "Mao Uesugi"
+      ],
+      "episodes": "1-2, 4",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/GrisaiaPhantomTriggerTV-OP1.ogg",
+      "video": "https://v.animethemes.moe/GrisaiaPhantomTriggerTV-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Dandelion",
+      "artists": [
+        "Yoshino Nanjou"
+      ],
+      "episodes": "3, 5",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/GrisaiaPhantomTriggerTV-ED1.ogg",
+      "video": "https://v.animethemes.moe/GrisaiaPhantomTriggerTV-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Crossverse",
+      "artists": [
+        "THE SIXTH LIE"
+      ],
+      "episodes": "13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/GrisaiaPhantomTriggerTV-ED2.ogg",
+      "video": "https://v.animethemes.moe/GrisaiaPhantomTriggerTV-ED2.webm"
+    }
+  ],
+  "146065": [
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Clover",
+      "artists": [
+        "Yuiko Oohara"
+      ],
+      "episodes": null,
+      "spoiler": true,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MushokuTenseiS2E0-ED1.ogg",
+      "video": "https://v.animethemes.moe/MushokuTenseiS2E0-ED1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "spiral",
+      "artists": [
+        "LONGMAN"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MushokuTenseiS2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/MushokuTenseiS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Musubime",
+      "artists": [
+        "Yuiko Oohara"
+      ],
+      "episodes": "2-3, 5-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MushokuTenseiS2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/MushokuTenseiS2-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Hanasakimi",
+      "artists": [
+        "Sylphiette"
+      ],
+      "episodes": "12",
+      "spoiler": true,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MushokuTenseiS2-ED2.ogg",
+      "video": "https://v.animethemes.moe/MushokuTenseiS2-ED2.webm"
+    }
+  ],
+  "146066": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Minor Piece",
+      "artists": [
+        "ZAQ"
+      ],
+      "episodes": "1-4, 6-9, 12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/YoukosoZitsuS3-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/YoukosoZitsuS3-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Konse Daikakumei",
+      "artists": [
+        "Yui Ninomiya"
+      ],
+      "episodes": "2-4, 6-7, 9",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/YoukosoZitsuS3-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/YoukosoZitsuS3-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Fixer",
+      "artists": [
+        "Yui Ninomiya"
+      ],
+      "episodes": "5, 10, 13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/YoukosoZitsuS3-ED2.ogg",
+      "video": "https://v.animethemes.moe/YoukosoZitsuS3-ED2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 3,
+      "slug": "ED3",
+      "song": "Caste Room",
+      "artists": [
+        "ZAQ"
+      ],
+      "episodes": "12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/YoukosoZitsuS3-ED3.ogg",
+      "video": "https://v.animethemes.moe/YoukosoZitsuS3-ED3.webm"
     }
   ],
   "146493": [
@@ -8764,6 +12333,95 @@
       "video": "https://v.animethemes.moe/Hyouken-ED1.webm"
     }
   ],
+  "148862": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "UP TO ME!",
+      "artists": [
+        "Little Glee Monster"
+      ],
+      "episodes": "1-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/NanatsuNoTaizaiMokushirokuNoYonkishi-OP1.ogg",
+      "video": "https://v.animethemes.moe/NanatsuNoTaizaiMokushirokuNoYonkishi-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Friends Are For",
+      "artists": [
+        "MOONCHILD"
+      ],
+      "episodes": "1-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/NanatsuNoTaizaiMokushirokuNoYonkishi-ED1.ogg",
+      "video": "https://v.animethemes.moe/NanatsuNoTaizaiMokushirokuNoYonkishi-ED1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "Your Key",
+      "artists": [
+        "JO1",
+        "JO1"
+      ],
+      "episodes": "12-24",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/NanatsuNoTaizaiMokushirokuNoYonkishi-OP2.ogg",
+      "video": "https://v.animethemes.moe/NanatsuNoTaizaiMokushirokuNoYonkishi-OP2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Mikansei",
+      "artists": [
+        "zakinosuke."
+      ],
+      "episodes": "12-24",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/NanatsuNoTaizaiMokushirokuNoYonkishi-ED2.ogg",
+      "video": "https://v.animethemes.moe/NanatsuNoTaizaiMokushirokuNoYonkishi-ED2.webm"
+    }
+  ],
+  "149118": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Tsuyobi",
+      "artists": [
+        "Ziyoou-vachi"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/EnenNoShouboutaiS3-OP1.ogg",
+      "video": "https://v.animethemes.moe/EnenNoShouboutaiS3-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Urusiren",
+      "artists": [
+        "Umeda Cypher"
+      ],
+      "episodes": "1-5",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/EnenNoShouboutaiS3-ED1.ogg",
+      "video": "https://v.animethemes.moe/EnenNoShouboutaiS3-ED1.webm"
+    }
+  ],
   "150672": [
     {
       "type": "OP",
@@ -8792,6 +12450,37 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/OshiNoKo-ED1.ogg",
       "video": "https://v.animethemes.moe/OshiNoKo-ED1.webm"
+    }
+  ],
+  "151384": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Love is Show",
+      "artists": [
+        "Masayuki Suzuki",
+        "Reni Takagi"
+      ],
+      "episodes": "1-4",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KaguyaSamaWaKokurasetaiMovie-OP1.ogg",
+      "video": "https://v.animethemes.moe/KaguyaSamaWaKokurasetaiMovie-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "heart notes",
+      "artists": [
+        "Airi Suzuki"
+      ],
+      "episodes": "1-4",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KaguyaSamaWaKokurasetaiMovie-ED1.ogg",
+      "video": "https://v.animethemes.moe/KaguyaSamaWaKokurasetaiMovie-ED1.webm"
     }
   ],
   "151801": [
@@ -8989,6 +12678,64 @@
       "video": "https://v.animethemes.moe/Kaijuu8Gou-ED1.webm"
     }
   ],
+  "153406": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "RISE UP",
+      "artists": [
+        "NiziU"
+      ],
+      "episodes": "1-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KamiNoTouS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/KamiNoTouS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "BELIEVE",
+      "artists": [
+        "NiziU"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KamiNoTouS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/KamiNoTouS2-ED1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "NIGHT",
+      "artists": [
+        "Stray Kids"
+      ],
+      "episodes": "1-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KamiNoTouS2KoubouSen-OP1.ogg",
+      "video": "https://v.animethemes.moe/KamiNoTouS2KoubouSen-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Falling Up",
+      "artists": [
+        "Stray Kids"
+      ],
+      "episodes": "1-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KamiNoTouS2KoubouSen-ED1.ogg",
+      "video": "https://v.animethemes.moe/KamiNoTouS2KoubouSen-ED1.webm"
+    }
+  ],
   "153554": [
     {
       "type": "OP",
@@ -9018,6 +12765,37 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/Danjoru-ED1.ogg",
       "video": "https://v.animethemes.moe/Danjoru-ED1.webm"
+    }
+  ],
+  "153800": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Get No Satisfied!",
+      "artists": [
+        "JAM Project",
+        "BABYMETAL"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/OnePunchManS3-OP1.ogg",
+      "video": "https://v.animethemes.moe/OnePunchManS3-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Soko ni Aru Akari",
+      "artists": [
+        "Makoto Furukawa"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/OnePunchManS3-ED1.ogg",
+      "video": "https://v.animethemes.moe/OnePunchManS3-ED1.webm"
     }
   ],
   "153818": [
@@ -9080,6 +12858,66 @@
       "video": "https://v.animethemes.moe/RomanticKiller-ED1.webm"
     }
   ],
+  "154473": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Unending Wish",
+      "artists": [
+        "MindaRyn",
+        "Void_Chords"
+      ],
+      "episodes": "1-9",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ArifuretaS3-OP1.ogg",
+      "video": "https://v.animethemes.moe/ArifuretaS3-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "The other story",
+      "artists": [
+        "DOBERMAN INFINITY"
+      ],
+      "episodes": "1-9",
+      "spoiler": false,
+      "nsfw": true,
+      "audio": "https://a.animethemes.moe/ArifuretaS3-ED1.ogg",
+      "video": "https://v.animethemes.moe/ArifuretaS3-ED1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "Compass",
+      "artists": [
+        "MindaRyn",
+        "Void_Chords"
+      ],
+      "episodes": "10-16",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ArifuretaS3-OP2.ogg",
+      "video": "https://v.animethemes.moe/ArifuretaS3-OP2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Metamorphosis",
+      "artists": [
+        "iScream"
+      ],
+      "episodes": "10-16",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ArifuretaS3-ED2.ogg",
+      "video": "https://v.animethemes.moe/ArifuretaS3-ED2.webm"
+    }
+  ],
   "154587": [
     {
       "type": "OP",
@@ -9138,6 +12976,36 @@
       "video": "https://v.animethemes.moe/SousouNoFrieren-OP2.webm"
     }
   ],
+  "154768": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Ao to Kirameki",
+      "artists": [
+        "Spira Spica"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BisqueDollS2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/BisqueDollS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Kawaii Kaiwai",
+      "artists": [
+        "PiKi"
+      ],
+      "episodes": "2-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BisqueDollS2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/BisqueDollS2-ED1.webm"
+    }
+  ],
   "154965": [
     {
       "type": "OP",
@@ -9167,6 +13035,37 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/YamadaLv999-ED1-NCBD1080.ogg",
       "video": "https://v.animethemes.moe/YamadaLv999-ED1.webm"
+    }
+  ],
+  "155211": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Shikou",
+      "artists": [
+        "Saori Hayami"
+      ],
+      "episodes": "1-8, 10-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/DanMachiS4Part2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/DanMachiS4Part2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Kirikizu",
+      "artists": [
+        "sajou no hana",
+        "sajou no hana"
+      ],
+      "episodes": "1-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/DanMachiS4Part2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/DanMachiS4Part2-ED1.webm"
     }
   ],
   "155783": [
@@ -9212,6 +13111,141 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/TengokuDaimakyou-ED2.ogg",
       "video": "https://v.animethemes.moe/TengokuDaimakyou-ED2.webm"
+    }
+  ],
+  "156110": [],
+  "156822": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "PEACEKEEPER",
+      "artists": [
+        "STEREO DIVE FOUNDATION"
+      ],
+      "episodes": "1-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/TensuraS3-OP1.ogg",
+      "video": "https://v.animethemes.moe/TensuraS3-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Believer",
+      "artists": [
+        "Rin Kurusu"
+      ],
+      "episodes": "1-9, 11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/TensuraS3-ED1.ogg",
+      "video": "https://v.animethemes.moe/TensuraS3-ED1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "Renasale Serenade",
+      "artists": [
+        "Momoiro Clover Z"
+      ],
+      "episodes": "12-21, 23",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/TensuraS3-OP2.ogg",
+      "video": "https://v.animethemes.moe/TensuraS3-OP2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Miracle soup",
+      "artists": [
+        "MindaRyn"
+      ],
+      "episodes": "12-23",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/TensuraS3-ED2.ogg",
+      "video": "https://v.animethemes.moe/TensuraS3-ED2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 3,
+      "slug": "ED3",
+      "song": "PEACEKEEPER",
+      "artists": [
+        "STEREO DIVE FOUNDATION"
+      ],
+      "episodes": "24",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/TensuraS3-ED3.ogg",
+      "video": "https://v.animethemes.moe/TensuraS3-ED3.webm"
+    }
+  ],
+  "157692": [],
+  "158927": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Kura Kura",
+      "artists": [
+        "Ado"
+      ],
+      "episodes": "1, 3-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/SpyXFamilyS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/SpyXFamilyS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Todome no Ichigeki",
+      "artists": [
+        "Vaundy",
+        "Cory Wong"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/SpyXFamilyS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/SpyXFamilyS2-ED1.webm"
+    }
+  ],
+  "159322": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "STARS",
+      "artists": [
+        "w.o.d."
+      ],
+      "episodes": "1-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/Bleach2023-OP1.ogg",
+      "video": "https://v.animethemes.moe/Bleach2023-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Endroll",
+      "artists": [
+        "You Kamiyama"
+      ],
+      "episodes": "1-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/Bleach2023-ED1.ogg",
+      "video": "https://v.animethemes.moe/Bleach2023-ED1.webm"
     }
   ],
   "159831": [
@@ -9272,6 +13306,166 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/HametsuNoOukoku-ED1.ogg",
       "video": "https://v.animethemes.moe/HametsuNoOukoku-ED1.webm"
+    }
+  ],
+  "161964": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "grayscale dominator",
+      "artists": [
+        "OxT"
+      ],
+      "episodes": "1-3",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ShadowGardenS2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/ShadowGardenS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Polaris in the Night",
+      "artists": [
+        "Lambda"
+      ],
+      "episodes": "2",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ShadowGardenS2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/ShadowGardenS2-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Polaris in the Night",
+      "artists": [
+        "Nu"
+      ],
+      "episodes": "3",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ShadowGardenS2-ED2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/ShadowGardenS2-ED2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 3,
+      "slug": "ED3",
+      "song": "Polaris in the Night",
+      "artists": [
+        "Kai"
+      ],
+      "episodes": "4",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ShadowGardenS2-ED3-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/ShadowGardenS2-ED3.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 4,
+      "slug": "ED4",
+      "song": "Polaris in the Night",
+      "artists": [
+        "Omega"
+      ],
+      "episodes": "5",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ShadowGardenS2-ED4-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/ShadowGardenS2-ED4.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 5,
+      "slug": "ED5",
+      "song": "Everything is Changing",
+      "artists": [
+        "Mayu Maeshima"
+      ],
+      "episodes": "7",
+      "spoiler": true,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ShadowGardenS2-ED5.ogg",
+      "video": "https://v.animethemes.moe/ShadowGardenS2-ED5.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 6,
+      "slug": "ED6",
+      "song": "Darling in the Night",
+      "artists": [
+        "Shichikage",
+        "Shichikage",
+        "Shichikage",
+        "Shichikage",
+        "Shichikage",
+        "Shichikage",
+        "Shichikage"
+      ],
+      "episodes": "8",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ShadowGardenS2-ED6-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/ShadowGardenS2-ED6.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 7,
+      "slug": "ED7",
+      "song": "HIGHEST",
+      "artists": [
+        "OxT"
+      ],
+      "episodes": "12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ShadowGardenS2-ED7.ogg",
+      "video": "https://v.animethemes.moe/ShadowGardenS2-ED7.webm"
+    }
+  ],
+  "162669": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Fumetsu no Anata",
+      "artists": [
+        "Perfume"
+      ],
+      "episodes": "1-22",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/FumetsuNoAnataES3-OP1.ogg",
+      "video": "https://v.animethemes.moe/FumetsuNoAnataES3-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Recollections",
+      "artists": [],
+      "episodes": "1-15",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/FumetsuNoAnataES3-ED1.ogg",
+      "video": "https://v.animethemes.moe/FumetsuNoAnataES3-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Recollections Ver. 2",
+      "artists": [],
+      "episodes": "16-21",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/FumetsuNoAnataES3-ED2.ogg",
+      "video": "https://v.animethemes.moe/FumetsuNoAnataES3-ED2.webm"
     }
   ],
   "162804": [
@@ -9504,6 +13698,196 @@
       "video": "https://v.animethemes.moe/HorimiyaPiece-ED2.webm"
     }
   ],
+  "163134": [
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Reweave",
+      "artists": [
+        "Konomi Suzuki"
+      ],
+      "episodes": "1",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ReZeroS3-ED1.ogg",
+      "video": "https://v.animethemes.moe/ReZeroS3-ED1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Reweave",
+      "artists": [
+        "Konomi Suzuki"
+      ],
+      "episodes": "2-3, 5, 7, 9",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ReZeroS3-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/ReZeroS3-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "NOX LUX",
+      "artists": [
+        "MYTH & ROID"
+      ],
+      "episodes": "2, 4-6, 9-14",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ReZeroS3-ED2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/ReZeroS3-ED2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 3,
+      "slug": "ED3",
+      "song": "I Trust You",
+      "artists": [
+        "Emilia"
+      ],
+      "episodes": "7",
+      "spoiler": true,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ReZeroS3-ED3.ogg",
+      "video": "https://v.animethemes.moe/ReZeroS3-ED3.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 4,
+      "slug": "ED4",
+      "song": "Priestella no Kimi yo",
+      "artists": [
+        "Liliana"
+      ],
+      "episodes": "16",
+      "spoiler": true,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ReZeroS3-ED4.ogg",
+      "video": "https://v.animethemes.moe/ReZeroS3-ED4.webm"
+    }
+  ],
+  "163139": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Ta ga Tame",
+      "artists": [
+        "TK from Ling tosite sigure"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BokuNoHeroAcademiaS7-OP1.ogg",
+      "video": "https://v.animethemes.moe/BokuNoHeroAcademiaS7-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Tsubomi",
+      "artists": [
+        "Omoinotake"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BokuNoHeroAcademiaS7-ED1.ogg",
+      "video": "https://v.animethemes.moe/BokuNoHeroAcademiaS7-ED1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "Curtain Call",
+      "artists": [
+        "Yuuri"
+      ],
+      "episodes": "10-16",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BokuNoHeroAcademiaS7-OP2.ogg",
+      "video": "https://v.animethemes.moe/BokuNoHeroAcademiaS7-OP2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Rokutousei",
+      "artists": [
+        "ZARAME"
+      ],
+      "episodes": "10-18, 21",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BokuNoHeroAcademiaS7-ED2.ogg",
+      "video": "https://v.animethemes.moe/BokuNoHeroAcademiaS7-ED2.webm"
+    }
+  ],
+  "163146": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Boujaku no Charisma",
+      "artists": [
+        "UNISON SQUARE GARDEN"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BlueLockS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/BlueLockS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "One",
+      "artists": [
+        "Snow Man"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BlueLockS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/BlueLockS2-ED1.webm"
+    }
+  ],
+  "163263": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Tetsu no Ori",
+      "artists": [
+        "GRANRODEO"
+      ],
+      "episodes": "1-10",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BungouStrayDogsS5-OP1.ogg",
+      "video": "https://v.animethemes.moe/BungouStrayDogsS5-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Kiseki",
+      "artists": [
+        "Luck Life"
+      ],
+      "episodes": "1-2, 4-11",
+      "spoiler": true,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BungouStrayDogsS5-ED1.ogg",
+      "video": "https://v.animethemes.moe/BungouStrayDogsS5-ED1.webm"
+    }
+  ],
   "163270": [
     {
       "type": "OP",
@@ -9532,6 +13916,189 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/WindBreaker-ED1.ogg",
       "video": "https://v.animethemes.moe/WindBreaker-ED1.webm"
+    }
+  ],
+  "163329": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "White Noise",
+      "artists": [
+        "Official HIGE DANdism"
+      ],
+      "episodes": "1-3",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/TokyoRevengersS3-OP1.ogg",
+      "video": "https://v.animethemes.moe/TokyoRevengersS3-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Say My Name",
+      "artists": [
+        "HEY-SMITH"
+      ],
+      "episodes": "2-4, 6-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/TokyoRevengersS3-ED1.ogg",
+      "video": "https://v.animethemes.moe/TokyoRevengersS3-ED1.webm"
+    }
+  ],
+  "166216": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Boku wa...",
+      "artists": [
+        "Atarayo"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BokuyabaS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/BokuyabaS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Koishiteru Jibun Sura Aiserunda",
+      "artists": [
+        "Lam Kohana"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BokuyabaS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/BokuyabaS2-ED1.webm"
+    }
+  ],
+  "166240": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Mugen",
+      "artists": [
+        "MY FIRST STORY",
+        "HYDE"
+      ],
+      "episodes": "1-8",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KimetsuNoYaibaHashiraGeikoHen-OP1.ogg",
+      "video": "https://v.animethemes.moe/KimetsuNoYaibaHashiraGeikoHen-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Tokoshie",
+      "artists": [
+        "MY FIRST STORY",
+        "HYDE"
+      ],
+      "episodes": "2-7",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KimetsuNoYaibaHashiraGeikoHen-ED1.ogg",
+      "video": "https://v.animethemes.moe/KimetsuNoYaibaHashiraGeikoHen-ED1.webm"
+    }
+  ],
+  "166531": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Fatal",
+      "artists": [
+        "GEMN"
+      ],
+      "episodes": "1-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/OshiNoKoS2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/OshiNoKoS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Burning",
+      "artists": [
+        "Hitsujibungaku"
+      ],
+      "episodes": "1-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/OshiNoKoS2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/OshiNoKoS2-ED1.webm"
+    }
+  ],
+  "166610": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Bling-Bang-Bang-Born",
+      "artists": [
+        "Creepy Nuts"
+      ],
+      "episodes": "1-7",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MashleS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/MashleS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Tokyo's Way!",
+      "artists": [
+        "Shiritsu Ebisu Chuugaku"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MashleS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/MashleS2-ED1.webm"
+    }
+  ],
+  "166613": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Kasukana Hana",
+      "artists": [
+        "Tatsuya Kitani",
+        "BABYMETAL"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/JigokurakuS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/JigokurakuS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "PERSONAL",
+      "artists": [
+        "Ziyoou-vachi"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/JigokurakuS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/JigokurakuS2-ED1.webm"
     }
   ],
   "166794": [
@@ -9564,6 +14131,64 @@
       "video": "https://v.animethemes.moe/YubisakiToRenren-ED1.webm"
     }
   ],
+  "166873": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "on the front line",
+      "artists": [
+        "Hitorie"
+      ],
+      "episodes": "2-10",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MushokuTenseiS2Part2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/MushokuTenseiS2Part2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Mamoritai Mono",
+      "artists": [
+        "Yuiko Oohara"
+      ],
+      "episodes": "1-2, 4-5, 7-9, 11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MushokuTenseiS2Part2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/MushokuTenseiS2Part2-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Tsubasa",
+      "artists": [
+        "Nanahoshi"
+      ],
+      "episodes": "3",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MushokuTenseiS2Part2-ED2.ogg",
+      "video": "https://v.animethemes.moe/MushokuTenseiS2Part2-ED2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 3,
+      "slug": "ED3",
+      "song": "Kage Kurabe no Uta",
+      "artists": [
+        "Yuiko Oohara"
+      ],
+      "episodes": "12",
+      "spoiler": true,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MushokuTenseiS2Part2-ED3.ogg",
+      "video": "https://v.animethemes.moe/MushokuTenseiS2Part2-ED3.webm"
+    }
+  ],
   "168374": [
     {
       "type": "OP",
@@ -9592,6 +14217,36 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/7thTimeLoop-ED1.ogg",
       "video": "https://v.animethemes.moe/7thTimeLoop-ED1.webm"
+    }
+  ],
+  "169441": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Shiawase na Yakusoku.",
+      "artists": [
+        "Riria."
+      ],
+      "episodes": "1-9, 11-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/WatashiNoShiawaseS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/WatashiNoShiawaseS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Tsukikage Okuri",
+      "artists": [
+        "Kashitarou Itou"
+      ],
+      "episodes": "2-13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/WatashiNoShiawaseS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/WatashiNoShiawaseS2-ED1.webm"
     }
   ],
   "169580": [
@@ -9624,6 +14279,36 @@
       "video": "https://v.animethemes.moe/KuraNiKa-ED1.webm"
     }
   ],
+  "169755": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Kotoba ni Sezu Tomo",
+      "artists": [
+        "SIX LOUNGE"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/Bleach2024-OP1.ogg",
+      "video": "https://v.animethemes.moe/Bleach2024-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "MONOCHROME",
+      "artists": [
+        "Suisou"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/Bleach2024-ED1.ogg",
+      "video": "https://v.animethemes.moe/Bleach2024-ED1.webm"
+    }
+  ],
   "170130": [
     {
       "type": "ED",
@@ -9653,6 +14338,37 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/Lv2Cheat-OP1.ogg",
       "video": "https://v.animethemes.moe/Lv2Cheat-OP1.webm"
+    }
+  ],
+  "170732": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Shounen",
+      "artists": [
+        "GRe4N BOYZ"
+      ],
+      "episodes": "1-3, 5-8, 10-14",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/DanMachiS5-OP1.ogg",
+      "video": "https://v.animethemes.moe/DanMachiS5-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Hydrate",
+      "artists": [
+        "sajou no hana",
+        "sajou no hana"
+      ],
+      "episodes": "1-15",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/DanMachiS5-ED1.ogg",
+      "video": "https://v.animethemes.moe/DanMachiS5-ED1.webm"
     }
   ],
   "170890": [
@@ -9773,6 +14489,139 @@
       "video": "https://v.animethemes.moe/Dandadan-ED1.webm"
     }
   ],
+  "171046": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Snowdrop",
+      "artists": [
+        "Conton Candy"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/AobutaSantaClaus-OP1.ogg",
+      "video": "https://v.animethemes.moe/AobutaSantaClaus-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Suiheisen wa Boku no Furukizu",
+      "artists": [
+        "Uzuki Hirokawa"
+      ],
+      "episodes": "1-3",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/AobutaSantaClaus-ED1.ogg",
+      "video": "https://v.animethemes.moe/AobutaSantaClaus-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Suiheisen wa Boku no Furukizu",
+      "artists": [
+        "Ikumi Akagi"
+      ],
+      "episodes": "4-7",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/AobutaSantaClaus-ED2.ogg",
+      "video": "https://v.animethemes.moe/AobutaSantaClaus-ED2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 3,
+      "slug": "ED3",
+      "song": "Suiheisen wa Boku no Furukizu",
+      "artists": [
+        "Sara Himeji"
+      ],
+      "episodes": "8-10",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/AobutaSantaClaus-ED3.ogg",
+      "video": "https://v.animethemes.moe/AobutaSantaClaus-ED3.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 4,
+      "slug": "ED4",
+      "song": "Suiheisen wa Boku no Furukizu",
+      "artists": [
+        "Touko Kirishima"
+      ],
+      "episodes": "11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/AobutaSantaClaus-ED4.ogg",
+      "video": "https://v.animethemes.moe/AobutaSantaClaus-ED4.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 5,
+      "slug": "ED5",
+      "song": "Suiheisen wa Boku no Furukizu",
+      "artists": [
+        "Nene Iwamizawa"
+      ],
+      "episodes": "12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/AobutaSantaClaus-ED5.ogg",
+      "video": "https://v.animethemes.moe/AobutaSantaClaus-ED5.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 6,
+      "slug": "ED6",
+      "song": "Suiheisen wa Boku no Furukizu",
+      "artists": [
+        "Sara Himeji",
+        "Uzuki Hirokawa",
+        "Ikumi Akagi",
+        "Nene Iwamizawa"
+      ],
+      "episodes": "13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/AobutaSantaClaus-ED6.ogg",
+      "video": "https://v.animethemes.moe/AobutaSantaClaus-ED6.webm"
+    }
+  ],
+  "172463": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "AIZO",
+      "artists": [
+        "King Gnu"
+      ],
+      "episodes": "1-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/JujutsuKaisenS3-OP1.ogg",
+      "video": "https://v.animethemes.moe/JujutsuKaisenS3-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Yoake no Uta",
+      "artists": [
+        "jo0ji"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/JujutsuKaisenS3-ED1.ogg",
+      "video": "https://v.animethemes.moe/JujutsuKaisenS3-ED1.webm"
+    }
+  ],
   "174788": [
     {
       "type": "ED",
@@ -9788,6 +14637,170 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/LookBack-ED1.ogg",
       "video": "https://v.animethemes.moe/LookBack-ED1.webm"
+    }
+  ],
+  "175914": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Mirage",
+      "artists": [
+        "Creepy Nuts"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/YofukashiNoUtaS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/YofukashiNoUtaS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Nemure",
+      "artists": [
+        "Creepy Nuts"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/YofukashiNoUtaS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/YofukashiNoUtaS2-ED1.webm"
+    }
+  ],
+  "176292": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "MMH",
+      "artists": [
+        "UVERworld"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/NanatsuNoTaizaiMokushirokuNoYonkishiS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/NanatsuNoTaizaiMokushirokuNoYonkishiS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Akairo",
+      "artists": [
+        "Hana Hope"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/NanatsuNoTaizaiMokushirokuNoYonkishiS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/NanatsuNoTaizaiMokushirokuNoYonkishiS2-ED1.webm"
+    }
+  ],
+  "176496": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "ReawakeR (feat. Felix of Stray Kids)",
+      "artists": [
+        "LiSA",
+        "Felix"
+      ],
+      "episodes": "1-11, 13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/SoloLevelingS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/SoloLevelingS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "UN-APEX",
+      "artists": [
+        "TK from Ling tosite sigure"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/SoloLevelingS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/SoloLevelingS2-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "LEveL",
+      "artists": [
+        "TOMORROW X TOGETHER",
+        "SawanoHiroyuki[nZk]"
+      ],
+      "episodes": "13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/SoloLevelingS2-ED2.ogg",
+      "video": "https://v.animethemes.moe/SoloLevelingS2-ED2.webm"
+    }
+  ],
+  "176508": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "QUEEN",
+      "artists": [
+        "LiSA"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ShangrilaFrontierS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/ShangrilaFrontierS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Yamiyo no Dancer - Dancer in the Dark Night",
+      "artists": [
+        "otoha"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ShangrilaFrontierS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/ShangrilaFrontierS2-ED1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "Frontiers",
+      "artists": [
+        "Awich"
+      ],
+      "episodes": "13-25",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ShangrilaFrontierS2-OP2.ogg",
+      "video": "https://v.animethemes.moe/ShangrilaFrontierS2-OP2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "realitYhurts.",
+      "artists": [
+        "CVLTE"
+      ],
+      "episodes": "13-25",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ShangrilaFrontierS2-ED2.ogg",
+      "video": "https://v.animethemes.moe/ShangrilaFrontierS2-ED2.webm"
     }
   ],
   "177104": [
@@ -9880,6 +14893,36 @@
       "video": "https://v.animethemes.moe/Hikanatsu-ED1.webm"
     }
   ],
+  "177937": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Hi wo Mamoru",
+      "artists": [
+        "Spitz"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/SpyXFamilyS3-OP1.ogg",
+      "video": "https://v.animethemes.moe/SpyXFamilyS3-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Actor",
+      "artists": [
+        "Lilas Ikuta"
+      ],
+      "episodes": "2-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/SpyXFamilyS3-ED1.ogg",
+      "video": "https://v.animethemes.moe/SpyXFamilyS3-ED1.webm"
+    }
+  ],
   "178025": [
     {
       "type": "OP",
@@ -9938,6 +14981,227 @@
       "video": "https://v.animethemes.moe/Gachiakuta-ED2.webm"
     }
   ],
+  "178083": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "IGNITE",
+      "artists": [
+        "JO1"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/TokyoRevengersS4-OP1.ogg",
+      "video": "https://v.animethemes.moe/TokyoRevengersS4-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Trickster",
+      "artists": [
+        "go!go!vanillas"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/TokyoRevengersS4-ED1.ogg",
+      "video": "https://v.animethemes.moe/TokyoRevengersS4-ED1.webm"
+    }
+  ],
+  "178680": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "BOYZ",
+      "artists": [
+        "SixTONES"
+      ],
+      "episodes": "1-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/WindBreakerS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/WindBreakerS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "It's myself",
+      "artists": [
+        "Shytaupe"
+      ],
+      "episodes": "1-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/WindBreakerS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/WindBreakerS2-ED1.webm"
+    }
+  ],
+  "178754": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "You Can't Run From Yourself",
+      "artists": [
+        "Aurora"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/Kaijuu8GouS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/Kaijuu8GouS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Beautiful Colors",
+      "artists": [
+        "ONEREPUBLIC"
+      ],
+      "episodes": "2-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/Kaijuu8GouS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/Kaijuu8GouS2-ED1.webm"
+    }
+  ],
+  "178789": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Ketsui no Uta",
+      "artists": [
+        "Yuiko Oohara"
+      ],
+      "episodes": "1-2",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MushokuTenseiS3-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/MushokuTenseiS3-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Inori, Owareba",
+      "artists": [
+        "Mika Nakashima"
+      ],
+      "episodes": "1, 3-5, 7-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MushokuTenseiS3-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/MushokuTenseiS3-ED1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "Mebuki no Uta",
+      "artists": [
+        "Yuiko Oohara"
+      ],
+      "episodes": "4-7",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MushokuTenseiS3-OP2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/MushokuTenseiS3-OP2.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 3,
+      "slug": "OP3",
+      "song": "Hikari no Uta",
+      "artists": [
+        "Yuiko Oohara"
+      ],
+      "episodes": "8, 10-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MushokuTenseiS3-OP3.ogg",
+      "video": "https://v.animethemes.moe/MushokuTenseiS3-OP3.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Ichiru",
+      "artists": [
+        "Yuiko Oohara"
+      ],
+      "episodes": "13",
+      "spoiler": true,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/MushokuTenseiS3-ED2.ogg",
+      "video": "https://v.animethemes.moe/MushokuTenseiS3-ED2.webm"
+    }
+  ],
+  "179062": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Ignis",
+      "artists": [
+        "Takanori Nishikawa"
+      ],
+      "episodes": "1-8, 10-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/EnenNoShouboutaiS3Part2-OP1.ogg",
+      "video": "https://v.animethemes.moe/EnenNoShouboutaiS3Part2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Speak of the Devil",
+      "artists": [
+        "Survive Said The Prophet"
+      ],
+      "episodes": "2-3",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/EnenNoShouboutaiS3Part2-ED1.ogg",
+      "video": "https://v.animethemes.moe/EnenNoShouboutaiS3Part2-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Speak of the Devil feat. Masato from coldrain",
+      "artists": [
+        "Survive Said The Prophet",
+        "Masato"
+      ],
+      "episodes": "7-12",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/EnenNoShouboutaiS3Part2-ED2.ogg",
+      "video": "https://v.animethemes.moe/EnenNoShouboutaiS3Part2-ED2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 3,
+      "slug": "ED3",
+      "song": "Bakusou Yumeuta",
+      "artists": [
+        "Diggy-MO`"
+      ],
+      "episodes": "13",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/EnenNoShouboutaiS3Part2-ED3.ogg",
+      "video": "https://v.animethemes.moe/EnenNoShouboutaiS3Part2-ED3.webm"
+    }
+  ],
   "179696": [
     {
       "type": "OP",
@@ -9966,6 +15230,36 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/KonoSuki-ED1.ogg",
       "video": "https://v.animethemes.moe/KonoSuki-ED1.webm"
+    }
+  ],
+  "180745": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "MONSTER",
+      "artists": [
+        "Eir Aoi"
+      ],
+      "episodes": "1-4",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/YoukosoZitsuS4-OP1.ogg",
+      "video": "https://v.animethemes.moe/YoukosoZitsuS4-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Liar Veil",
+      "artists": [
+        "ZAQ"
+      ],
+      "episodes": "2-15",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/YoukosoZitsuS4-ED1.ogg",
+      "video": "https://v.animethemes.moe/YoukosoZitsuS4-ED1.webm"
     }
   ],
   "181444": [
@@ -10010,6 +15304,168 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/KaoruHana-ED2.ogg",
       "video": "https://v.animethemes.moe/KaoruHana-ED2.webm"
+    }
+  ],
+  "182205": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Esoragoto",
+      "artists": [
+        "Eir Aoi"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/TensuraS4-OP1.ogg",
+      "video": "https://v.animethemes.moe/TensuraS4-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Katsubou",
+      "artists": [
+        "CiON"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/TensuraS4-ED1.ogg",
+      "video": "https://v.animethemes.moe/TensuraS4-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Walk on you way",
+      "artists": [
+        "Eir Aoi"
+      ],
+      "episodes": "12",
+      "spoiler": true,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/TensuraS4-ED2.ogg",
+      "video": "https://v.animethemes.moe/TensuraS4-ED2.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "TACTIC",
+      "artists": [
+        "Daoko"
+      ],
+      "episodes": "13-",
+      "spoiler": false,
+      "nsfw": true,
+      "audio": "https://a.animethemes.moe/TensuraS4-OP2.ogg",
+      "video": "https://v.animethemes.moe/TensuraS4-OP2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 3,
+      "slug": "ED3",
+      "song": "Hymnal",
+      "artists": [
+        "Azusa Tadokoro"
+      ],
+      "episodes": "13-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/TensuraS4-ED3.ogg",
+      "video": "https://v.animethemes.moe/TensuraS4-ED3.webm"
+    }
+  ],
+  "182255": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "lulu.",
+      "artists": [
+        "Mrs. GREEN APPLE"
+      ],
+      "episodes": "1-10",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/SousouNoFrierenS2-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/SousouNoFrierenS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "The Story of Us",
+      "artists": [
+        "milet"
+      ],
+      "episodes": "1-9",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/SousouNoFrierenS2-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/SousouNoFrierenS2-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Trace",
+      "artists": [
+        "milet"
+      ],
+      "episodes": "10",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/SousouNoFrierenS2-ED2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/SousouNoFrierenS2-ED2.webm"
+    }
+  ],
+  "182587": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "B no Revenge",
+      "artists": [
+        "B-Komachi",
+        "B-Komachi",
+        "B-Komachi"
+      ],
+      "episodes": "1",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/OshiNoKoS3-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/OshiNoKoS3-OP1.webm"
+    },
+    {
+      "type": "OP",
+      "sequence": 2,
+      "slug": "OP2",
+      "song": "TEST ME",
+      "artists": [
+        "CHANMINA"
+      ],
+      "episodes": "1-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/OshiNoKoS3-OP2-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/OshiNoKoS3-OP2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Serenade",
+      "artists": [
+        "natori"
+      ],
+      "episodes": "2-11",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/OshiNoKoS3-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/OshiNoKoS3-ED1.webm"
     }
   ],
   "182814": [
@@ -10070,6 +15526,36 @@
       "video": "https://v.animethemes.moe/KowloonGenericRomance-ED3.webm"
     }
   ],
+  "182896": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "THE REVO",
+      "artists": [
+        "Porno Graffitti"
+      ],
+      "episodes": "1-2",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BokuNoHeroAcademiaS8-OP1.ogg",
+      "video": "https://v.animethemes.moe/BokuNoHeroAcademiaS8-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "I",
+      "artists": [
+        "BUMP OF CHICKEN"
+      ],
+      "episodes": "2-10",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BokuNoHeroAcademiaS8-ED1.ogg",
+      "video": "https://v.animethemes.moe/BokuNoHeroAcademiaS8-ED1.webm"
+    }
+  ],
   "183161": [
     {
       "type": "OP",
@@ -10098,6 +15584,81 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/TheBeginningAfterTheEnd-ED1.ogg",
       "video": "https://v.animethemes.moe/TheBeginningAfterTheEnd-ED1.webm"
+    }
+  ],
+  "185660": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Kakumei Douchuu",
+      "artists": [
+        "AiNA THE END"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/DandadanS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/DandadanS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Doukashiteru",
+      "artists": [
+        "WurtS"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/DandadanS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/DandadanS2-ED1.webm"
+    }
+  ],
+  "185857": [],
+  "185874": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "I-BULL",
+      "artists": [
+        "jo0ji"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/Bleach2026-OP1.ogg",
+      "video": "https://v.animethemes.moe/Bleach2026-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Rasen",
+      "artists": [
+        "9Lana"
+      ],
+      "episodes": "1",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/Bleach2026-ED1.ogg",
+      "video": "https://v.animethemes.moe/Bleach2026-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Rasen -Acoustic Ver.-",
+      "artists": [
+        "9Lana"
+      ],
+      "episodes": "5",
+      "spoiler": true,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/Bleach2026-ED2.ogg",
+      "video": "https://v.animethemes.moe/Bleach2026-ED2.webm"
     }
   ],
   "186190": [
@@ -10158,6 +15719,156 @@
       "nsfw": false,
       "audio": "https://a.animethemes.moe/KooriNoJouheki-ED1.ogg",
       "video": "https://v.animethemes.moe/KooriNoJouheki-ED1.webm"
+    }
+  ],
+  "189046": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Recollect",
+      "artists": [
+        "Konomi Suzuki",
+        "Ashnikko"
+      ],
+      "episodes": "2-3, 6, 8-9, 12, 14, 17, 19",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ReZeroS4-OP1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/ReZeroS4-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Ender Ember",
+      "artists": [
+        "MYTH & ROID",
+        "TK from Ling tosite sigure"
+      ],
+      "episodes": "3-4, 7, 9-10, 12, 14-15, 18-19",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ReZeroS4-ED1-NCBD1080.ogg",
+      "video": "https://v.animethemes.moe/ReZeroS4-ED1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 2,
+      "slug": "ED2",
+      "song": "Stay Alive ~Regain~",
+      "artists": [
+        "Emilia"
+      ],
+      "episodes": "11",
+      "spoiler": true,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ReZeroS4-ED2.ogg",
+      "video": "https://v.animethemes.moe/ReZeroS4-ED2.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 3,
+      "slug": "ED3",
+      "song": "Redo",
+      "artists": [
+        "Konomi Suzuki"
+      ],
+      "episodes": "19",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/ReZeroS4-ED3.ogg",
+      "video": "https://v.animethemes.moe/ReZeroS4-ED3.webm"
+    }
+  ],
+  "189123": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Anata no Hana no Iro",
+      "artists": [
+        "aiko"
+      ],
+      "episodes": "1-7",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/AoNoHakoS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/AoNoHakoS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "blue in",
+      "artists": [
+        "Elsewhere Kikou"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/AoNoHakoS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/AoNoHakoS2-ED1.webm"
+    }
+  ],
+  "191788": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Fortress Defense",
+      "artists": [
+        "10-FEET"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/AoAshiS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/AoAshiS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Triangle",
+      "artists": [
+        "Ai Higuchi"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/AoAshiS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/AoAshiS2-ED1.webm"
+    }
+  ],
+  "194317": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Sayonara ja Nai Hou ga Ii",
+      "artists": [
+        "SIX LOUNGE"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/TheBeginningAfterTheEndS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/TheBeginningAfterTheEndS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Futatsu no Michi",
+      "artists": [
+        "22/7"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/TheBeginningAfterTheEndS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/TheBeginningAfterTheEndS2-ED1.webm"
     }
   ],
   "195333": [
@@ -10250,6 +15961,36 @@
       "video": "https://v.animethemes.moe/CyberpunkEdgerunners2-ED2.webm"
     }
   ],
+  "195604": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Kienai Riyuu",
+      "artists": [
+        "WANIMA"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BlackCloverS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/BlackCloverS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Yellow Brick Road",
+      "artists": [
+        "ONE OR EIGHT"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/BlackCloverS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/BlackCloverS2-ED1.webm"
+    }
+  ],
   "198188": [],
   "206401": [
     {
@@ -10281,5 +16022,52 @@
       "video": "https://v.animethemes.moe/FXKurumi-ED1.webm"
     }
   ],
-  "211496": []
+  "211496": [],
+  "212503": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Diamond Dust",
+      "artists": [
+        "Sizuk",
+        "AYAME"
+      ],
+      "episodes": "1-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/HyoukenS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/HyoukenS2-OP1.webm"
+    }
+  ],
+  "213805": [
+    {
+      "type": "OP",
+      "sequence": 1,
+      "slug": "OP1",
+      "song": "Escort",
+      "artists": [
+        "THE BEAT GARDEN"
+      ],
+      "episodes": "2-",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KooriNoJouhekiS2-OP1.ogg",
+      "video": "https://v.animethemes.moe/KooriNoJouhekiS2-OP1.webm"
+    },
+    {
+      "type": "ED",
+      "sequence": 1,
+      "slug": "ED1",
+      "song": "Hanakage",
+      "artists": [
+        "Superfly"
+      ],
+      "episodes": "1-9",
+      "spoiler": false,
+      "nsfw": false,
+      "audio": "https://a.animethemes.moe/KooriNoJouhekiS2-ED1.ogg",
+      "video": "https://v.animethemes.moe/KooriNoJouhekiS2-ED1.webm"
+    }
+  ]
 }
