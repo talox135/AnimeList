@@ -167,6 +167,50 @@ query ($ids: [Int]) {
   }
 }`;
 
+// Pokračování: kvůli openingům z dalších řad (v listech bývá jen ta první).
+const RELATIONS_Q = `
+query ($ids: [Int]) {
+  Page(perPage: 25) {
+    media(id_in: $ids, type: ANIME) {
+      id
+      title { romaji english }
+      relations { edges { relationType node { id type format status title { romaji english } } } }
+    }
+  }
+}`;
+const SERIES = new Set(["TV", "TV_SHORT", "ONA"]);
+const firstWord = (t) => normalize(t ?? "").split(" ")[0];
+
+/** Mapa anime z listu -> jeho další řady [{ id, title }]. Řady, které mají v listech vlastní řádek, vynechá. */
+async function fetchSeasons(ids) {
+  const mine = new Set(ids);
+  const owner = new Map(ids.map((id) => [id, id]));
+  const names = new Map(); // anime z listu -> první slova názvů, ať k Narutovi nespadne Boruto
+  const out = new Map(ids.map((id) => [id, []]));
+  let frontier = ids;
+  for (let depth = 0; depth < 12 && frontier.length; depth++) {
+    const next = [];
+    for (let i = 0; i < frontier.length; i += 25) {
+      const data = await anilist(RELATIONS_Q, { ids: frontier.slice(i, i + 25) });
+      for (const m of data?.Page?.media ?? []) {
+        const root = owner.get(m.id);
+        if (root === m.id) names.set(root, new Set([firstWord(m.title.romaji), firstWord(m.title.english)].filter(Boolean)));
+        for (const { relationType, node: x } of m.relations?.edges ?? []) {
+          if (relationType !== "SEQUEL" || x.type !== "ANIME" || mine.has(x.id) || owner.has(x.id) || x.status === "NOT_YET_RELEASED") continue;
+          const same = [x.title.romaji, x.title.english].some((t) => t && names.get(root)?.has(firstWord(t)));
+          if (!same) continue;
+          owner.set(x.id, root);
+          next.push(x.id); // i přes film se jde dál, za ním bývá další řada
+          if (SERIES.has(x.format)) out.get(root).push({ id: x.id, title: x.title.english ?? x.title.romaji });
+        }
+      }
+    }
+    log(`  další řady, krok ${depth + 1}: ${next.length}`);
+    frontier = next;
+  }
+  return out;
+}
+
 const FORMAT_BONUS = { TV: 0.04, MOVIE: 0.03, ONA: 0.02, TV_SHORT: 0.01, OVA: 0, SPECIAL: -0.03, MUSIC: -0.2 };
 
 function scoreCandidate(query, m, index) {
@@ -407,7 +451,16 @@ async function main() {
   }
 
   // 4) Openingy a endingy (po dávkách; když AnimeThemes nejede, pokračujeme bez nich)
-  const missing = ids.filter((id) => FORCE_THEMES || !Array.isArray(themeCache[id]));
+  let seasons = new Map();
+  try {
+    seasons = await fetchSeasons(ids);
+  } catch (e) {
+    log(`  ⚠️ další řady se nepodařilo zjistit (${e.message}), nechávám ty z minula`);
+    const old = await readJson(OUT, { anime: [] });
+    for (const a of old.anime) seasons.set(a.id, a.seasons ?? []);
+  }
+  const themeIds = [...ids, ...[...seasons.values()].flat().map((x) => x.id)];
+  const missing = themeIds.filter((id) => FORCE_THEMES || !Array.isArray(themeCache[id]));
   let failedInRow = 0;
   for (let i = 0; i < missing.length; i += THEMES_BATCH) {
     if (failedInRow >= 3) {
@@ -428,10 +481,24 @@ async function main() {
   await writeJson(THEME_CACHE, themeCache);
   const themed = ids.filter((id) => themeCache[id]?.length).length;
 
+  /** Openingy anime i jeho dalších řad (ty mají navíc `from` = název řady). Stejná písnička jen jednou. */
+  const allThemes = (id) => {
+    const out = [...(themeCache[id] ?? [])];
+    const key = (t) => `${t.type}:${normalize(t.song ?? t.slug)}`;
+    const have = new Set(out.map(key));
+    for (const x of seasons.get(id) ?? [])
+      for (const t of themeCache[x.id] ?? []) {
+        if (!t.song || have.has(key(t))) continue;
+        have.add(key(t));
+        out.push({ ...t, from: x.title });
+      }
+    return out;
+  };
+
   // 5) Výstup
   const anime = ids
     .filter((id) => details.has(id))
-    .map((id) => ({ ...details.get(id), themes: themeCache[id] ?? [], seenBy: [...seen.get(id)].sort() }))
+    .map((id) => ({ ...details.get(id), themes: allThemes(id), seasons: seasons.get(id) ?? [], seenBy: [...seen.get(id)].sort() }))
     .sort((a, b) => b.seenBy.length - a.seenBy.length || b.popularity - a.popularity);
 
   await writeJson(OUT, { generatedAt: new Date().toISOString(), people, anime }, false);
