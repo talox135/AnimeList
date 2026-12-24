@@ -1,12 +1,13 @@
 // Anime Krillion (podle krillion.io): zadání typu "anime od studia MAPPA", platí jakákoli
 // správná odpověď a čím méně známé anime, tím víc bodů. Twist z Puffer Party: když stejnou
-// odpověď napíše víc týmů, všem spadne o stupeň. Anime mimo naši databázi telefon
-// dohledá na AniListu, a co se nenajde, posoudí master. Ptáme se i na postavy, studia a interprety.
+// odpověď napíše víc týmů, všem spadne o stupeň. Co v databázi nemáme, telefon
+// dohledá na AniListu. Hodnotí jen hra: co nesedí nebo se nenajde, rovnou odmítne. Ptáme se i na postavy a studia.
 import type { Anime } from "../../shared/anime";
 import {
   DEFAULT_KRILLION,
   KRILLION_POINTS,
   type AnimeFacts,
+  type LookupHit,
   type KrillionAnswerKind,
   type KrillionResult,
   type KrillionSettings,
@@ -14,6 +15,7 @@ import {
 } from "../../shared/protocol";
 import { normalize, similarity } from "../../shared/text";
 import { byPopularity, dataset, fresh, getAnime, matchText, namesOf, used } from "../data";
+import { shortName } from "../names";
 
 /** Podmínka zadání. Ukládá se do stavu (JSON), takže žádné funkce, jen data. */
 type Rule =
@@ -29,8 +31,7 @@ type Rule =
   | { t: "title"; v: string } // začíná na písmeno
   | { t: "char"; v: number } // postava z anime
   | { t: "letter"; v: string } // postava na písmeno
-  | { t: "studios" }
-  | { t: "artists" };
+  | { t: "studios" };
 
 interface Prompt {
   kind: string;
@@ -42,9 +43,8 @@ interface Prompt {
 interface Answer {
   by: string;
   label: string;
-  animeId: number | null; // id anime nebo položky, null = nenašli jsme v databázi
+  animeId: number; // id anime nebo položky (postavy, studia)
   tier?: number; // anime mimo naši databázi, ověřené přes AniList: vzácnost podle popularity
-  contested?: boolean; // hráč trvá na odpovědi, kterou databáze odmítla, rozhodne master
 }
 
 interface Reject {
@@ -65,7 +65,7 @@ export interface KrillionState {
   deadline: number | null;
   remainingMs: number | null;
   answers: Record<string, Answer>;
-  overrides: Record<string, boolean>; // master: tým -> platí / neplatí
+  asks?: Record<string, { by: string; text: string }>; // co nemáme v databázi a telefon to hledá na AniListu
   rejects?: Record<string, Reject[]>; // odmítnuté pokusy v aktuálním zadání (vidí jen svůj tým)
   results: Record<string, { points: number; tier: number | null; dupes: number }> | null;
   lastPoints: Record<string, number> | null;
@@ -77,13 +77,13 @@ interface Item {
   id: number;
   label: string;
   names: string[];
+  weight: number; // oblíbenost, podle ní se určuje vzácnost
 }
 const itemCache = new Map<string, Item[]>();
 
 function answerKind(r: Rule | undefined): KrillionAnswerKind {
   if (r?.t === "char" || r?.t === "letter") return "character";
-  if (r?.t === "studios") return "studio";
-  return r?.t === "artists" ? "artist" : "anime";
+  return r?.t === "studios" ? "studio" : "anime";
 }
 
 /** Platné odpovědi od nejznámější po nejvzácnější. */
@@ -101,12 +101,12 @@ function items(r: Rule): Item[] {
       .filter(({ c }) => r.t === "char" || c.name[0].toUpperCase() === r.v)
       .sort((x, y) => y.c.favourites - x.c.favourites)
       .filter(({ c }) => !seen.has(c.full) && seen.add(c.full))
-      .map(({ c, a }) => ({ id: c.id, label: r.t === "char" ? c.name : `${c.name} (${a.title})`, names: namesOf(c) }));
-  } else if (r.t === "studios" || r.t === "artists") {
+      .map(({ c, a }) => ({ id: c.id, label: r.t === "char" ? c.name : `${c.name} (${a.title})`, names: namesOf(c), weight: c.favourites }));
+  } else if (r.t === "studios") {
     const pop = new Map<string, number>();
     for (const a of dataset.anime)
-      for (const n of new Set(r.t === "studios" ? a.studios : a.themes.flatMap((t) => t.artists))) pop.set(n, (pop.get(n) ?? 0) + a.popularity);
-    out = [...pop].sort((x, y) => y[1] - x[1]).map(([n], id) => ({ id, label: n, names: [n, shortStudio(n)] }));
+      for (const n of a.studios) pop.set(n, (pop.get(n) ?? 0) + a.popularity);
+    out = [...pop].sort((x, y) => y[1] - x[1]).map(([n, weight], id) => ({ id, label: shortStudio(n), names: [n, shortStudio(n)], weight }));
   }
   itemCache.set(key, out);
   return out;
@@ -361,7 +361,6 @@ function promptCandidates(): Prompt[] {
   for (const a of byPopularity().slice(0, 35)) addItems("char", `Character from ${a.title}`, { t: "char", v: a.id });
   for (const l of "AEGHIKLMNRSTY") addItems("letter", `Anime character whose name starts with ${l}`, { t: "letter", v: l });
   addItems("names", "Anime studio", { t: "studios" });
-  addItems("names", "Band or singer behind an anime opening or ending", { t: "artists" });
 
   return out;
 }
@@ -401,7 +400,6 @@ export function startKrillion(settings: KrillionSettings, teamIds: string[], now
     deadline: now + settings.seconds * 1000,
     remainingMs: null,
     answers: {},
-    overrides: {},
     results: null,
     lastPoints: null,
     gameScores: {},
@@ -437,14 +435,14 @@ export function krillionAddTime(s: KrillionState, seconds: number, now: number) 
 
 /**
  * Odpověď týmu. Anime z naší databáze, které zadání nesplňuje, se rovnou odmítne
- * i s důvodem a tým může zkusit jiné (nebo na odpovědi trvat, pak rozhodne master).
+ * i s důvodem a tým může zkusit jiné. Totéž, když se nenajde ani na AniListu.
  * Vrací true, když se stav změnil (přijatá odpověď nebo odmítnutí).
  */
 export function krillionAnswer(
   s: KrillionState,
   teamId: string,
   playerId: string,
-  msg: { animeId?: number; text?: string; force?: boolean; facts?: AnimeFacts },
+  msg: { animeId?: number; text?: string; force?: boolean; facts?: AnimeFacts; found?: LookupHit[] | null; down?: boolean },
   now: number,
 ): boolean {
   if (s.stage !== "question" || s.deadline === null || now > s.deadline) return false;
@@ -466,7 +464,7 @@ export function krillionAnswer(
     if (m && m.score >= 0.8) anime = m.anime;
   }
   if (!anime) {
-    s.answers[teamId] = { by: playerId, label, animeId: null };
+    reject(s, teamId, { by: playerId, label, animeId: unknownId(s, teamId), reason: msg.down ? DOWN : "Takové anime jsme nenašli ani na AniListu. Zkontroluj název." });
     return true;
   }
   if (!getAnime(anime.id) && p.rule && fits(p.rule, anime)) {
@@ -477,13 +475,13 @@ export function krillionAnswer(
     s.answers[teamId] = { by: playerId, label: anime.title, animeId: anime.id };
     return true;
   }
-  if (msg.force) {
-    s.answers[teamId] = { by: playerId, label: anime.title, animeId: anime.id, contested: true };
-    return true;
-  }
   reject(s, teamId, { by: playerId, label: anime.title, animeId: anime.id, reason: whyNot(p.rule, anime) });
   return true;
 }
+
+const DOWN = "AniList teď neodpovídá, takže to neumíme ověřit. Zkus něco známějšího.";
+/** Odmítnuté odpovědi, které nemají id, dostanou vlastní záporné. */
+const unknownId = (s: KrillionState, teamId: string) => -1 - (s.rejects?.[teamId]?.length ?? 0);
 
 function reject(s: KrillionState, teamId: string, r: Reject) {
   s.rejects ??= {};
@@ -491,52 +489,58 @@ function reject(s: KrillionState, teamId: string, r: Reject) {
   s.rejects[teamId] = [...(s.rejects[teamId] ?? []).filter((x) => x.animeId !== r.animeId), r];
 }
 
-/** Zadání, kde se odpovídá postavou, studiem nebo interpretem. */
-function answerItem(s: KrillionState, p: Prompt, teamId: string, playerId: string, msg: { animeId?: number; text?: string; force?: boolean }): boolean {
-  if (msg.force) {
-    const r = s.rejects?.[teamId]?.find((x) => x.animeId === Number(msg.animeId));
-    if (!r) return false;
-    s.answers[teamId] = { by: playerId, label: r.label, animeId: r.animeId, contested: true };
-    return true;
-  }
+/** Zadání, kde se odpovídá postavou nebo studiem. Co neznáme, dohledá telefon hráče na AniListu. */
+function answerItem(s: KrillionState, p: Prompt, teamId: string, playerId: string, msg: { text?: string; found?: LookupHit[] | null; down?: boolean }): boolean {
   const label = String(msg.text ?? "").trim().slice(0, 100);
   if (!label) return false;
   const rule = p.rule!;
-  const hit = matchItem(items(rule), label);
-  if (hit) {
-    s.answers[teamId] = { by: playerId, label: hit.label, animeId: hit.id };
-    return true;
-  }
-  if (rule.t === "char" || rule.t === "letter") {
-    // Postavu známe, ale sem nepatří: rovnou říct proč, stejně jako u anime.
-    const q = normalize(label);
-    for (const a of dataset.anime) {
-      const c = a.characters.find((x) => normalize(x.name) === q || normalize(x.full) === q);
-      if (!c) continue;
-      reject(s, teamId, { by: playerId, label: c.name, animeId: c.id, reason: rule.t === "char" ? `${c.full} je z ${a.title}.` : `${c.name} nezačíná na ${rule.v}.` });
+  const list = items(rule);
+  s.asks ??= {};
+  if (msg.found === undefined) {
+    const hit = matchItem(list, label);
+    if (hit) {
+      delete s.asks[teamId];
+      s.answers[teamId] = { by: playerId, label: hit.label, animeId: hit.id };
       return true;
     }
+    s.asks[teamId] = { by: playerId, text: label };
+    return true;
   }
-  s.answers[teamId] = { by: playerId, label, animeId: null };
+  // Výsledek hledání musí patřit k tomu, na co jsme se ptali.
+  const ask = s.asks[teamId];
+  if (!ask || ask.by !== playerId || ask.text !== label) return false;
+  delete s.asks[teamId];
+  const hits = cleanHits(msg.found);
+  const no = (reason: string) => reject(s, teamId, { by: playerId, label, animeId: unknownId(s, teamId), reason });
+  if (msg.down) no(DOWN);
+  else if (rule.t === "studios") {
+    const st = hits.find((h) => similarity(h.name, label) >= 0.75 || similarity(shortStudio(h.name), label) >= 0.75);
+    if (!st) no("Takové studio jsme nenašli ani na AniListu.");
+    // Studio, které nedělalo nic z našich listů, je samo o sobě vzácné. Jen ta slavná míň.
+    else s.answers[teamId] = { by: playerId, label: shortStudio(st.name), animeId: 1e9 + st.id, tier: st.fav >= 3000 ? 2 : st.fav >= 700 ? 3 : 4 };
+  } else {
+    const home = rule.t === "char" ? getAnime(rule.v) : undefined;
+    const ids = home ? [home.id, ...(home.seasons ?? []).map((x) => x.id)] : [];
+    const fit = hits.find((h) => (rule.t === "char" ? h.media.some((id) => ids.includes(id)) : h.media.length > 0 && shortName(h.name)[0]?.toUpperCase() === (rule as { v: string }).v));
+    if (fit) {
+      const above = list.filter((x) => x.weight > fit.fav).length;
+      s.answers[teamId] = { by: playerId, label: rule.t === "char" ? shortName(fit.name) : fit.name, animeId: fit.id, tier: tierAt(above, list.length) };
+    } else if (!hits.length) no("Takovou postavu jsme nenašli ani na AniListu.");
+    else no(rule.t === "char" ? `${hits[0].name} podle AniListu není z ${home?.title}.` : `${hits[0].name} nezačíná na ${(rule as { v: string }).v}.`);
+  }
   return true;
+}
+
+function cleanHits(raw: LookupHit[] | null): LookupHit[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .slice(0, 10)
+    .filter((h) => h && Number.isInteger(h.id) && h.id > 0 && typeof h.name === "string" && h.name.trim())
+    .map((h) => ({ id: h.id, name: h.name.trim().slice(0, 80), fav: Number(h.fav) || 0, media: Array.isArray(h.media) ? h.media.slice(0, 40).map(Number) : [] }));
 }
 
 export function krillionAllAnswered(s: KrillionState, activeTeamIds: string[]): boolean {
   return s.stage === "question" && activeTeamIds.length > 0 && activeTeamIds.every((t) => s.answers[t]);
-}
-
-function baseStatus(s: KrillionState, a: Answer): "valid" | "invalid" | "pending" {
-  if (a.animeId === null || a.contested) return "pending";
-  if (a.tier !== undefined) return "valid";
-  return s.prompts[s.index].valid.includes(a.animeId) ? "valid" : "invalid";
-}
-
-function isValid(s: KrillionState, teamId: string): boolean {
-  const a = s.answers[teamId];
-  if (!a) return false;
-  const o = s.overrides[teamId];
-  if (o !== undefined) return o;
-  return baseStatus(s, a) === "valid";
 }
 
 /** Vzácnost anime mimo naši databázi: kam by se popularitou zařadilo mezi platné. */
@@ -548,7 +552,6 @@ function tierByPopularity(p: Prompt, popularity: number): number {
 function rarity(s: KrillionState, a: Answer): number {
   const valid = s.prompts[s.index].valid;
   if (a.tier !== undefined) return a.tier;
-  if (a.animeId === null || !valid.includes(a.animeId)) return 3; // mimo databázi / uznané masterem = hlubina
   return tierAt(valid.indexOf(a.animeId), valid.length);
 }
 
@@ -562,16 +565,16 @@ function tierAt(pos: number, of: number): number {
   return 4;
 }
 
-const answerKey = (a: Answer) => (a.animeId !== null ? `id:${a.animeId}` : `t:${normalize(a.label)}`);
+const answerKey = (a: Answer) => `id:${a.animeId}`;
 
 function computeResults(s: KrillionState): Record<string, { points: number; tier: number | null; dupes: number }> {
-  const valid = s.teamOrder.filter((t) => isValid(s, t));
+  const valid = s.teamOrder.filter((t) => s.answers[t]);
   const groups = new Map<string, number>();
   for (const t of valid) groups.set(answerKey(s.answers[t]), (groups.get(answerKey(s.answers[t])) ?? 0) + 1);
   const out: Record<string, { points: number; tier: number | null; dupes: number }> = {};
   for (const t of s.teamOrder) {
     const a = s.answers[t];
-    if (!a || !isValid(s, t)) {
+    if (!a) {
       out[t] = { points: 0, tier: null, dupes: 0 };
       continue;
     }
@@ -584,7 +587,6 @@ function computeResults(s: KrillionState): Record<string, { points: number; tier
 
 export function krillionReveal(s: KrillionState): Record<string, number> {
   if (s.stage !== "question") return {};
-  s.overrides = {};
   s.results = computeResults(s);
   const points: Record<string, number> = {};
   for (const [t, r] of Object.entries(s.results)) {
@@ -598,25 +600,6 @@ export function krillionReveal(s: KrillionState): Record<string, number> {
   return points;
 }
 
-/** Master přepne, jestli odpověď týmu platí. Přepočítá body všem (kvůli duplicitám). */
-export function krillionAccept(s: KrillionState, teamId: string): Record<string, number> {
-  if (s.stage !== "reveal" || !s.results || !s.answers[teamId]) return {};
-  s.overrides[teamId] = !isValid(s, teamId);
-  const before = s.results;
-  const after = computeResults(s);
-  const delta: Record<string, number> = {};
-  for (const t of s.teamOrder) {
-    const d = (after[t]?.points ?? 0) - (before[t]?.points ?? 0);
-    if (d) {
-      delta[t] = d;
-      s.gameScores[t] = (s.gameScores[t] ?? 0) + d;
-    }
-  }
-  s.results = after;
-  s.lastPoints = Object.fromEntries(Object.entries(after).map(([t, r]) => [t, r.points]));
-  return delta;
-}
-
 export function krillionNext(s: KrillionState, now: number) {
   if (s.stage !== "reveal") return;
   if (s.index + 1 >= s.prompts.length) {
@@ -628,28 +611,25 @@ export function krillionNext(s: KrillionState, now: number) {
   s.deadline = now + s.durationMs;
   s.remainingMs = null;
   s.answers = {};
-  s.overrides = {};
   s.results = null;
   s.lastPoints = null;
   s.rejects = {};
+  s.asks = {};
 }
 
-export function krillionView(s: KrillionState, opts: { myTeamId: string | null; nameOf: (id: string) => string }): KrillionView {
+export function krillionView(s: KrillionState, opts: { viewerId: string; myTeamId: string | null; nameOf: (id: string) => string }): KrillionView {
   const p = s.prompts[s.index];
   const revealed = s.stage !== "question";
   const mine = opts.myTeamId ? s.answers[opts.myTeamId] : undefined;
+  const ask = opts.myTeamId ? s.asks?.[opts.myTeamId] : undefined;
   const results: KrillionResult[] = revealed
     ? s.teamOrder.map((t) => {
         const a = s.answers[t];
         const r = s.results?.[t];
-        const status = !a ? "none" : s.overrides[t] !== undefined ? (s.overrides[t] ? "valid" : "invalid") : baseStatus(s, a);
         return {
           teamId: t,
           label: a?.label ?? null,
           by: a ? opts.nameOf(a.by) : null,
-          status,
-          overridden: s.overrides[t] !== undefined,
-          contested: !!a?.contested,
           tier: r?.tier ?? null,
           dupes: r?.dupes ?? 0,
           points: r?.points ?? 0,
@@ -668,6 +648,7 @@ export function krillionView(s: KrillionState, opts: { myTeamId: string | null; 
     remainingMs: s.remainingMs,
     myTeamId: opts.myTeamId,
     myAnswer: mine ? { label: mine.label, by: opts.nameOf(mine.by) } : null,
+    lookup: ask && ask.by === opts.viewerId && s.stage === "question" ? ask.text : null,
     answeredTeamIds: Object.keys(s.answers),
     myRejects:
       opts.myTeamId && s.stage === "question"

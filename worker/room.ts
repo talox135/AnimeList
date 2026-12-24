@@ -20,7 +20,7 @@ import {
 } from "../shared/protocol";
 import { moveToTeam, normalizeTeams, shuffleTeams, type TeamsInput } from "./teams";
 import { startQuiz } from "./games/quiz";
-import { cleanOpeningSettings, startOpening } from "./games/opening";
+import { cleanOpeningSettings, openingLoaded, openingSettle, startOpening } from "./games/opening";
 import { cleanWhoAmISettings, startWhoAmI } from "./games/whoami";
 import { cleanAnimedleSettings, startAnimedle } from "./games/animedle";
 import { cleanKrillionSettings, startKrillion } from "./games/krillion";
@@ -421,6 +421,7 @@ export class Room extends DurableObject<Env> {
     }
     if (this.openSockets(ws).length === 0) s.emptySince = now;
     this.presence(ws);
+    this.settleAudio(ws);
     this.save();
     this.broadcast(ws);
     await this.scheduleAlarm();
@@ -593,6 +594,7 @@ export class Room extends DurableObject<Env> {
         // Na telefonech teď pár vteřin běží titulní karta, tak ať hráčům neubírá čas.
         if (isParty(s.game)) partyShift(s.game, TITLE_MS);
         else if ("deadline" in s.game && s.game.deadline) s.game.deadline += TITLE_MS;
+        if (s.game.kind === "opening") s.game.readyFrom += TITLE_MS;
         s.phase = "game";
         s.paused = null;
         break;
@@ -718,6 +720,11 @@ export class Room extends DurableObject<Env> {
         if (gameAllAnswered(g, this.activeTeamIds())) this.reveal();
         break;
       }
+      case "game.loaded": {
+        const g = s.game;
+        if (g?.kind !== "opening" || !openingLoaded(g, player.id, Number(msg.index))) return;
+        break;
+      }
       case "game.audio": {
         if (!masterOnly() || s.game?.kind !== "opening") return;
         s.game.settings.audio = msg.mode === "host" ? "host" : "all";
@@ -735,7 +742,7 @@ export class Room extends DurableObject<Env> {
       }
       case "game.replay": {
         if (!masterOnly() || !s.game) return;
-        gameReplay(s.game);
+        gameReplay(s.game, now);
         break;
       }
       case "game.reveal": {
@@ -801,6 +808,7 @@ export class Room extends DurableObject<Env> {
       default:
         return;
     }
+    this.settleAudio();
     this.save();
     this.broadcast();
     await this.scheduleAlarm();
@@ -826,6 +834,27 @@ export class Room extends DurableObject<Env> {
   private partyCtx(now: number, exclude?: WebSocket): PartyCtx {
     const online = this.connectedIds(exclude);
     return { now, active: this.participantIds().filter((id) => online.has(id)) };
+  }
+
+  /** Obrazovka, na kterou nikdo neklepl, je němá. Pak hraje radši telefon mastera. */
+  private tvSound(connected: Set<string>): boolean {
+    return Object.values(this.state!.players).some((p) => p.role === "screen" && p.sound && connected.has(p.id));
+  }
+
+  private playsAudio(p: Player, tvSound: boolean): boolean {
+    const s = this.state!;
+    const mode = s.game ? gameAudioMode(s.game) : null;
+    if (mode === "host") return tvSound ? p.role === "screen" : p.id === s.masterId;
+    return mode === "all";
+  }
+
+  /** Opening začne, až mají hudbu staženou všechna připojená zařízení, která ji mají hrát. */
+  private settleAudio(exclude?: WebSocket) {
+    const s = this.state!;
+    if (s.game?.kind !== "opening" || s.paused) return;
+    const connected = this.connectedIds(exclude);
+    const tv = this.tvSound(connected);
+    openingSettle(s.game, Object.values(s.players).filter((p) => connected.has(p.id) && this.playsAudio(p, tv)).map((p) => p.id), Date.now());
   }
 
   /** Připíše hráčům body, které jim společná hra právě dala. */
@@ -950,14 +979,8 @@ export class Room extends DurableObject<Env> {
       }));
 
     const nameOf = (id: string) => s.players[id]?.name ?? "?";
-    // Obrazovka, na kterou nikdo neklepl, je němá. Pak hraje radši telefon mastera.
-    const tvSound = Object.values(s.players).some((p) => p.role === "screen" && p.sound && connected.has(p.id));
-    let isAudioDevice = false;
-    if (s.game) {
-      const mode = gameAudioMode(s.game);
-      if (mode === "all") isAudioDevice = true;
-      else if (mode === "host") isAudioDevice = tvSound ? viewer?.role === "screen" : isMaster;
-    }
+    const tvSound = this.tvSound(connected);
+    const isAudioDevice = !!viewer && this.playsAudio(viewer, tvSound);
     const game = s.game
       ? gameView(s.game, {
           myTeamId: viewer?.role === "player" ? teamIdOf.get(viewerId) ?? null : null,

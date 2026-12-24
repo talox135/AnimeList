@@ -50,7 +50,7 @@ export function AudioNotice({ status, isMaster }: { status: ReturnType<typeof us
 export function OpeningScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
   const g = view.game as OpeningView;
   const isMaster = !!view.me?.isMaster;
-  const audio = useOpeningAudio(g, !!view.paused, conn.now);
+  const audio = useOpeningAudio(g, !!view.paused, conn.now, conn.send);
   const playing = !!g.myTeamId;
   const myTeam = view.teams.find((t) => t.id === g.myTeamId);
   const teamMode = view.teamSize > 1;
@@ -96,7 +96,7 @@ export function OpeningScreen({ view, conn }: { view: RoomView; conn: RoomConn }
       {g.stage === "ready" && (
         <div className="ready-card">
           <div className="ready-type">{g.themeType === "OP" ? "Opening" : "Ending"}</div>
-          <div className="ready-num">{readyLeft ?? "⏸"}</div>
+          {g.loading && !view.paused ? <div className="ready-load">Stahuju hudbu {g.loading.done}/{g.loading.total}</div> : <div className="ready-num">{readyLeft ?? "⏸"}</div>}
           <div className="muted">{g.mode === "choice" ? "Vybíráš ze 4 možností" : "Píšeš název anime"}</div>
         </div>
       )}
@@ -182,6 +182,7 @@ export function TitleInput({
       setSearching(true);
       const facts = await lookupAnime(t, Math.min(3500, lookupMs() - 900));
       setSearching(false);
+      if (facts === "down") return conn.send({ t: "game.answer", text: t, down: true });
       if (facts) return conn.send({ t: "game.answer", text: t, facts });
     }
     conn.send({ t: "game.answer", text: t });

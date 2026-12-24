@@ -406,7 +406,7 @@ function KrillionSettingsForm({ conn }: { conn: RoomConn }) {
         <span className="k-tier t3">🦑 Hlubina 850</span>
         <span className="k-tier t4">🐋 Jeden z krillionu 1000</span>
       </div>
-      <span className="muted small">Stejná odpověď od víc týmů = všem o stupeň méně. Platí i anime, která nemáme v databázi: mobil je dohledá na AniListu. Co se nenajde, rozhodneš ty.</span>
+      <span className="muted small">Stejná odpověď od víc týmů = všem o stupeň méně. Správnost i body určuje hra podle AniListu, nikdo z vás nic nehodnotí.</span>
       <div className="setting">
         Počet zadání
         <Pills value={prompts} options={[5, 7, 10].map((n) => ({ v: n, label: `${n}` }))} onChange={setPrompts} />

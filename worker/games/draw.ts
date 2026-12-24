@@ -2,7 +2,7 @@
 import type { DrawView, Stroke } from "../../shared/protocol";
 import { normalize, similarity } from "../../shared/text";
 import { THINGS } from "../content";
-import { byPopularity, fresh, namesOf, titlesOf, used as markUsed } from "../data";
+import { byPopularity, fresh, namesOf, aliasesOf, used as markUsed } from "../data";
 import { advance, clampInt, cleanText, core, give, here, onTurn, setStage, shuffle, viewBase, type Core, type PartyCtx, type PartyModule } from "./partykit";
 
 interface Word {
@@ -25,7 +25,7 @@ export interface DrawState extends Core {
 function words(used: string[]): Word[] {
   const known = byPopularity().slice(0, 70);
   const things = THINGS.map(([text, ...alts]) => ({ text, alts }));
-  const titles = known.filter((a) => a.title.length <= 30).map((a) => ({ text: a.title, alts: titlesOf(a) }));
+  const titles = known.filter((a) => a.title.length <= 30).map((a) => ({ text: a.title, alts: aliasesOf(a) }));
   const people = known.slice(0, 40).flatMap((a) =>
     a.characters
       .filter((c) => c.role === "MAIN")

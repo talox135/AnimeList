@@ -656,9 +656,25 @@ export function ReverseBody({ view, g, me, tv, act, conn }: BodyProps<ReverseVie
               ))}
             </div>
           )}
+          {g.blanks && (
+            <p className="blanks" aria-label={`Slov: ${g.blanks.length}`}>
+              {g.blanks.map((n, i) => (
+                <span key={i}>{"_".repeat(n)}</span>
+              ))}
+            </p>
+          )}
+          {g.writing && stage === "play" && !mine && !tv && g.inGame && !g.mine && (
+            <>
+              <Say key={index} placeholder="Co to bylo?" label="Zkusit" max={60} onSend={(t) => act("answer", undefined, t)} />
+              <button className="link" onClick={() => act("answer", "giveup", "")}>
+                Vzdávám to
+              </button>
+            </>
+          )}
+          {g.writing && stage === "play" && g.mine && <p className="center"><b>{g.mine === "Vzdáno" ? "Čeká se na ostatní" : `🎉 Máš to: ${g.mine}`}</b></p>}
           {stage === "play" && <Crew view={view} ids={view.players.filter((p) => p.role === "player" && p.connected && p.id !== g.performer).map((p) => p.id)} done={g.doneIds} />}
-          {g.answers && <Rows view={view} me={me} rows={Object.entries(g.answers).map(([id, a]) => ({ id, note: a, icon: a === g.phrase ? "✅" : "❌", pts: g.lastPoints?.[id] ?? 0 }))} />}
-          {stage === "reveal" && !Object.keys(g.answers ?? {}).length && <p className="center muted">Nikdo netipoval.</p>}
+          {g.answers && <Rows view={view} me={me} rows={Object.entries({ ...g.tries, ...g.answers }).map(([id, a]) => ({ id, note: a, icon: a === g.phrase ? "✅" : "❌", pts: g.lastPoints?.[id] ?? 0 }))} />}
+          {stage === "reveal" && !Object.keys({ ...g.tries, ...g.answers }).length && <p className="center muted">Nikdo netipoval.</p>}
         </>
       )}
     </>

@@ -142,7 +142,7 @@ export function TvScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
 }
 
 function TvOpening({ view, g, conn }: { view: RoomView; g: OpeningView; conn: RoomConn }) {
-  const audio = useOpeningAudio(g, !!view.paused, conn.now);
+  const audio = useOpeningAudio(g, !!view.paused, conn.now, conn.send);
   useTicker(g.stage === "ready", 250);
   const needsTap = !!g.audio && (!isAudioUnlocked() || audio.blocked);
   const readyLeft = g.stage === "ready" && g.deadline !== null ? Math.max(1, Math.ceil((g.deadline - conn.now()) / 1000)) : null;
@@ -170,7 +170,7 @@ function TvOpening({ view, g, conn }: { view: RoomView; g: OpeningView; conn: Ro
       {g.stage === "ready" && (
         <div className="tv-ready">
           <div className="ready-type">Poznej {g.themeType === "OP" ? "opening" : "ending"}</div>
-          <div className="ready-num">{readyLeft ?? "⏸"}</div>
+          {g.loading && !view.paused ? <div className="ready-load">Stahuju hudbu {g.loading.done}/{g.loading.total}</div> : <div className="ready-num">{readyLeft ?? "⏸"}</div>}
           <div className="muted">{g.mode === "choice" ? "4 možnosti na mobilu" : "Pište název anime na mobilu"}</div>
         </div>
       )}

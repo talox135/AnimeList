@@ -2,7 +2,8 @@
 // telefony (hlavně iPhone) dovolí přehrávat zvuk až po klepnutí, takže prvek
 // "odemkneme" při prvním doteku a pak už ho jen přepínáme na další ukázky.
 import { useEffect, useRef, useState } from "react";
-import type { OpeningView } from "../shared/protocol";
+import type { ClientMsg, OpeningView } from "../shared/protocol";
+import { song } from "./songs";
 
 const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
 
@@ -70,130 +71,181 @@ export function setSongMuted(v: boolean) {
 }
 export const isSongMuted = () => !!el?.muted;
 
-function canPlayOgg(m: HTMLMediaElement) {
-  return !!(m.canPlayType('audio/ogg; codecs="opus"') || m.canPlayType('audio/ogg; codecs="vorbis"'));
-}
-
 export interface AudioStatus {
   blocked: boolean; // prohlížeč nedovolil spustit zvuk – je potřeba klepnout
   playing: boolean;
   failed: boolean; // ukázku se nepodařilo načíst
 }
 
+const LATE_S = 0.15; // o kolik se smí přehrávání rozejít s ostatními, než se srovná
+
 /**
- * Řídí přehrávání podle stavu hry: v "ready" načte ukázku, v "question" hraje
- * (synchronizovaně s časem serveru), v "reveal" nechá dohrát, pauza = pauza.
+ * Řídí přehrávání podle stavu hry. Ukázku stáhne celou předem, nahlásí serveru, že ji má,
+ * a pustí ji přesně v čase startAt (čas serveru), takže hraje všem naráz.
  */
-export function useOpeningAudio(g: OpeningView | null, paused: boolean, now: () => number): AudioStatus & { retry: () => void } {
+export function useOpeningAudio(g: OpeningView | null, paused: boolean, now: () => number, send?: (m: ClientMsg) => void): AudioStatus & { retry: () => void } {
   const audio = g?.audio ?? null;
   const [status, setStatus] = useState<AudioStatus>({ blocked: false, playing: false, failed: false });
-  const srcKey = audio ? `${audio.src}|${audio.alt}|${audio.offset}` : "";
-  const offsetRef = useRef(0);
-  const triedAlt = useRef(false);
+  const [ready, setReady] = useState(""); // která ukázka je v přehrávači připravená
+  const key = audio ? `${g!.index}|${audio.src}|${audio.alt}` : "";
+  const offset = useRef(0);
   const [, force] = useState(0);
 
   useEffect(() => {
     const f = () => force((x) => x + 1);
     listeners.add(f);
-    return () => {
-      listeners.delete(f);
-    };
+    return () => void listeners.delete(f);
   }, []);
 
-  // Nová ukázka -> načíst
+  // Nová ukázka: stáhnout, dát do přehrávače a dát vědět serveru
+  const index = g?.index ?? 0;
   useEffect(() => {
     if (!audio) return;
+    let live = true;
     const m = media();
-    const first = audio.src && canPlayOgg(m) ? audio.src : audio.alt ?? audio.src;
-    if (!first) {
+    const loaded = () => live && send?.({ t: "game.loaded", index });
+    const giveUp = () => {
+      if (!live) return;
       setStatus({ blocked: false, playing: false, failed: true });
-      return;
-    }
-    triedAlt.current = first === audio.alt;
-    offsetRef.current = audio.offset;
+      loaded();
+    };
+    offset.current = audio.offset;
+    setReady("");
     setStatus({ blocked: false, playing: false, failed: false });
+    want = false;
+    m.pause();
 
+    let second = false;
+    const onReady = () => {
+      if (!live || m.src !== wanted) return;
+      setReady(key);
+      loaded();
+    };
     const onMeta = () => {
-      if (Number.isFinite(m.duration) && offsetRef.current > m.duration - 10) offsetRef.current = 0;
+      if (Number.isFinite(m.duration) && offset.current > m.duration - 10) offset.current = 0;
     };
     const onError = () => {
-      const alt = triedAlt.current ? audio.src : audio.alt;
-      if (alt && !triedAlt.current) {
-        triedAlt.current = true;
-        m.src = alt;
-        m.load();
-      } else {
-        setStatus((st) => ({ ...st, failed: true, playing: false }));
-      }
+      if (!live || m.src !== wanted) return;
+      // Poslední pokus: video verze přímo ze serveru.
+      if (!second && audio.alt && wanted !== audio.alt) {
+        second = true;
+        put(audio.alt);
+      } else giveUp();
     };
-    const onPlay = () => setStatus((st) => ({ ...st, playing: true, blocked: false }));
-    const onPause = () => setStatus((st) => ({ ...st, playing: false }));
+    const onPlay = () => live && setStatus((st) => ({ ...st, playing: true, blocked: false }));
+    const onPause = () => live && setStatus((st) => ({ ...st, playing: false }));
+    let wanted = "";
+    const put = (url: string) => {
+      wanted = url;
+      m.src = url;
+      m.load();
+    };
     m.addEventListener("loadedmetadata", onMeta);
+    m.addEventListener("canplay", onReady);
     m.addEventListener("error", onError);
     m.addEventListener("playing", onPlay);
     m.addEventListener("pause", onPause);
-    m.pause();
-    m.src = first;
-    m.load();
+    void song(audio.src, audio.alt).then((s) => {
+      if (!live) return;
+      if (!s) return giveUp();
+      put(s.url);
+      // Celá v paměti: na nic dalšího se nečeká. iPhone by "canplay" bez klepnutí ani neposlal.
+      if (s.local) {
+        setReady(key);
+        loaded();
+      }
+    });
+    const patience = window.setTimeout(() => {
+      if (!live) return;
+      if (wanted) setReady(key);
+      loaded();
+    }, 9000);
     return () => {
+      live = false;
+      window.clearTimeout(patience);
       m.removeEventListener("loadedmetadata", onMeta);
+      m.removeEventListener("canplay", onReady);
       m.removeEventListener("error", onError);
       m.removeEventListener("playing", onPlay);
       m.removeEventListener("pause", onPause);
       m.pause();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [srcKey]);
+  }, [key]);
 
   const stage = g?.stage;
   const startAt = audio?.startAt ?? null;
-  const replay = audio?.replay ?? 0;
+
+  // Další ukázka se stáhne, zatímco hraje tahle
+  const next = audio?.next;
+  useEffect(() => {
+    if (next && ready === key && stage !== "ready") void song(next.src, next.alt);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [next?.src, ready, key, stage]);
 
   const play = () => {
     const m = media();
     want = true;
-    m.play()
-      .then(() => setStatus((st) => ({ ...st, blocked: false })))
+    return m
+      .play()
+      .then(() => setStatus((st) => (st.blocked ? { ...st, blocked: false } : st)))
       .catch((e: unknown) => {
         if (want && e instanceof DOMException && e.name === "NotAllowedError") setStatus((st) => ({ ...st, blocked: true }));
       });
   };
 
-  // Hraní podle fáze kola
+  // Hraní: naplánovat start, pak hlídat, jestli hraje a jestli se nerozešlo s ostatními
+  const on = !!audio && !paused && startAt !== null && (stage === "question" || stage === "reveal") && ready === key;
   useEffect(() => {
-    if (!audio) return;
     const m = media();
-    if (paused || stage === "final") {
-      want = false;
+    if (!on || startAt === null) {
+      if (stage !== "question" && stage !== "reveal") want = false;
+      if (!on) {
+        want = false;
+        m.pause();
+      }
+      return;
+    }
+    const at = () => offset.current + (now() - startAt) / 1000;
+    let lag = 0; // jak dlouho tomuhle telefonu trvá, než se po posunu rozehraje
+    const sync = () => {
+      const t = Math.max(offset.current, at() + lag);
+      if (Number.isFinite(m.duration) && t > m.duration) return;
+      m.currentTime = t;
+    };
+    let fixes = 0;
+    const check = () => {
+      if (m.ended || (Number.isFinite(m.duration) && at() > m.duration)) return;
+      if (m.paused) {
+        sync();
+        void play();
+        return;
+      }
+      const late = at() - m.currentTime;
+      // Pár jemných srovnání po startu, pak už jen když se to rozejde hodně, ať to neškube.
+      if (Math.abs(late) > (fixes < 3 ? LATE_S : 0.6)) {
+        // Poprvé jen srovnat (rozjezd bývá pomalejší). Zbude-li rozdíl i pak, je to tím, jak dlouho trvá posun.
+        if (fixes++) lag = Math.max(0, Math.min(0.5, lag + late));
+        sync();
+      }
+    };
+    const before = startAt - now();
+    if (before > 0) {
       m.pause();
-      return;
+      m.currentTime = offset.current;
     }
-    if (stage === "ready") {
-      want = false;
-      m.pause();
-      if (m.readyState >= 1) m.currentTime = offsetRef.current;
-      return;
-    }
-    if (stage === "question" && startAt !== null) {
-      const target = offsetRef.current + Math.max(0, (now() - startAt) / 1000);
-      if (Math.abs(m.currentTime - target) > 1.2) m.currentTime = target;
-      play();
-      return;
-    }
-    if (stage === "reveal" && m.paused && !m.ended) play();
+    let watch = 0;
+    const start = window.setTimeout(() => {
+      if (before <= 0) sync();
+      void play();
+      watch = window.setInterval(check, 900);
+    }, Math.max(0, before));
+    return () => {
+      window.clearTimeout(start);
+      window.clearInterval(watch);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [srcKey, stage, paused, startAt]);
-
-  // Master zmáčkl "znovu"
-  const lastReplay = useRef(replay);
-  useEffect(() => {
-    if (!audio || replay === lastReplay.current) return;
-    lastReplay.current = replay;
-    const m = media();
-    m.currentTime = offsetRef.current;
-    if (!paused) play();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [replay]);
+  }, [on, startAt, key]);
 
   // Když tohle zařízení přestane pouštět zvuk (konec hry, jiné nastavení), ztišit.
   useEffect(() => {
@@ -203,5 +255,5 @@ export function useOpeningAudio(g: OpeningView | null, paused: boolean, now: () 
     }
   }, [audio]);
 
-  return { ...status, retry: play };
+  return { ...status, retry: () => (on ? void play() : unlockAudio()) };
 }

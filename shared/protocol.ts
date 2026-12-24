@@ -126,6 +126,7 @@ export interface OpeningView {
   audioMode: "host" | "all"; // kdo ukázku přehrává
   tier: Tier;
   readyMs: number;
+  loading: { done: number; total: number } | null; // příprava: na kolika zařízeních už je hudba stažená
   durationMs: number;
   deadline: number | null;
   remainingMs: number | null;
@@ -136,7 +137,7 @@ export interface OpeningView {
   myAnswer: { label: string; by: string } | null;
   myBonus: number | "skip" | null;
   // Jen pro zařízení, které pouští zvuk:
-  audio: { src: string | null; alt: string | null; offset: number; startAt: number | null; replay: number } | null;
+  audio: { src: string | null; alt: string | null; offset: number; startAt: number | null; next: { src: string | null; alt: string | null } | null } | null;
   reveal: {
     animeId: number;
     title: string;
@@ -290,7 +291,7 @@ export const KRILLION_TIERS = ["Plankton", "Hejno", "Vzácné", "Hlubina", "Jede
 export const KRILLION_POINTS = [100, 300, 600, 850, 1000] as const;
 
 /** Na co se zadání ptá: podle toho se mění políčko pro odpověď. */
-export type KrillionAnswerKind = "anime" | "character" | "studio" | "artist";
+export type KrillionAnswerKind = "anime" | "character" | "studio";
 
 /** Anime, které nemáme v databázi: telefon ho najde na AniListu a serveru pošle fakta. */
 export interface AnimeFacts {
@@ -308,13 +309,18 @@ export interface AnimeFacts {
   source: string | null;
 }
 
+/** Postava nebo studio nalezené na AniListu. */
+export interface LookupHit {
+  id: number;
+  name: string;
+  fav: number;
+  media: number[]; // anime, ve kterých postava je
+}
+
 export interface KrillionResult {
   teamId: string;
   label: string | null;
   by: string | null;
-  status: "valid" | "invalid" | "pending" | "none"; // pending = anime mimo naši databázi, rozhodne master
-  overridden: boolean;
-  contested: boolean; // databáze odpověď odmítla, ale tým na ní trval
   tier: number | null; // index do KRILLION_TIERS
   dupes: number; // kolik dalších týmů dalo stejnou odpověď
   points: number;
@@ -332,6 +338,7 @@ export interface KrillionView {
   remainingMs: number | null;
   myTeamId: string | null;
   myAnswer: { label: string; by: string } | null;
+  lookup: string | null; // můj tip, který má můj telefon dohledat na AniListu
   answeredTeamIds: string[];
   /** Odmítnuté pokusy mého týmu v aktuálním zadání (poslední je nejnovější). */
   myRejects: { label: string; animeId: number; reason: string; by: string }[];
@@ -782,8 +789,11 @@ export interface ReverseView extends PartyViewBase<"reverse", "record" | "play" 
   everyone: boolean; // sama se pustí všem (jinak jen na TV nebo u mastera)
   phrase: string | null;
   options: string[] | null;
+  writing: boolean; // tipuje se psaním
+  blanks: number[] | null; // délky slov jako nápověda při psaní
   mine: string | null;
   doneIds: string[];
+  tries: Record<string, string> | null; // poslední špatné pokusy (jen při odhalení)
   answers: Record<string, string> | null;
 }
 
@@ -886,7 +896,8 @@ export type ClientMsg =
   | { t: "teams.lock"; teamId: string; locked: boolean }
   | { t: "teams.rename"; teamId: string; name: string }
   | { t: "game.start"; settings: GameStartSettings }
-  | { t: "game.answer"; choice?: number; animeId?: number; text?: string; force?: boolean; facts?: AnimeFacts }
+  | { t: "game.answer"; choice?: number; animeId?: number; text?: string; facts?: AnimeFacts; found?: LookupHit[] | null; down?: boolean }
+  | { t: "game.loaded"; index: number }
   | { t: "game.audio"; mode: "host" | "all" }
   | { t: "pool"; off: number[] | null }
   | { t: "game.emoji"; emoji: string }

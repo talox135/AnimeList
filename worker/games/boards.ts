@@ -2,7 +2,7 @@
 import type { Anime } from "../../shared/anime";
 import { WHEEL, type FeudView, type WheelView } from "../../shared/protocol";
 import { normalize, similarity } from "../../shared/text";
-import { byPopularity, fresh, isSameFranchise, namesOf, titlesOf, used as markUsed, wasUsed } from "../data";
+import { aliasesOf, byPopularity, dataset, fresh, isSameFranchise, namesOf, titlesOf, used as markUsed, wasUsed } from "../data";
 import { GENRES, TAGS, shortStudio } from "./krillion";
 import { advance, clampInt, cleanText, core, give, onTurn, setStage, shuffle, viewBase, type Core, type PartyCtx, type PartyModule } from "./partykit";
 
@@ -42,7 +42,7 @@ function survey(used: string[]): { text: string; board: Slot[] } {
   const animeRows = (ok: (a: Anime) => boolean) => {
     const out: Anime[] = [];
     for (const a of pop) if (ok(a) && !out.some((b) => isSameFranchise(a, b))) out.push(a);
-    return out.map((a) => ({ label: a.title, names: titlesOf(a), weight: a.popularity }));
+    return out.map((a) => ({ label: a.title, names: dataset.anime.filter((b) => isSameFranchise(a, b)).flatMap(aliasesOf), weight: a.popularity }));
   };
   for (let i = 0; i < 80; i++) {
     let text = "";

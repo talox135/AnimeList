@@ -642,3 +642,10 @@ input::placeholder { color: var(--muted); opacity: .6; }
 .sound-from { text-align: center; margin: 0; color: var(--muted); font-weight: 700; }
 .sound-mine:not(.on) { color: inherit; }
 .sound-mine { align-self: center; font: inherit; font-weight: 800; cursor: pointer; }
+
+/* Pozpátku: délky slov při psaní */
+.blanks { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin: 0; font-weight: 800; letter-spacing: .22em; overflow-wrap: anywhere; }
+
+/* Opening: čeká se, až budou mít hudbu všichni */
+.ready-load { min-height: 96px; display: grid; place-items: center; font-family: var(--display, inherit); font-size: 1.5rem; font-weight: 900; }
+.tv-ready .ready-load { min-height: 180px; font-size: 3rem; }

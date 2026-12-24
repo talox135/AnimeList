@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { KRILLION_POINTS, KRILLION_TIERS, type KrillionAnswerKind, type KrillionResult, type KrillionView, type RoomView } from "../../shared/protocol";
+import { lookupItem } from "../anilist";
 import type { RoomConn } from "../net";
 import { Countdown, Podium } from "../components/ui";
 import { TitleInput, openingStandings, teamLabel } from "./OpeningScreen";
@@ -72,7 +73,7 @@ export function DepthChart({ view, g, big = false }: { view: RoomView; g: Krilli
   return (
     <div className={`depth ${big ? "big" : ""}`}>
       <div className="depth-surface">
-        <span className="depth-label">🚫 Neplatí</span>
+        <span className="depth-label">⌛ Bez odpovědi</span>
         <span className="divers">
           {floating.map((r, i) => {
             const t = teamLabel(view, r.teamId);
@@ -114,16 +115,10 @@ export function DepthChart({ view, g, big = false }: { view: RoomView; g: Krilli
   );
 }
 
-function MyResult({ mine, ask }: { mine: KrillionResult; ask: KrillionAnswerKind }) {
+function MyResult({ mine }: { mine: KrillionResult }) {
   const delay = mine.tier !== null ? mine.tier * LAYER_DELAY + 500 : 300;
   const shown = useCountUp(mine.points, 1100, delay);
-  if (mine.status === "pending")
-    return (
-      <div className="k-my pending">
-        {mine.contested ? "🙋 Trváš na svém, rozhodne master" : `❔ ${ASK[ask].missing}, rozhodne master`}
-      </div>
-    );
-  if (!mine.points) return <div className="k-my none">😭 {mine.status === "none" ? "Bez odpovědi" : "Neplatí"}</div>;
+  if (!mine.points) return <div className="k-my none">😭 Bez odpovědi</div>;
   const tier = mine.tier ?? 0;
   return (
     <div className={`k-my t${tier}`} style={{ animationDelay: `${delay}ms` }}>
@@ -144,16 +139,27 @@ function MyResult({ mine, ask }: { mine: KrillionResult; ask: KrillionAnswerKind
   );
 }
 
-const ASK: Record<KrillionAnswerKind, { hint: string; field: string; other: string; missing: string; count: string }> = {
-  anime: { hint: "Čím míň známé anime, tím víc bodů.", field: "Název anime…", other: "Zkus jiné anime", missing: "Tohle anime jsme nenašli", count: "V naší databázi pasuje" },
-  character: { hint: "Čím míň známá postava, tím víc bodů. Stačí křestní jméno.", field: "Jméno postavy…", other: "Zkus jinou postavu", missing: "Tuhle postavu jsme nenašli", count: "Postav v naší databázi:" },
-  studio: { hint: "Čím míň známé studio, tím víc bodů.", field: "Název studia…", other: "Zkus jiné studio", missing: "Tohle studio jsme nenašli", count: "Studií v naší databázi:" },
-  artist: { hint: "Čím míň známý interpret, tím víc bodů.", field: "Kapela nebo zpěvák…", other: "Zkus někoho jiného", missing: "Tohohle interpreta jsme nenašli", count: "Interpretů v naší databázi:" },
+const ASK: Record<KrillionAnswerKind, { hint: string; field: string; other: string; count: string }> = {
+  anime: { hint: "Čím míň známé anime, tím víc bodů.", field: "Název anime…", other: "Zkus jiné anime", count: "V naší databázi pasuje" },
+  character: { hint: "Čím míň známá postava, tím víc bodů. Stačí křestní jméno.", field: "Jméno postavy…", other: "Zkus jinou postavu", count: "Postav v naší databázi:" },
+  studio: { hint: "Čím míň známé studio, tím víc bodů.", field: "Název studia…", other: "Zkus jiné studio", count: "Studií v naší databázi:" },
 };
 
 /** Odpověď volným textem (postava, studio, interpret). */
-function PlainInput({ ask, disabled, conn }: { ask: KrillionAnswerKind; disabled: boolean; conn: RoomConn }) {
+function PlainInput({ g, disabled, conn }: { g: KrillionView; disabled: boolean; conn: RoomConn }) {
+  const ask = g.answer;
   const [text, setText] = useState("");
+  // Co server nezná, dohledá tenhle telefon na AniListu a server pak rozhodne.
+  const { lookup, deadline } = g;
+  useEffect(() => {
+    if (!lookup || ask === "anime") return;
+    let live = true;
+    void lookupItem(ask, lookup, Math.min(4000, (deadline ?? 0) - conn.now() - 700)).then((found) => {
+      if (live) conn.send({ t: "game.answer", text: lookup, found: found ?? [], down: found === null });
+    });
+    return () => void (live = false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lookup]);
   return (
     <form
       className="title-input"
@@ -165,7 +171,7 @@ function PlainInput({ ask, disabled, conn }: { ask: KrillionAnswerKind; disabled
       <input
         type="text"
         value={text}
-        disabled={disabled}
+        disabled={disabled || !!lookup}
         placeholder={ASK[ask].field}
         autoComplete="off"
         autoCorrect="off"
@@ -174,15 +180,15 @@ function PlainInput({ ask, disabled, conn }: { ask: KrillionAnswerKind; disabled
         enterKeyHint="send"
         onChange={(e) => setText(e.target.value)}
       />
-      <button className="btn primary wide" disabled={disabled || !text.trim()}>
-        Odeslat
+      <button className="btn primary wide" disabled={disabled || !!lookup || !text.trim()}>
+        {lookup ? "Hledám na AniListu…" : "Odeslat"}
       </button>
       <p className="muted small">Drobné překlepy nevadí.</p>
     </form>
   );
 }
 
-function Rejects({ g, conn, canAnswer }: { g: KrillionView; conn: RoomConn; canAnswer: boolean }) {
+function Rejects({ g }: { g: KrillionView }) {
   const last = g.myRejects[g.myRejects.length - 1];
   const count = g.myRejects.length;
   useEffect(() => {
@@ -193,14 +199,9 @@ function Rejects({ g, conn, canAnswer }: { g: KrillionView; conn: RoomConn; canA
   return (
     <div className="k-rejects">
       <div key={count} className="k-reject">
-        <b>❌ {last.label} sem nepasuje</b>
+        <b>❌ {last.label} neplatí</b>
         <span>{last.reason}</span>
         <span className="muted small">{ASK[g.answer].other}, čas běží dál.</span>
-        {canAnswer && (
-          <button className="btn ghost small" onClick={() => conn.send({ t: "game.answer", animeId: last.animeId, force: true })}>
-            🙋 Trvám na svém, ať rozhodne master
-          </button>
-        )}
       </div>
       {older.length > 0 && (
         <div className="k-reject-old">
@@ -230,9 +231,8 @@ function Divers({ view, g }: { view: RoomView; g: KrillionView }) {
   );
 }
 
-export function KrillionResults({ view, g, conn, big = false }: { view: RoomView; g: KrillionView; conn?: RoomConn; big?: boolean }) {
+export function KrillionResults({ view, g, big = false }: { view: RoomView; g: KrillionView; big?: boolean }) {
   const r = g.reveal!;
-  const isMaster = !!view.me?.isMaster && !!conn && !big;
   const rows = [...r.results].sort((a, b) => b.points - a.points);
   return (
     <div className={`reveal k-reveal ${big ? "big" : ""}`}>
@@ -252,19 +252,18 @@ export function KrillionResults({ view, g, conn, big = false }: { view: RoomView
       </div>
       <div className="results">
         {rows.map((x, i) => (
-          <ResultRow key={x.teamId} x={x} view={view} isMaster={isMaster} conn={conn} delay={KRILLION_TIERS.length * LAYER_DELAY + i * 90} />
+          <ResultRow key={x.teamId} x={x} view={view} delay={KRILLION_TIERS.length * LAYER_DELAY + i * 90} />
         ))}
       </div>
     </div>
   );
 }
 
-function ResultRow({ x, view, isMaster, conn, delay }: { x: KrillionResult; view: RoomView; isMaster: boolean; conn?: RoomConn; delay: number }) {
+function ResultRow({ x, view, delay }: { x: KrillionResult; view: RoomView; delay: number }) {
   const t = teamLabel(view, x.teamId);
-  const icon = x.status === "valid" ? "✅" : x.status === "pending" ? "❔" : x.status === "invalid" ? "❌" : "⌛";
   return (
-    <div className={`result-row k-row ${x.status}`} style={{ borderLeftColor: t.color, animationDelay: `${delay}ms` }}>
-      <span className="rr-icon">{icon}</span>
+    <div className={`result-row k-row ${x.label ? "valid" : "none"}`} style={{ borderLeftColor: t.color, animationDelay: `${delay}ms` }}>
+      <span className="rr-icon">{x.label ? "✅" : "⌛"}</span>
       <span className="rr-main">
         <b>
           {t.avatar} {t.name}
@@ -273,17 +272,9 @@ function ResultRow({ x, view, isMaster, conn, delay }: { x: KrillionResult; view
         <span className="k-meta">
           <TierBadge tier={x.tier} />
           {x.dupes > 0 && <span className="k-dupe">👥 stejně odpověděl{x.dupes > 1 ? "i" : ""} {x.dupes}</span>}
-          {x.status === "pending" && (
-            <span className="muted small">{x.contested ? "🙋 databáze nesouhlasí, tým trvá na svém, rozhodne master" : "mimo naši databázi, rozhodne master"}</span>
-          )}
         </span>
       </span>
       <b className="rr-points">{x.points ? `+${x.points}` : "0"}</b>
-      {isMaster && x.label && (
-        <button className="btn small ghost" onClick={() => conn!.send({ t: "game.accept", teamId: x.teamId })}>
-          {x.status === "valid" ? "✖" : "✔"}
-        </button>
-      )}
     </div>
   );
 }
@@ -335,9 +326,9 @@ export function KrillionScreen({ view, conn }: { view: RoomView; conn: RoomConn 
                   lookupMs={() => (g.deadline ?? 0) - conn.now()}
                 />
               ) : (
-                <PlainInput key={`${g.index}-${g.myRejects.length}`} ask={g.answer} disabled={!canAnswer} conn={conn} />
+                <PlainInput key={`${g.index}-${g.myRejects.length}`} g={g} disabled={!canAnswer} conn={conn} />
               )}
-              <Rejects g={g} conn={conn} canAnswer={canAnswer} />
+              <Rejects g={g} />
             </>
           )}
           {g.myAnswer && (
@@ -358,8 +349,8 @@ export function KrillionScreen({ view, conn }: { view: RoomView; conn: RoomConn 
 
       {g.stage === "reveal" && g.reveal && (
         <>
-          {mine && <MyResult key={`${g.index}-${mine.points}`} mine={mine} ask={g.answer} />}
-          <KrillionResults view={view} g={g} conn={conn} />
+          {mine && <MyResult key={`${g.index}-${mine.points}`} mine={mine} />}
+          <KrillionResults view={view} g={g} />
         </>
       )}
 

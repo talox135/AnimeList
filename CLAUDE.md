@@ -18,3 +18,7 @@
 - Jména postav jsou bez příjmení (`c.name`, výjimky ve `worker/names.ts`), celé jméno je `c.full`. Psané odpovědi porovnávat přes `namesOf(c)`.
 - Impostor se losuje čistě náhodně, žádné střídání (hráči ho prokoukli).
 - Dotazy na AniList dělá telefon (`src/anilist.ts`), ze serverů Cloudflare vrací 403.
+- Psané názvy anime porovnávat přes `matchText()` nebo `aliasesOf()` (umí zkrácení jako „Demon Slayer“), ne přes `titlesOf()`. Přezdívky, které AniList nezná, patří do `NICK` ve `worker/data.ts`.
+- Krillion hodnotí jen hra, master do toho nemluví. Co není v databázi, dohledá telefon hráče (`lookup` ve view, odpověď přes `found`), jinak se odpověď odmítne. Nepřidávat zadání, která se nedají ověřit.
+- Hudba openingů: `src/songs.ts` stáhne ukázku celou předem, telefon pošle `game.loaded` a server (`openingSettle`) spustí kolo, až ji mají všichni (nejdýl po 15 s). Hraje se přesně od `startAt`.
+- Pozpátku: `PHRASES` = hláška a pět podobně znějících možností.

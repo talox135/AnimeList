@@ -1,6 +1,6 @@
 // Dohledání anime, které nemáme v databázi, přímo na AniListu (pro Krillion).
 // Volá to telefon, protože dotazy ze serverů Cloudflare AniList odmítá.
-import type { AnimeFacts, AnimeIndex } from "../shared/protocol";
+import type { AnimeFacts, AnimeIndex, LookupHit } from "../shared/protocol";
 import { normalize, similarity } from "../shared/text";
 
 const QUERY = `query ($q: String) {
@@ -36,27 +36,40 @@ export function inIndex(index: AnimeIndex | null, text: string): boolean {
   return !!index?.anime.some((a) => [a.title, ...a.alts].some((t) => normalize(t) === q || similarity(t, text) >= 0.88));
 }
 
-const cache = new Map<string, AnimeFacts | null>();
-
-export async function lookupAnime(text: string, timeoutMs: number): Promise<AnimeFacts | null> {
-  const q = normalize(text);
-  if (q.length < 3 || timeoutMs < 600) return null;
-  if (cache.has(q)) return cache.get(q)!;
+/** Dotaz na AniList. Vyhodí chybu, když neodpoví včas. */
+async function ask<T>(query: string, variables: Record<string, unknown>, timeoutMs: number): Promise<T> {
   const stop = new AbortController();
   const timer = window.setTimeout(() => stop.abort(), timeoutMs);
   try {
     const res = await fetch("https://graphql.anilist.co", {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ query: QUERY, variables: { q: text } }),
+      body: JSON.stringify({ query, variables }),
       signal: stop.signal,
     });
-    if (!res.ok) return null;
-    const media: Media[] = (await res.json())?.data?.Page?.media ?? [];
+    if (!res.ok) throw new Error(String(res.status));
+    const page = (await res.json())?.data?.Page;
+    if (!page) throw new Error("empty");
+    return page as T;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+const cache = new Map<string, AnimeFacts | null>();
+
+/** Najde anime podle názvu. null = na AniListu není, "down" = AniList neodpověděl. */
+export async function lookupAnime(text: string, timeoutMs: number): Promise<AnimeFacts | null | "down"> {
+  const q = normalize(text);
+  if (q.length < 2) return null;
+  if (cache.has(q)) return cache.get(q)!;
+  if (timeoutMs < 600) return "down";
+  try {
+    const { media } = await ask<{ media: Media[] }>(QUERY, { q: text }, timeoutMs);
     let best: Media | null = null;
     let top = 0.74;
     for (const m of media) {
-      const score = Math.max(...[m.title.romaji, m.title.english, ...(m.synonyms ?? [])].filter((t): t is string => !!t).map((t) => (normalize(t) === q ? 1 : similarity(t, text))), 0);
+      const score = Math.max(...[m.title.romaji, m.title.english, ...(m.synonyms ?? [])].filter((t): t is string => !!t).map((t) => (normalize(t) === q ? 1 : q.length >= 5 && normalize(t).startsWith(`${q} `) ? 0.9 : similarity(t, text))), 0);
       if (score > top) {
         best = m;
         top = score;
@@ -84,8 +97,35 @@ export async function lookupAnime(text: string, timeoutMs: number): Promise<Anim
     cache.set(q, facts);
     return facts;
   } catch {
-    return null; // AniList neodpověděl včas: odpověď rozhodne master
-  } finally {
-    window.clearTimeout(timer);
+    return "down";
+  }
+}
+
+const CHARS = `query ($q: String) { Page(perPage: 10) { characters(search: $q, sort: SEARCH_MATCH) { id name { full alternative } favourites media(type: ANIME, perPage: 25, sort: POPULARITY_DESC) { nodes { id } } } } }`;
+const STUDIOS = `query ($q: String) { Page(perPage: 8) { studios(search: $q, sort: SEARCH_MATCH) { id name favourites isAnimationStudio } } }`;
+
+interface RawChar {
+  id: number;
+  name: { full: string; alternative: string[] | null };
+  favourites: number | null;
+  media: { nodes: { id: number }[] } | null;
+}
+
+/** Najde postavy nebo studia. null = AniList neodpověděl. */
+export async function lookupItem(kind: "character" | "studio", text: string, timeoutMs: number): Promise<LookupHit[] | null> {
+  if (timeoutMs < 600) return null;
+  try {
+    if (kind === "studio") {
+      const { studios } = await ask<{ studios: { id: number; name: string; favourites: number | null; isAnimationStudio: boolean }[] }>(STUDIOS, { q: text }, timeoutMs);
+      return studios.filter((s) => s.isAnimationStudio).map((s) => ({ id: s.id, name: s.name, fav: s.favourites ?? 0, media: [] }));
+    }
+    const { characters } = await ask<{ characters: RawChar[] }>(CHARS, { q: text }, timeoutMs);
+    // AniList vrací i vzdáleně podobná jména, ta by neměla projít.
+    const like = (n: string) => normalize(n) === normalize(text) || similarity(n, text) >= 0.75;
+    return characters
+      .filter((c) => [c.name.full, ...c.name.full.split(/[\s-]+/), ...(c.name.alternative ?? [])].some(like))
+      .map((c) => ({ id: c.id, name: c.name.full.trim().replace(/\s+/g, " "), fav: c.favourites ?? 0, media: (c.media?.nodes ?? []).map((m) => m.id) }));
+  } catch {
+    return null;
   }
 }

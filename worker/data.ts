@@ -88,19 +88,66 @@ export function isSameFranchise(a: Anime, b: Anime): boolean {
   return false;
 }
 
+/** Slova, která sama o sobě anime neurčují, i když jím v databázi jediné začíná. */
+const VAGUE = new Set(["attack", "dragon", "classroom", "summer", "school", "gamers", "master", "little", "another", "princess", "future", "promised", "assassination", "terror", "guilty", "plastic", "domestic", "golden", "spirit"]);
+
+/** Přezdívky, které AniList mezi názvy nemá. Klíč je začátek anglického názvu, klidně připisujte. */
+const NICK: Record<string, string[]> = {
+  "That Time I Got Reincarnated": ["slime"],
+  "Neon Genesis": ["evangelion"],
+  "Rascal Does Not Dream of Bunny": ["bunny girl senpai", "bunny girl"],
+  "86 ": ["86", "eighty six"],
+  "DON'T TOY": ["nagatoro", "miss nagatoro"],
+  "Komi ": ["komi", "komi san"],
+  "Alya ": ["alya", "alya san"],
+  "My Teen Romantic": ["snafu"],
+  "Kaiju No": ["kaiju", "kaiju no 8"],
+  "JUJUTSU": ["jujutsu"],
+  "Solo Leveling": ["solo"],
+};
+
+let shorts: Map<number, string[]> | null = null;
+/** Názvy i jejich běžná zkrácení: „Demon Slayer“ místo „Demon Slayer: Kimetsu no Yaiba“. Jen ta, co patří jediné sérii. */
+export function aliasesOf(a: Anime): string[] {
+  if (!shorts) {
+    const owners = new Map<string, Anime[]>();
+    const own = new Map<number, Set<string>>();
+    for (const x of dataset.anime) {
+      const set = new Set<string>();
+      for (const t of titlesOf(x)) {
+        const w = normalize(t).replace(/^(the|a) /, "").split(" ");
+        if (w.length > 1) set.add(w.join(" "));
+        const tail = normalize(t.split(/[:：]/)[1] ?? "");
+        if (tail.length >= 8 && tail.includes(" ")) set.add(tail);
+        for (let n = 1; n < w.length; n++) {
+          const p = w.slice(0, n).join(" ");
+          if (n === 1 ? p.length >= 5 && !VAGUE.has(p) : p.length >= 7) set.add(p);
+        }
+      }
+      for (const [k, v] of Object.entries(NICK)) if (x.title.startsWith(k)) v.forEach((n) => set.add(n));
+      own.set(x.id, set);
+      for (const p of [...set, ...titlesOf(x).map(normalize)]) owners.set(p, [...(owners.get(p) ?? []), x]);
+    }
+    shorts = new Map(
+      dataset.anime.map((x) => [x.id, [...titlesOf(x), ...[...own.get(x.id)!].filter((p) => owners.get(p)!.every((o) => isSameFranchise(o, x)))]]),
+    );
+  }
+  return shorts.get(a.id) ?? titlesOf(a);
+}
+
 /** Najde anime, které nejlíp odpovídá napsanému textu. */
 export function matchText(text: string): { anime: Anime; score: number } | null {
   const q = normalize(text);
   if (q.length < 2) return null;
   let best: { anime: Anime; score: number } | null = null;
   for (const a of dataset.anime) {
-    for (const t of titlesOf(a)) {
+    const full = titlesOf(a).length;
+    aliasesOf(a).forEach((t, i) => {
       const n = normalize(t);
-      let score = n === q ? 1 : similarity(q, n);
-      // Zkratky a začátky názvů ("jjk" ne, ale "frieren" pro "Frieren: Beyond Journey's End" ano)
-      if (score < 0.9 && q.length >= 5 && (n.startsWith(q + " ") || n === q)) score = Math.max(score, 0.9);
-      if (!best || score > best.score) best = { anime: a, score };
-    }
+      // Celý název má přednost před zkrácením, u zkrácení rozhoduje, co je známější.
+      const score = (n === q ? 1 : similarity(q, n)) * (i < full ? 1 : 0.97);
+      if (!best || score > best.score || (score === best.score && a.popularity > best.anime.popularity)) best = { anime: a, score };
+    });
   }
   return best;
 }

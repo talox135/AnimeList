@@ -37,13 +37,13 @@ import {
   openingNext,
   openingOnDeadline,
   openingPause,
+  openingReplay,
   openingResume,
   openingReveal,
   openingView,
   type OpeningState,
 } from "./opening";
 import {
-  krillionAccept,
   krillionAddTime,
   krillionAllAnswered,
   krillionAnswer,
@@ -226,12 +226,11 @@ export function gameAccept(g: GameState, teamId: string): Record<string, number>
     return d ? { [teamId]: d } : {};
   }
   if (g.kind === "whoami") return whoamiAccept(g, teamId);
-  if (g.kind === "krillion") return krillionAccept(g, teamId);
   return {};
 }
 
-export function gameReplay(g: GameState) {
-  if (g.kind === "opening") g.replay += 1;
+export function gameReplay(g: GameState, now: number) {
+  if (g.kind === "opening") openingReplay(g, now);
 }
 
 export function gameNext(g: GameState, now: number) {
@@ -252,7 +251,7 @@ export function gameView(g: GameState, ctx: ViewContext): GameView {
   }
   if (g.kind === "whoami") return whoamiView(g, { myTeamId: ctx.myTeamId, isScreen: ctx.isScreen });
   if (g.kind === "animedle") return animedleView(g, { myTeamId: ctx.myTeamId, isScreen: ctx.isScreen, nameOf: ctx.nameOf });
-  if (g.kind === "krillion") return krillionView(g, { myTeamId: ctx.myTeamId, nameOf: ctx.nameOf });
+  if (g.kind === "krillion") return krillionView(g, { viewerId: ctx.viewerId, myTeamId: ctx.myTeamId, nameOf: ctx.nameOf });
   if (g.kind === "emoji") return emojiView(g, { myTeamId: ctx.myTeamId, nameOf: ctx.nameOf });
   if (g.kind === "reveal") return revealView(g, { myTeamId: ctx.myTeamId, nameOf: ctx.nameOf });
   return quizView(g, { myTeamId: ctx.myTeamId, showCorrect: ctx.isMaster && !ctx.masterPlays, nameOf: ctx.nameOf });

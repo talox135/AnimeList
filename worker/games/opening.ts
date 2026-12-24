@@ -14,7 +14,9 @@ import {
 } from "../../shared/protocol";
 import { fresh, getAnime, isSameFranchise, matchText, pool as inPlay, used } from "../data";
 
-const READY_MS = 4000;
+const READY_MS = 4000; // nejkratší příprava
+const READY_MAX = 15_000; // dýl se na pomalé stahování hudby nečeká
+const LEAD_MS = 500; // náskok, aby zpráva dorazila všem dřív, než má hudba začít
 const BONUS_WIN = 400;
 const BONUS_LOSE = 200;
 
@@ -53,7 +55,10 @@ export interface OpeningState {
   remainingMs: number | null;
   questionStartAt: number | null; // kdy začal hrát zvuk (čas serveru, posouvá se o pauzy)
   pausedAt: number | null;
-  replay: number;
+  loaded: string[]; // kdo už má ukázku staženou
+  loadedOf: number; // kolik zařízení ji má hrát
+  readyFrom: number; // dřív se nezačíná
+  go: boolean; // všichni mají staženo, odpočítává se
   answers: Record<string, Answer>;
   bonusAnswers: Record<string, { choice: number | null; by: string }>;
   accepted: Record<string, boolean>;
@@ -184,11 +189,14 @@ export function startOpening(settings: OpeningSettings, now: number): OpeningSta
     index: 0,
     stage: "ready",
     durationMs: settings.seconds * 1000,
-    deadline: now + READY_MS,
+    deadline: now + READY_MAX,
     remainingMs: null,
     questionStartAt: null,
     pausedAt: null,
-    replay: 0,
+    loaded: [],
+    loadedOf: 1,
+    readyFrom: now + READY_MS,
+    go: false,
     answers: {},
     bonusAnswers: {},
     accepted: {},
@@ -209,8 +217,8 @@ export function openingOnDeadline(s: OpeningState, now: number): "reveal" | "cha
   if (s.deadline === null || now < s.deadline) return null;
   if (s.stage === "ready") {
     s.stage = "question";
-    s.questionStartAt = now;
-    s.deadline = now + s.durationMs;
+    s.questionStartAt = now + LEAD_MS;
+    s.deadline = now + LEAD_MS + s.durationMs;
     return "changed";
   }
   if (s.stage === "question") return "reveal";
@@ -222,16 +230,41 @@ export function openingPause(s: OpeningState, now: number) {
     s.remainingMs = Math.max(0, s.deadline - now);
     s.deadline = null;
     s.pausedAt = now;
-  }
+  } else if (s.stage === "reveal") s.pausedAt = now;
 }
 
 export function openingResume(s: OpeningState, now: number) {
   if ((s.stage === "ready" || s.stage === "question") && s.deadline === null) {
     s.deadline = now + (s.remainingMs ?? s.durationMs);
-    if (s.questionStartAt !== null && s.pausedAt !== null) s.questionStartAt += now - s.pausedAt;
     s.remainingMs = null;
-    s.pausedAt = null;
   }
+  if (s.pausedAt !== null) {
+    if (s.questionStartAt !== null) s.questionStartAt += now - s.pausedAt;
+    s.readyFrom += now - s.pausedAt;
+  }
+  s.pausedAt = null;
+}
+
+/** Telefon hlásí, že má ukázku staženou (nebo že to vzdal a nemá se na něj čekat). */
+export function openingLoaded(s: OpeningState, playerId: string, index: number): boolean {
+  if (s.stage !== "ready" || index !== s.index || s.loaded.includes(playerId)) return false;
+  s.loaded.push(playerId);
+  return true;
+}
+
+/** Jakmile mají hudbu všichni, co ji mají hrát, začne odpočet. Nemusí se čekat na nejzazší čas. */
+export function openingSettle(s: OpeningState, devices: string[], now: number) {
+  if (s.stage !== "ready") return;
+  s.loaded ??= [];
+  s.loadedOf = devices.length;
+  if (s.go || s.deadline === null || !devices.every((id) => s.loaded.includes(id))) return;
+  s.go = true;
+  s.deadline = Math.min(s.deadline, Math.max(s.readyFrom, now + 1500));
+}
+
+/** Pustit ukázku znovu od začátku, všem naráz. */
+export function openingReplay(s: OpeningState, now: number) {
+  if (s.questionStartAt !== null && s.pausedAt === null) s.questionStartAt = now + LEAD_MS;
 }
 
 export function openingAddTime(s: OpeningState, seconds: number, now: number) {
@@ -356,7 +389,10 @@ export function openingNext(s: OpeningState, now: number) {
   }
   s.index += 1;
   s.stage = "ready";
-  s.deadline = now + READY_MS;
+  s.deadline = now + READY_MAX;
+  s.readyFrom = now + READY_MS;
+  s.loaded = [];
+  s.go = false;
   s.remainingMs = null;
   s.questionStartAt = null;
   s.pausedAt = null;
@@ -379,6 +415,7 @@ export function openingView(
   },
 ): OpeningView {
   const r = s.rounds[s.index];
+  const next = s.rounds[s.index + 1]; // ať si ho telefony stáhnou s předstihem
   const anime = getAnime(r.animeId)!;
   const revealed = s.stage === "reveal" || s.stage === "final";
   const mine = opts.myTeamId ? s.answers[opts.myTeamId] : undefined;
@@ -411,6 +448,7 @@ export function openingView(
     tier: r.tier,
     audioMode: s.settings.audio,
     readyMs: READY_MS,
+    loading: s.stage === "ready" && !s.go ? { done: Math.min(s.loaded.length, s.loadedOf), total: s.loadedOf } : null,
     durationMs: s.durationMs,
     deadline: s.deadline,
     remainingMs: s.remainingMs,
@@ -422,7 +460,7 @@ export function openingView(
     myBonus: myBonus ? (myBonus.choice === null ? "skip" : myBonus.choice) : null,
     audio:
       opts.isAudioDevice && s.stage !== "final"
-        ? { src: r.audio, alt: r.video, offset: r.offset, startAt: s.questionStartAt, replay: s.replay }
+        ? { src: r.audio, alt: r.video, offset: r.offset, startAt: s.questionStartAt, next: next ? { src: next.audio, alt: next.video } : null }
         : null,
     reveal: revealed
       ? {

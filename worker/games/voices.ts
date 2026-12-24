@@ -2,13 +2,16 @@
 import type { ContactView, ReverseView } from "../../shared/protocol";
 import { normalize, similarity } from "../../shared/text";
 import { CONTACT_WORDS, PHRASES } from "../content";
+import { fresh, used } from "../data";
 import { advance, clampInt, cleanText, core, give, here, onTurn, setStage, shuffle, viewBase, type Core, type PartyCtx, type PartyModule } from "./partykit";
 
 // ---------- Pozpátku (nahrávku rozesílá místnost zprávou "tape", mimo stav) ----------
 
 export interface ReverseState extends Core {
   kind: "reverse";
-  deck: string[];
+  deck: [string, ...string[]][];
+  writing: boolean; // tipuje se psaním, bez možností
+  tries: Record<string, string>; // poslední špatný pokus při psaní
   performer: string;
   phrase: string;
   options: string[];
@@ -22,15 +25,19 @@ const CUE_MS = 1500;
 
 export function startReverse(o: Record<string, unknown>, active: string[], now: number): ReverseState | { error: string } {
   if (active.length < 2) return { error: "Na Pozpátku musíte být aspoň 2." };
-  const s: ReverseState = { ...core(shuffle(active), active.length * clampInt(o.turns, 1, 3, 1)), kind: "reverse", deck: shuffle(PHRASES), performer: "", phrase: "", options: [], answers: {}, tape: false, playAt: null, everyone: o.sound !== "host" };
+  const s: ReverseState = { ...core(shuffle(active), active.length * clampInt(o.turns, 1, 3, 1)), kind: "reverse", deck: fresh(PHRASES, (p) => `r:${p[0]}`), writing: o.guess === "write", tries: {}, performer: "", phrase: "", options: [], answers: {}, tape: false, playAt: null, everyone: o.sound !== "host" };
   beginReverse(s, { now, active });
   return s;
 }
 
 function beginReverse(s: ReverseState, ctx: PartyCtx) {
   s.performer = onTurn(s, s.index, ctx);
-  s.phrase = s.deck[s.index % s.deck.length];
-  s.options = shuffle([s.phrase, ...shuffle(PHRASES.filter((p) => p !== s.phrase)).slice(0, 5)]);
+  const [phrase, ...alike] = s.deck[s.index % s.deck.length];
+  s.phrase = phrase;
+  used(`r:${phrase}`);
+  // Možnosti znějí skoro stejně, jinak by stačilo poznat první slabiku.
+  s.options = s.writing ? [] : shuffle([phrase, ...alike]);
+  s.tries = {};
   s.answers = {};
   s.tape = false;
   s.playAt = null;
@@ -41,7 +48,7 @@ function scoreReverse(s: ReverseState, now: number) {
   s.lastPoints = {};
   for (const [p, a] of Object.entries(s.answers)) {
     if (a !== s.phrase) continue;
-    give(s, p, 300);
+    give(s, p, s.writing ? 500 : 300);
     give(s, s.performer, 150);
   }
   setStage(s, "reveal", null, now);
@@ -51,6 +58,23 @@ const settleReverse = (s: ReverseState, ctx: PartyCtx) => {
   const h = here(s, ctx).filter((p) => p !== s.performer);
   if (s.stage === "play" && h.length && h.every((p) => s.answers[p])) scoreReverse(s, ctx.now);
 };
+
+/** Jak moc napsaný tip zní jako hláška. Přepis japonštiny si každý píše jinak (ohajo, ohayou). */
+function heard(a: string, b: string): number {
+  const ear = (x: string) =>
+    normalize(x)
+      .replace(/ou|oo/g, "o")
+      .replace(/uu/g, "u")
+      .replace(/ph/g, "f")
+      .replace(/tsu/g, "cu")
+      .replace(/c(?=[aouk])|q/g, "k")
+      .replace(/ch|sh/g, (m) => (m === "ch" ? "c" : "s"))
+      .replace(/w/g, "v")
+      .replace(/j/g, "y")
+      .replace(/(.)\1/g, "$1")
+      .replace(/ /g, "");
+  return ear(a) === ear(b) ? 1 : similarity(ear(a), ear(b));
+}
 
 /** Uloží si, že nahrávka dorazila. Posílat ji smí jen ten, kdo je na řadě. */
 export function takeTape(s: ReverseState, pid: string): boolean {
@@ -79,7 +103,24 @@ export const reverse: PartyModule<ReverseState> = {
     }
     if (m.a === "answer") {
       const v = String(m.v);
-      if (s.stage !== "play" || pid === s.performer || !s.players.includes(pid) || !s.options.includes(v)) return false;
+      if (s.stage !== "play" || pid === s.performer || !s.players.includes(pid)) return false;
+      if (s.writing) {
+        if (s.answers[pid]) return false;
+        const text = cleanText(v, 60);
+        if (m.id === "giveup") s.answers[pid] = "Vzdáno";
+        else if (!normalize(text)) return false;
+        else {
+          const like = heard(text, s.phrase);
+          if (like < 0.7) {
+            s.tries[pid] = text;
+            return like >= 0.45 ? "Skoro! Zkus to ještě jednou." : "Tohle to nebylo, zkus to znovu.";
+          }
+          s.answers[pid] = s.phrase;
+        }
+        settleReverse(s, ctx);
+        return true;
+      }
+      if (!s.options.includes(v)) return false;
       s.answers[pid] = v;
       settleReverse(s, ctx);
       return true;
@@ -102,7 +143,10 @@ export const reverse: PartyModule<ReverseState> = {
       ...viewBase<"reverse", ReverseView["stage"]>(s, ctx),
       performer: s.performer,
       phrase: all || ctx.viewerId === s.performer ? s.phrase : null,
-      options: s.stage === "record" ? null : s.options,
+      options: s.stage === "record" || s.writing ? null : s.options,
+      writing: !!s.writing,
+      blanks: s.writing && s.stage === "play" ? s.phrase.split(" ").map((w) => w.length) : null,
+      tries: all ? (s.tries ?? {}) : null,
       tape: s.tape,
       playAt: s.stage === "play" ? s.playAt : null,
       everyone: s.everyone,
