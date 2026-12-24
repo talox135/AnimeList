@@ -25,6 +25,16 @@ function safeDel(key: string) {
 const tokKey = (code: string, screen: boolean) => `as:${screen ? "tv" : "tok"}:${code}`;
 
 export const store = {
+  /** Anime vyřazená masterem (null = výchozí výběr). */
+  pool: (): number[] | null => {
+    try {
+      const v = JSON.parse(safeGet("as:pool") ?? "null");
+      return Array.isArray(v) ? v.map(Number).filter(Number.isInteger) : null;
+    } catch {
+      return null;
+    }
+  },
+  setPool: (off: number[] | null) => (off ? safeSet("as:pool", JSON.stringify(off)) : safeDel("as:pool")),
   getToken: (code: string, screen = false) => safeGet(tokKey(code, screen)),
   setToken: (code: string, token: string, screen = false) => {
     safeSet(tokKey(code, screen), token);

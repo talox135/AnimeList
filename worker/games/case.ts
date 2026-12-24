@@ -2,7 +2,7 @@
 // jiné stopy a spisy k jiným anime, takže se to dá vyřešit jen společným mluvením.
 import type { Anime } from "../../shared/anime";
 import { CASE_MISTAKES, DEFAULT_CASE, type CaseDossier, type CaseSettings, type CaseView } from "../../shared/protocol";
-import { dataset, getAnime, isSameFranchise } from "../data";
+import { dataset, freshAnime, getAnime, isSameFranchise, pool as inPlay, used } from "../data";
 import { FORMATS, SOURCES, shortStudio } from "./krillion";
 import { clampInt, give, shuffle, type ActMsg, type ActResult, type PartyBase, type PartyCtx, type PartyViewCtx } from "./partykit";
 
@@ -172,17 +172,18 @@ function begin(s: CaseState, ctx: PartyCtx) {
   for (let tries = 0; tries < 40 && !done; tries++) {
     const board: Anime[] = [];
     // Hlavně známější kousky, ale občas i něco niche.
-    const deck = shuffle(dataset.anime.filter((a) => a.cover && (a.popularity > 120_000 || a.seenBy.length >= 2)));
+    const deck = shuffle(inPlay().filter((a) => a.cover && (a.popularity > 120_000 || a.seenBy.length >= 2)));
     for (const a of deck) {
       if (board.length >= s.settings.board) break;
       if (!board.some((b) => isSameFranchise(a, b))) board.push(a);
     }
-    const target = board.find((a) => !s.used.includes(a.id)) ?? board[0];
+    const target = freshAnime(board).find((a) => !s.used.includes(a.id)) ?? board[0];
     const clues = pickClues(target, board, want);
     if (clues && clues.length <= Math.max(want + 2, 10)) done = { board: shuffle(board), target, clues };
   }
   if (!done) throw new Error("case: nepodařilo se poskládat nástěnku");
   s.used.push(done.target.id);
+  used(done.target.id);
   s.board = done.board.map((a) => a.id);
   s.target = done.target.id;
   const order = shuffle(s.players);

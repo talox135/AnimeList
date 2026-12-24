@@ -5,9 +5,10 @@ import { GAMES, GROUPS, GameArt, gameMeta, type GameMeta, type Group } from "../
 import type { RoomConn } from "../net";
 import { Card, CountUp, PlayerChip, Podium, Qr } from "../components/ui";
 import { ReactionRow } from "../components/TopBar";
+import { AnimePool, useSavedPool } from "./AnimePool";
 import { GameSettings } from "./GameSettings";
 
-type Tab = "teams" | "people" | "evening";
+type Tab = "teams" | "people" | "anime" | "evening";
 
 export function joinUrl(code: string) {
   return `${location.origin}/?code=${code}`;
@@ -15,6 +16,7 @@ export function joinUrl(code: string) {
 
 export function Lobby({ view, conn }: { view: RoomView; conn: RoomConn }) {
   const isMaster = !!view.me?.isMaster;
+  useSavedPool(view, conn);
   const [tab, setTab] = useState<Tab>("teams");
   const [open, setOpen] = useState<GameKind | null>(null);
   const players = view.players.filter((p) => p.role === "player");
@@ -80,12 +82,16 @@ export function Lobby({ view, conn }: { view: RoomView; conn: RoomConn }) {
             <button className={tab === "people" ? "on" : ""} onClick={() => setTab("people")}>
               🙋 Lidi
             </button>
+            <button className={tab === "anime" ? "on" : ""} onClick={() => setTab("anime")}>
+              🎬 Anime
+            </button>
             <button className={tab === "evening" ? "on" : ""} onClick={() => setTab("evening")}>
               🌙 Večer
             </button>
           </div>
           {tab === "teams" && <TeamsEditor view={view} conn={conn} />}
           {tab === "people" && <People view={view} conn={conn} />}
+          {tab === "anime" && <AnimePool view={view} conn={conn} />}
           {tab === "evening" && <Evening conn={conn} />}
         </Card>
       )}

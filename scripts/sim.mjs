@@ -225,11 +225,19 @@ async function main() {
   const op = [];
   for (const n of ["Kuba", "Mikey", "Bully"]) op.push(await new Phone(r3.code, { name: n }).connect());
   await om.waitFor((v) => v.players.length === 4, "4 lidi");
-  om.send({ t: "game.start", settings: { game: "opening", opening: { rounds: 3, answer: "mix", bonus: "all", seconds: 10, tiers: ["known", "mid", "niche"] } } });
+  om.send({ t: "game.start", settings: { game: "opening", opening: { rounds: 3, answer: "mix", audio: "host", bonus: "all", seconds: 10, tiers: ["known", "mid", "niche"] } } });
   await om.waitFor((v) => v.game?.kind === "opening" && v.game.stage === "ready", "ready");
   check(om.view.game.stage === "ready", "kolo začíná přípravou");
   check(!!om.view.game.audio?.src, "master (bez TV) dostal ukázku k přehrání");
   check(op.every((p) => p.view.game.audio === null), "hráči ukázku nedostali (nevidí odkaz s názvem)");
+  om.send({ t: "game.audio", mode: "all" });
+  await op[0].waitFor((v) => v.game.audio, "zvuk všem");
+  check(op.every((p) => p.view.game.audio?.src === om.view.game.audio.src), "master za běhu přepnul zvuk na všechny");
+  op[0].send({ t: "game.audio", mode: "host" });
+  await sleep(100);
+  check(om.view.game.audioMode === "all", "přepínat smí jen master");
+  om.send({ t: "game.audio", mode: "host" });
+  await op[0].waitFor((v) => !v.game.audio, "zase jen master");
   check(op.every((p) => p.view.game.reveal === null), "hráči nevidí odpověď");
   await om.waitFor((v) => v.game?.stage === "question", "question po přípravě", 7000);
   check(om.view.game.stage === "question" && om.view.game.audio.startAt !== null, "po 4 s začne hrát a odpovídá se");
@@ -440,6 +448,18 @@ async function main() {
   km.send({ t: "game.start", settings: { game: "krillion", krillion: { prompts: 3, seconds: 12 } } });
   await km.waitFor((v) => v.game?.kind === "krillion" && v.game.stage === "question", "start");
   check(km.view.game.total === 3 && km.view.game.prompt.length > 5, `zadání: „${km.view.game.prompt}“`);
+  // Zadání bývají i na postavy, studia a interprety, ty mají vlastní test níž.
+  const animePrompt = async () => {
+    while (km.view.game.answer !== "anime" || km.view.game.index === km.view.game.total - 1) {
+      km.send({ t: "game.stop" });
+      await km.waitFor((v) => v.phase === "lobby", "lobby");
+      km.send({ t: "game.start", settings: { game: "krillion", krillion: { prompts: 3, seconds: 12 } } });
+      await km.waitFor((v) => v.game?.kind === "krillion", "start");
+      await sleep(80);
+    }
+    await sleep(100);
+  };
+  await animePrompt();
   const X = idx.anime[0].id;
   const tOf0 = () => kp[0].view.game.myTeamId;
   const Y = idx.anime[1].id;
@@ -640,7 +660,7 @@ async function main() {
         for (const c of p.view.game.controls) {
           if (!o.text.startsWith(c.name)) continue;
           let v = null;
-          if (c.type === "toggle") v = o.text.endsWith("ZAPNOUT");
+          if (c.type === "toggle") v = o.text.endsWith(" ON");
           if (c.type === "dial") v = Number(o.text.slice(-1));
           if (c.type === "mode") v = c.options.findIndex((x) => o.text.endsWith(x.toUpperCase()));
           p.send({ t: "act", a: "use", id: c.id, v });
@@ -1106,6 +1126,171 @@ async function main() {
     await r.until((g) => !g.clue, "prokouknuto");
     check(r.g().prefix.length === 2, "prokouknutá nápověda nic neodkryje");
     await r.end();
+  }
+
+  console.log("24) Zpětná vazba: jména, opakování, vyřazená anime, náhodný impostor, Krillion");
+  const full = JSON.parse(readFileSync(new URL("../data/anime.json", import.meta.url), "utf8")).anime;
+  {
+    const { boss, all } = await party(["Mikey", "Kubax"]);
+    const start = async (kind, settings) => {
+      boss.send({ t: "game.start", settings: { game: kind, ...settings } });
+      await boss.waitFor((v) => v.game?.kind === kind, `start ${kind}`);
+      await sleep(60);
+    };
+    const stop = async () => {
+      boss.send({ t: "game.stop" });
+      await boss.waitFor((v) => v.phase === "lobby", "lobby");
+    };
+    check(boss.view.off.length > 20 && all[1].view.off === null, `výchozí výběr vyřazuje ${boss.view.off.length} super niche anime a vidí ho jen master`);
+
+    // Kdo jsem a odhalovačka za sebou: žádná postava ani anime dvakrát.
+    const banned = new Set(boss.view.off.map((id) => full.find((a) => a.id === id).title));
+    const shown = [];
+    const names = [];
+    for (let g = 0; g < 4; g++) {
+      await start("whoami", { whoami: { mode: "hotseat", turns: 2 } });
+      for (let i = 0; i < 40 && boss.view.game.stage !== "final"; i++) {
+        if (boss.view.game.stage !== "reveal") boss.send({ t: "game.reveal" });
+        await boss.waitFor((v) => v.game.stage === "reveal", "reveal");
+        const c = boss.view.game.cards.find((x) => x.character)?.character;
+        if (c) {
+          shown.push(c.anime);
+          names.push(c.name);
+        }
+        const at = boss.view.game.index;
+        boss.send({ t: "game.next" });
+        await boss.waitFor((v) => v.game.stage === "final" || v.game.index > at, "další");
+      }
+      await stop();
+    }
+    check(shown.length >= 12 && new Set(shown).size === shown.length, `${shown.length} postav ve 4 hrách, každá z jiného anime`);
+    check(shown.every((t) => !banned.has(t)), "žádná z vyřazeného anime");
+    check(names.filter((n) => n.includes(" ")).length <= 3, `jména bez příjmení: ${names.slice(0, 8).join(", ")}`);
+
+    // Master si výběr změní.
+    const keep = full.slice(0, 60).map((a) => a.id);
+    boss.send({ t: "pool", off: full.map((a) => a.id) });
+    await sleep(100);
+    check(boss.msgs.at(-1).t === "error", "vyřadit úplně všechno nejde");
+    all[1].send({ t: "pool", off: [] });
+    await sleep(100);
+    check(!boss.view.offSet, "výběr mění jen master");
+    boss.send({ t: "pool", off: full.filter((a) => !keep.includes(a.id)).map((a) => a.id) });
+    await boss.waitFor((v) => v.offSet, "výběr uložen");
+
+    // Openingy: ve dvou hrách po sobě zazní z jednoho anime pokaždé jiný.
+    const songs = [];
+    let more = 0;
+    for (let g = 0; g < 3; g++) {
+      await start("opening", { opening: { rounds: 30, answer: "choice", bonus: "off", seconds: 10 } });
+      for (let i = 0; i < 30; i++) {
+        await boss.waitFor((v) => v.game.stage === "ready", "ready");
+        songs.push(boss.view.game.audio.src ?? boss.view.game.audio.alt);
+        if (g || i >= 2) break; // ostatní kola by čekala 4 s na přípravu
+        await boss.waitFor((v) => v.game.stage === "question", "question", 9000);
+        boss.send({ t: "game.reveal" });
+        await boss.waitFor((v) => v.game.stage === "reveal", "reveal");
+        if (boss.view.game.reveal.from) more++;
+        check(keep.includes(boss.view.game.reveal.animeId), `opening ${boss.view.game.reveal.title}, ${boss.view.game.reveal.from ?? "1. řada"}, ${boss.view.game.reveal.slug}`);
+        boss.send({ t: "game.next" });
+        await boss.waitFor((v) => v.game.index === i + 1, "další");
+      }
+      check(boss.view.game.total === 30 && all.every((p) => p.view.game.audio), "opening ve výchozím stavu slyší všichni");
+      await stop();
+    }
+    check(new Set(songs).size === songs.length, "openingy se neopakují");
+
+    // Impostor: čistá náhoda, takže za 60 her ho někdo dostane i dvakrát po sobě a každý aspoň párkrát.
+    const imps = [];
+    for (let i = 0; i < 60; i++) {
+      await start("impostor", { impostor: { rounds: 1, clueRounds: 1 } });
+      imps.push(all.findIndex((p) => p.view.game.my.role === "impostor"));
+      await stop();
+    }
+    const count = [0, 1, 2].map((i) => imps.filter((x) => x === i).length);
+    const same = imps.filter((x, i) => i && x === imps[i - 1]).length;
+    check(count.every((c) => c >= 8) && same >= 8, `impostor náhodně: ${count.join("/")} z 60, ${same}× dvakrát po sobě`);
+    for (const p of all) p.close();
+  }
+  {
+    // Impostor v jedné hře na víc kol taky.
+    const { boss, all } = await party(["Mikey", "Kubax"]);
+    let same = 0;
+    let last = -1;
+    for (let g = 0; g < 4; g++) {
+      boss.send({ t: "game.start", settings: { game: "impostor", impostor: { rounds: 10, clueRounds: 1 } } });
+      await boss.waitFor((v) => v.game?.kind === "impostor", "start");
+      last = -1;
+      for (let i = 0; i < 10; i++) {
+        await sleep(40);
+        if (boss.view.game?.stage === "final") break;
+        const now = all.findIndex((p) => p.view.game.my.role === "impostor");
+        if (now === last) same++;
+        last = now;
+        for (let k = 0; k < 12 && boss.view.game.stage !== "reveal"; k++) {
+          boss.send({ t: "game.reveal" });
+          await sleep(30);
+        }
+        boss.send({ t: "game.next" });
+        await sleep(40);
+      }
+      boss.send({ t: "game.stop" });
+      await boss.waitFor((v) => v.phase === "lobby", "lobby");
+    }
+    check(same >= 3, `ve hře na kola padl ${same}× ten samý dvakrát po sobě`);
+    for (const p of all) p.close();
+  }
+  {
+    const { boss, all } = await party(["Mikey", "Kubax"]);
+    const mine = (p) => p.view.game.myAnswer?.label;
+    const res = (p) => boss.view.game.reveal.results.find((x) => x.teamId === p.view.game.myTeamId);
+    const kinds = new Set();
+    const did = { ext: false, bad: false, char: false, wrongChar: false };
+    for (let g = 0; g < 14 && !(did.ext && did.bad && did.char && did.wrongChar && kinds.size >= 3); g++) {
+      boss.send({ t: "game.start", settings: { game: "krillion", krillion: { prompts: 15, seconds: 60 } } });
+      await boss.waitFor((v) => v.game?.kind === "krillion", "start");
+      for (let i = 0; i < 15; i++) {
+        await sleep(50);
+        const v = boss.view.game;
+        kinds.add(v.answer);
+        const gen = v.prompt.match(/^(Action|Comedy|Drama|Fantasy|Romance|Sci-Fi|Horror|Mystery) anime$/)?.[1];
+        const from = v.prompt.match(/^Character from (.+)$/)?.[1];
+        if (gen && !did.ext) {
+          const facts = { id: 999001, romaji: "Uplne Jine Anime", english: null, format: "TV", episodes: 12, year: 2001, genres: [gen], tags: [], studios: [], score: 50, popularity: 5, source: "MANGA" };
+          all[1].send({ t: "game.answer", text: "x", facts });
+          all[2].send({ t: "game.answer", text: "x", facts: { ...facts, id: 999002, romaji: "Spatne Anime", genres: ["Music"] } });
+          await sleep(100);
+          did.bad = all[2].view.game.myRejects.length === 1;
+          check(did.bad, `anime z AniListu, které nesedí, je odmítnuté: „${all[2].view.game.myRejects[0]?.reason}“`);
+          boss.send({ t: "game.reveal" });
+          await boss.waitFor((x) => x.game.stage === "reveal", "reveal");
+          did.ext = res(all[1]).status === "valid" && res(all[1]).points === 1000;
+          check(did.ext, "anime mimo databázi ověřené přes AniList platí samo a neznámé bere 1000");
+        } else if (from && !did.char) {
+          const a = full.find((x) => x.title === from);
+          const ch = a.characters.find((c) => /^[A-Z][a-z]+ [A-Z][a-z]+$/.test(c.name));
+          all[1].send({ t: "game.answer", text: "Nobody Knows Him" });
+          all[2].send({ t: "game.answer", text: from === "Death Note" ? "Naruto Uzumaki" : "Light Yagami" });
+          if (ch) boss.send({ t: "game.answer", text: ch.name.toLowerCase() });
+          await sleep(120);
+          did.wrongChar = all[2].view.game.myRejects.length === 1;
+          check(did.wrongChar, `postava odjinud odmítnuta: „${all[2].view.game.myRejects[0]?.reason}“`);
+          boss.send({ t: "game.reveal" });
+          await boss.waitFor((x) => x.game.stage === "reveal", "reveal");
+          did.char = !ch || res(boss).status === "valid";
+          check(did.char && res(all[1]).status === "pending", `postava (${mine(boss)}) uznaná, neznámou soudí master`);
+        }
+        if (boss.view.game.stage !== "reveal") boss.send({ t: "game.reveal" });
+        await boss.waitFor((x) => x.game.stage === "reveal", "reveal");
+        if (i === 0) check(boss.view.game.reveal.common.length === 3 && !boss.view.game.reveal.common.includes("?"), `ukázka odpovědí: ${boss.view.game.reveal.common.join(", ")}`);
+        boss.send({ t: "game.next" });
+        await sleep(40);
+      }
+      boss.send({ t: "game.stop" });
+      await boss.waitFor((v) => v.phase === "lobby", "lobby");
+    }
+    check(kinds.size >= 3 && Object.values(did).every(Boolean), `zadání nejen na anime: ${[...kinds].join(", ")}`);
+    for (const p of all) p.close();
   }
 
   console.log(failures === 0 ? "\n🎉 Všechno prošlo" : `\n💥 ${failures} kontrol selhalo`);

@@ -4,7 +4,8 @@ import type { RoomConn } from "../net";
 import { useTicker } from "../net";
 import { Countdown, Podium } from "../components/ui";
 import { suggest, useAnimeIndex } from "../animeIndex";
-import { useOpeningAudio } from "../audio";
+import { isAudioUnlocked, isSongMuted, setSongMuted, useOpeningAudio } from "../audio";
+import { inIndex, lookupAnime } from "../anilist";
 import { SHAPES } from "./QuizScreen";
 
 export const TIER_NAME: Record<Tier, string> = { known: "známé", mid: "střední", niche: "niche" };
@@ -37,7 +38,7 @@ export function Equalizer({ on }: { on: boolean }) {
 
 export function AudioNotice({ status, isMaster }: { status: ReturnType<typeof useOpeningAudio>; isMaster: boolean }) {
   if (status.failed) return <div className="banner">Tuhle ukázku se nepodařilo načíst. {isMaster ? "Přeskoč kolo tlačítkem Odhalit." : ""}</div>;
-  if (status.blocked)
+  if (status.blocked || (!status.playing && !isAudioUnlocked()))
     return (
       <button className="btn primary wide" onClick={status.retry}>
         🔊 Klepni pro zapnutí zvuku
@@ -85,14 +86,18 @@ export function OpeningScreen({ view, conn }: { view: RoomView; conn: RoomConn }
         </span>
       </div>
 
-      {g.audio && <AudioNotice status={audio} isMaster={isMaster} />}
+      {g.audio ? <AudioNotice status={audio} isMaster={isMaster} /> : g.stage !== "reveal" && <p className="sound-from">🔈 Hraje to {view.tvSound ? "z televize" : `z mobilu, který má ${view.players.find((p) => p.isMaster)?.name ?? "master"}`}.</p>}
+      {g.audio && g.audioMode === "all" && isAudioUnlocked() && !audio.failed && (
+        <button className={`pill sound-mine ${isSongMuted() ? "" : "on"}`} onClick={() => setSongMuted(!isSongMuted())}>
+          {isSongMuted() ? "🔇 U tebe je ticho" : "🔊 Hraje i u tebe"}
+        </button>
+      )}
 
       {g.stage === "ready" && (
         <div className="ready-card">
           <div className="ready-type">{g.themeType === "OP" ? "Opening" : "Ending"}</div>
           <div className="ready-num">{readyLeft ?? "⏸"}</div>
           <div className="muted">{g.mode === "choice" ? "Vybíráš ze 4 možností" : "Píšeš název anime"}</div>
-          {g.audio && <div className="muted small">🔊 Zvuk hraje z tohohle zařízení</div>}
         </div>
       )}
 
@@ -149,26 +154,36 @@ export function TitleInput({
   clearAfterSend = false,
   exclude = [],
   submitLabel = "Odeslat",
+  lookupMs,
 }: {
   disabled: boolean;
   conn: RoomConn;
   clearAfterSend?: boolean;
   exclude?: number[];
   submitLabel?: string;
+  lookupMs?: () => number; // zbývající čas: co neznáme, zkusí mobil najít na AniListu
 }) {
   const index = useAnimeIndex();
   const [text, setText] = useState("");
+  const [searching, setSearching] = useState(false);
   const list = suggest(index, text).filter((x) => !exclude.includes(x.id));
 
   const sendPick = (id: number) => {
     conn.send({ t: "game.answer", animeId: id });
     if (clearAfterSend) setText("");
   };
-  const submitText = () => {
+  const submitText = async () => {
+    if (searching) return;
     const t = text.trim();
     if (!t) return;
     const exact = list.find((s) => s.title.toLowerCase() === t.toLowerCase());
     if (exact) return sendPick(exact.id);
+    if (lookupMs && !inIndex(index, t)) {
+      setSearching(true);
+      const facts = await lookupAnime(t, Math.min(3500, lookupMs() - 900));
+      setSearching(false);
+      if (facts) return conn.send({ t: "game.answer", text: t, facts });
+    }
     conn.send({ t: "game.answer", text: t });
     if (clearAfterSend) setText("");
   };
@@ -178,13 +193,13 @@ export function TitleInput({
       className="title-input"
       onSubmit={(e) => {
         e.preventDefault();
-        submitText();
+        void submitText();
       }}
     >
       <input
         type="text"
         value={text}
-        disabled={disabled}
+        disabled={disabled || searching}
         placeholder="Začni psát název anime…"
         autoComplete="off"
         autoCorrect="off"
@@ -205,10 +220,10 @@ export function TitleInput({
           ))}
         </ul>
       )}
-      <button className="btn primary wide" disabled={disabled || !text.trim()}>
-        {submitLabel}
+      <button className="btn primary wide" disabled={disabled || searching || !text.trim()}>
+        {searching ? "Hledám na AniListu…" : submitLabel}
       </button>
-      <p className="muted small">Nejjistější je vybrat název z nabídky. Velká písmena, háčky ani drobné překlepy nevadí.</p>
+      <p className="muted small">{lookupMs ? "Platí jakékoli anime, i když ho nabídka nezná. Drobné překlepy nevadí." : "Nejjistější je vybrat název z nabídky. Velká písmena, háčky ani drobné překlepy nevadí."}</p>
     </form>
   );
 }
@@ -273,9 +288,9 @@ export function OpeningReveal({ view, g, conn, big = false }: { view: RoomView; 
         )}
         <div className="reveal-info">
           <div className="reveal-title">{r.title}</div>
-          <div className="muted small">{r.year ?? ""}</div>
+          <div className="muted small">{r.from ?? r.year ?? ""}</div>
           <div className="reveal-song">
-            <span className="slug">{r.slug}</span> {r.song ?? "Neznámá písnička"}
+            <span className="slug">{r.slug.replace(/^(OP|ED)(\d+).*/, "$1 $2")}</span> {r.song ?? "Neznámá písnička"}
             {r.artists.length > 0 && <span className="muted"> ({r.artists.join(", ")})</span>}
           </div>
           <div className="muted small">Viděli: {r.seenBy.join(", ")}</div>
@@ -324,6 +339,9 @@ function OpeningMasterBar({ g, conn, paused }: { g: OpeningView; conn: RoomConn;
     <div className="master-bar">
       {(g.stage === "ready" || g.stage === "question") && (
         <>
+          <button className="btn small" onClick={() => conn.send({ t: "game.audio", mode: g.audioMode === "all" ? "host" : "all" })}>
+            {g.audioMode === "all" ? "🔊 Všude" : "🔈 Jen tady"}
+          </button>
           {g.stage === "question" && (
             <button className="btn small" onClick={() => conn.send({ t: "game.addTime", seconds: 10 })}>
               +10 s

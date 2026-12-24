@@ -29,7 +29,7 @@ import { cleanRevealSettings, startReveal } from "./games/reveal";
 import { isParty, isPartyKind, partyAct, partyNext, partyOnDeadline, partyPresence, partyShift, partySkip, partyStart, type PartyCtx } from "./games/party";
 import { ink } from "./games/draw";
 import { takeTape } from "./games/voices";
-import { dataset } from "./data";
+import { DEFAULT_OFF, dataset, enter, getAnime, type Seen } from "./data";
 import {
   gameAccept,
   gameAddTime,
@@ -54,6 +54,8 @@ import {
 
 /** Jak dlouho klienti ukazují titulní kartu hry (viz src/components/Splash.tsx). */
 const TITLE_MS = 2800;
+/** Kolik anime musí zůstat ve hře, aby hry měly z čeho brát. */
+const MIN_POOL = 40;
 
 export interface Env {
   ROOM: DurableObjectNamespace<Room>;
@@ -88,6 +90,8 @@ interface RoomState {
   paused: PauseInfo | null;
   game: GameState | null;
   emptySince: number | null;
+  off?: number[]; // anime vyřazená masterem (chybí = výchozí super niche)
+  seen?: Seen; // co už dnes bylo, ať se obrázky neopakují napříč hrami
 }
 
 interface Attachment {
@@ -148,6 +152,15 @@ export class Room extends DurableObject<Env> {
   private tape(d?: string): string | null {
     if (d !== undefined) this.ctx.storage.sql.exec("INSERT INTO kv (k, v) VALUES ('tape', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", d);
     return d ?? this.ctx.storage.sql.exec<{ v: string }>("SELECT v FROM kv WHERE k = 'tape'").toArray()[0]?.v ?? null;
+  }
+
+  /** Řekne hrám, co je ve hře a co už dnes bylo. Volat před vším, co může hru posunout. */
+  private enter() {
+    const s = this.state;
+    if (!s) return;
+    const all = Object.entries((s.seen ??= {}));
+    if (all.length > 1500) s.seen = Object.fromEntries(all.sort((a, b) => b[1] - a[1]).slice(0, 1000));
+    enter(s.off ?? DEFAULT_OFF, s.seen);
   }
 
   private get cleanupMs() {
@@ -270,6 +283,7 @@ export class Room extends DurableObject<Env> {
   async alarm() {
     const s = this.state;
     if (!s) return;
+    this.enter();
     const now = Date.now();
     if (now >= s.createdAt + this.ttlMs) {
       await this.destroy();
@@ -324,6 +338,7 @@ export class Room extends DurableObject<Env> {
   }
 
   private async onHello(ws: WebSocket, msg: Extract<ClientMsg, { t: "hello" }>) {
+    this.enter();
     const s = this.state!;
     const now = Date.now();
     let player: Player | undefined;
@@ -395,6 +410,7 @@ export class Room extends DurableObject<Env> {
   private async onDisconnect(ws: WebSocket) {
     const s = this.state;
     if (!s || s.phase === "ended") return;
+    this.enter();
     const a = ws.deserializeAttachment() as Attachment | null;
     const connected = this.connectedIds(ws);
     const now = Date.now();
@@ -413,6 +429,7 @@ export class Room extends DurableObject<Env> {
   // ---------- Akce hráčů ----------
 
   private async onAction(player: Player, msg: ClientMsg, ws: WebSocket) {
+    this.enter();
     const s = this.state!;
     const now = Date.now();
     const isMaster = player.id === s.masterId;
@@ -701,6 +718,21 @@ export class Room extends DurableObject<Env> {
         if (gameAllAnswered(g, this.activeTeamIds())) this.reveal();
         break;
       }
+      case "game.audio": {
+        if (!masterOnly() || s.game?.kind !== "opening") return;
+        s.game.settings.audio = msg.mode === "host" ? "host" : "all";
+        break;
+      }
+      case "pool": {
+        if (!masterOnly() || s.phase !== "lobby") return;
+        const off = Array.isArray(msg.off) ? [...new Set(msg.off.map(Number))].filter((id) => getAnime(id)) : null;
+        if (off && dataset.anime.length - off.length < MIN_POOL) {
+          this.sendTo(ws, { t: "error", code: "pool", message: `Ve hře musí zůstat aspoň ${MIN_POOL} anime.` });
+          return;
+        }
+        s.off = off ?? undefined;
+        break;
+      }
       case "game.replay": {
         if (!masterOnly() || !s.game) return;
         gameReplay(s.game);
@@ -950,6 +982,8 @@ export class Room extends DurableObject<Env> {
       masterAwaySince: s.masterAwaySince,
       claimAfterMs: this.claimMs,
       masterPlays: s.masterPlays,
+      off: isMaster ? s.off ?? DEFAULT_OFF : null,
+      offSet: !!s.off,
       tvSound,
       players,
       teamSize: s.teamSize,

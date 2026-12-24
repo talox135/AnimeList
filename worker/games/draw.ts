@@ -2,7 +2,7 @@
 import type { DrawView, Stroke } from "../../shared/protocol";
 import { normalize, similarity } from "../../shared/text";
 import { THINGS } from "../content";
-import { dataset, titlesOf } from "../data";
+import { byPopularity, fresh, namesOf, titlesOf, used as markUsed } from "../data";
 import { advance, clampInt, cleanText, core, give, here, onTurn, setStage, shuffle, viewBase, type Core, type PartyCtx, type PartyModule } from "./partykit";
 
 interface Word {
@@ -23,7 +23,7 @@ export interface DrawState extends Core {
 }
 
 function words(used: string[]): Word[] {
-  const known = [...dataset.anime].sort((a, b) => b.popularity - a.popularity).slice(0, 70);
+  const known = byPopularity().slice(0, 70);
   const things = THINGS.map(([text, ...alts]) => ({ text, alts }));
   const titles = known.filter((a) => a.title.length <= 30).map((a) => ({ text: a.title, alts: titlesOf(a) }));
   const people = known.slice(0, 40).flatMap((a) =>
@@ -31,10 +31,15 @@ function words(used: string[]): Word[] {
       .filter((c) => c.role === "MAIN")
       .sort((x, y) => y.favourites - x.favourites)
       .slice(0, 1)
-      .map((c) => ({ text: c.name, alts: [...c.alt, ...c.name.split(" ").filter((x) => x.length > 3)] })),
+      .map((c) => ({ text: c.name, alts: namesOf(c) })),
   );
-  const fresh = (l: Word[]) => shuffle(l).find((w) => !used.includes(w.text)) ?? l[0];
-  return [fresh(things), fresh(titles), fresh(people)];
+  const next = (l: Word[]) => {
+    const f = fresh(l, (w) => `w:${w.text}`);
+    const w = f.find((x) => !used.includes(x.text)) ?? f[0];
+    markUsed(`w:${w.text}`);
+    return w;
+  };
+  return [next(things), next(titles), next(people)];
 }
 
 export function start(o: Record<string, unknown>, active: string[], now: number): DrawState | { error: string } {

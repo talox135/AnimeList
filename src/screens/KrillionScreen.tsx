@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { KRILLION_POINTS, KRILLION_TIERS, type KrillionResult, type KrillionView, type RoomView } from "../../shared/protocol";
+import { KRILLION_POINTS, KRILLION_TIERS, type KrillionAnswerKind, type KrillionResult, type KrillionView, type RoomView } from "../../shared/protocol";
 import type { RoomConn } from "../net";
 import { Countdown, Podium } from "../components/ui";
 import { TitleInput, openingStandings, teamLabel } from "./OpeningScreen";
@@ -114,13 +114,13 @@ export function DepthChart({ view, g, big = false }: { view: RoomView; g: Krilli
   );
 }
 
-function MyResult({ mine }: { mine: KrillionResult }) {
+function MyResult({ mine, ask }: { mine: KrillionResult; ask: KrillionAnswerKind }) {
   const delay = mine.tier !== null ? mine.tier * LAYER_DELAY + 500 : 300;
   const shown = useCountUp(mine.points, 1100, delay);
   if (mine.status === "pending")
     return (
       <div className="k-my pending">
-        {mine.contested ? "🙋 Trváš na svém, rozhodne master" : "❔ Tvoje anime nemáme v databázi, rozhodne master"}
+        {mine.contested ? "🙋 Trváš na svém, rozhodne master" : `❔ ${ASK[ask].missing}, rozhodne master`}
       </div>
     );
   if (!mine.points) return <div className="k-my none">😭 {mine.status === "none" ? "Bez odpovědi" : "Neplatí"}</div>;
@@ -144,6 +144,44 @@ function MyResult({ mine }: { mine: KrillionResult }) {
   );
 }
 
+const ASK: Record<KrillionAnswerKind, { hint: string; field: string; other: string; missing: string; count: string }> = {
+  anime: { hint: "Čím míň známé anime, tím víc bodů.", field: "Název anime…", other: "Zkus jiné anime", missing: "Tohle anime jsme nenašli", count: "V naší databázi pasuje" },
+  character: { hint: "Čím míň známá postava, tím víc bodů. Stačí křestní jméno.", field: "Jméno postavy…", other: "Zkus jinou postavu", missing: "Tuhle postavu jsme nenašli", count: "Postav v naší databázi:" },
+  studio: { hint: "Čím míň známé studio, tím víc bodů.", field: "Název studia…", other: "Zkus jiné studio", missing: "Tohle studio jsme nenašli", count: "Studií v naší databázi:" },
+  artist: { hint: "Čím míň známý interpret, tím víc bodů.", field: "Kapela nebo zpěvák…", other: "Zkus někoho jiného", missing: "Tohohle interpreta jsme nenašli", count: "Interpretů v naší databázi:" },
+};
+
+/** Odpověď volným textem (postava, studio, interpret). */
+function PlainInput({ ask, disabled, conn }: { ask: KrillionAnswerKind; disabled: boolean; conn: RoomConn }) {
+  const [text, setText] = useState("");
+  return (
+    <form
+      className="title-input"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (text.trim()) conn.send({ t: "game.answer", text: text.trim() });
+      }}
+    >
+      <input
+        type="text"
+        value={text}
+        disabled={disabled}
+        placeholder={ASK[ask].field}
+        autoComplete="off"
+        autoCorrect="off"
+        autoCapitalize="none"
+        spellCheck={false}
+        enterKeyHint="send"
+        onChange={(e) => setText(e.target.value)}
+      />
+      <button className="btn primary wide" disabled={disabled || !text.trim()}>
+        Odeslat
+      </button>
+      <p className="muted small">Drobné překlepy nevadí.</p>
+    </form>
+  );
+}
+
 function Rejects({ g, conn, canAnswer }: { g: KrillionView; conn: RoomConn; canAnswer: boolean }) {
   const last = g.myRejects[g.myRejects.length - 1];
   const count = g.myRejects.length;
@@ -157,7 +195,7 @@ function Rejects({ g, conn, canAnswer }: { g: KrillionView; conn: RoomConn; canA
       <div key={count} className="k-reject">
         <b>❌ {last.label} sem nepasuje</b>
         <span>{last.reason}</span>
-        <span className="muted small">Zkus jiné anime, čas běží dál.</span>
+        <span className="muted small">{ASK[g.answer].other}, čas běží dál.</span>
         {canAnswer && (
           <button className="btn ghost small" onClick={() => conn.send({ t: "game.answer", animeId: last.animeId, force: true })}>
             🙋 Trvám na svém, ať rozhodne master
@@ -210,7 +248,7 @@ export function KrillionResults({ view, g, conn, big = false }: { view: RoomView
           <span className="muted small">Nejčastější (plankton)</span>
           <span>{r.common.join(", ")}</span>
         </div>
-        <span className="muted small">V naší databázi platí {r.validCount} anime.</span>
+        <span className="muted small">{ASK[g.answer].count} {r.validCount}.</span>
       </div>
       <div className="results">
         {rows.map((x, i) => (
@@ -287,14 +325,18 @@ export function KrillionScreen({ view, conn }: { view: RoomView; conn: RoomConn 
         <>
           {!g.myAnswer && playing && (
             <>
-              <p className="muted small center">Čím míň známé anime, tím víc bodů. Když nesedí, hned uvidíš proč a zkusíš jiné. Stejná odpověď jako ostatní bere všem body.</p>
-              <TitleInput
-                key={g.myRejects.length}
-                disabled={!canAnswer}
-                conn={conn}
-                submitLabel="Odeslat"
-                exclude={g.myRejects.map((r) => r.animeId)}
-              />
+              <p className="muted small center">{ASK[g.answer].hint} Když nesedí, hned uvidíš proč. Stejná odpověď jako ostatní bere všem body.</p>
+              {g.answer === "anime" ? (
+                <TitleInput
+                  key={g.myRejects.length}
+                  disabled={!canAnswer}
+                  conn={conn}
+                  exclude={g.myRejects.map((r) => r.animeId)}
+                  lookupMs={() => (g.deadline ?? 0) - conn.now()}
+                />
+              ) : (
+                <PlainInput key={`${g.index}-${g.myRejects.length}`} ask={g.answer} disabled={!canAnswer} conn={conn} />
+              )}
               <Rejects g={g} conn={conn} canAnswer={canAnswer} />
             </>
           )}
@@ -316,7 +358,7 @@ export function KrillionScreen({ view, conn }: { view: RoomView; conn: RoomConn 
 
       {g.stage === "reveal" && g.reveal && (
         <>
-          {mine && <MyResult key={`${g.index}-${mine.points}`} mine={mine} />}
+          {mine && <MyResult key={`${g.index}-${mine.points}`} mine={mine} ask={g.answer} />}
           <KrillionResults view={view} g={g} conn={conn} />
         </>
       )}

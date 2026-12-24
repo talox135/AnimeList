@@ -491,7 +491,8 @@ input::placeholder { color: var(--muted); opacity: .6; }
 .tv-case .solved .results { font-size: .95rem; } .tv-case .notes { flex-direction: column; }
 
 @media (prefers-reduced-motion: reduce) {
-  .titlecard { animation: none; } .fx-layer .float { opacity: 0; }
+  .titlecard { animation: none; } /* Bez animace by reakce zůstaly pod okrajem obrazovky a nikdo by je neviděl. */
+  .fx-layer .float { bottom: calc(14% + var(--up, 0) * 1%); opacity: 1; }
 }
 
 /* ---------- Kategorie v lobby ---------- */
@@ -621,3 +622,23 @@ input::placeholder { color: var(--muted); opacity: .6; }
 .tv.is-lobby .tap-sound { left: 24px; right: auto; margin: 0; top: 16px; font-size: 1.05rem; padding: 10px 18px; }
 /* Ve hře nesmí výzva ke kliknutí překrývat otázku, proto je dole v rohu. */
 .tv:not(.is-lobby) .tap-sound { left: 16px; right: auto; margin: 0; top: auto; bottom: 14px; font-size: 1rem; padding: 9px 16px; box-shadow: 3px 3px 0 var(--ink); }
+
+/* Výběr anime v lobby */
+.pool { display: flex; flex-direction: column; gap: 12px; }
+.pool p { margin: 0; }
+.pool input[type="search"] { width: 100%; min-height: 48px; padding: 10px 14px; font: inherit; font-weight: 700; color: inherit; background: var(--night-deep); border: 2px solid var(--line); border-radius: 12px; }
+.pool input[type="search"]::placeholder { color: var(--muted); }
+.pool-list { list-style: none; margin: 0; padding: 0; max-height: 56vh; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px; }
+.pool-list button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; min-height: 56px; text-align: left; background: var(--night-deep); border: 2px solid var(--line); border-radius: 10px; color: inherit; font: inherit; cursor: pointer; }
+.pool-list button.off { border-style: dashed; background: transparent; }
+.pool-list button.off img, .pool-list button.off .pool-name { opacity: .55; }
+.pool-list img, .pool-noimg { width: 34px; height: 46px; object-fit: cover; border-radius: 5px; flex: none; display: grid; place-items: center; }
+.pool-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pool-name b { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2; }
+.pool-name small { color: var(--muted); }
+.pool-state { flex: none; font-size: .8rem; font-weight: 800; color: #39d98a; }
+.off .pool-state { color: var(--muted); }
+.pool-foot { display: flex; flex-wrap: wrap; gap: 8px; }
+.sound-from { text-align: center; margin: 0; color: var(--muted); font-weight: 700; }
+.sound-mine:not(.on) { color: inherit; }
+.sound-mine { align-self: center; font: inherit; font-weight: 800; cursor: pointer; }

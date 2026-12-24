@@ -2,7 +2,7 @@ import { tierOf, type Anime } from "../../shared/anime";
 import { EMOJI_MAX, EMOJI_MIN, splitEmoji } from "../../shared/emoji";
 import { DEFAULT_EMOJI, EMOJI_TRIES, type EmojiResult, type EmojiSettings, type EmojiView, type Tier } from "../../shared/protocol";
 import emojiData from "../../data/emoji.json";
-import { dataset, getAnime, isSameFranchise, matchText } from "../data";
+import { freshAnime as freshest, getAnime, isSameFranchise, matchText, pool as inPlay, used } from "../data";
 
 const REROLLS = 2;
 const COMPOSER_POINTS = 150; // autor dostane za každý tým, který uhodl
@@ -96,15 +96,16 @@ function freshAnime(s: Pick<EmojiState, "usedIds">, a: Anime) {
 function pickOurs(s: Pick<EmojiState, "usedIds" | "settings">): Anime | null {
   const pool = shuffle(Object.keys(OURS))
     .map((id) => getAnime(Number(id)))
-    .filter((a): a is Anime => !!a && s.settings.tiers.includes(tierOf(a.seenBy.length)));
-  return pool.find((a) => freshAnime(s, a)) ?? pool[0] ?? null;
+    .filter((a): a is Anime => !!a && inPlay().includes(a) && s.settings.tiers.includes(tierOf(a.seenBy.length)));
+  const next = freshest(pool);
+  return next.find((a) => freshAnime(s, a)) ?? next[0] ?? null;
 }
 
 /** Anime pro tým, který vymýšlí: ideálně ho má v listu a znají ho i ostatní. */
 function pickForComposer(s: Pick<EmojiState, "usedIds" | "settings" | "teamLists">, teamId: string, avoid: number[] = []): Anime | null {
   const lists = s.teamLists[teamId] ?? [];
   const ok = (a: Anime) => !avoid.includes(a.id) && freshAnime(s, a);
-  const all = shuffle(dataset.anime);
+  const all = freshest(inPlay());
   const inTier = (a: Anime) => s.settings.tiers.includes(tierOf(a.seenBy.length));
   const theirs = (a: Anime) => !lists.length || a.seenBy.some((p) => lists.includes(p));
   const othersKnow = (a: Anime) => a.seenBy.some((p) => !lists.includes(p)) || a.seenBy.length >= 2;
@@ -182,6 +183,7 @@ export function startEmoji(
     if (!r) break;
     s.rounds.push(r);
     s.usedIds.push(r.animeId);
+    used(r.animeId);
   }
   if (!s.rounds.length) return { error: "Pro zvolenou obtížnost nemáme žádné emoji sady." };
   beginRound(s, now);
@@ -266,6 +268,7 @@ export function emojiReroll(s: EmojiState, teamId: string): boolean {
   r.animeId = a.id;
   r.rerolls += 1;
   s.usedIds.push(a.id);
+  used(a.id);
   return true;
 }
 

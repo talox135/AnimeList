@@ -12,7 +12,7 @@ import {
   type WhoAmIStatus,
   type WhoAmIView,
 } from "../../shared/protocol";
-import { dataset } from "../data";
+import { fresh, freshAnime, pool as inPlay, used } from "../data";
 
 const HELPER_POINTS = 100; // horká židle: ostatní za úspěšné napovídání
 const FIRST_BONUS = 200; // všichni najednou: kdo uhodne první
@@ -85,29 +85,30 @@ function candidates(a: Anime, roles: "main" | "any"): AnimeCharacter[] {
 function toPick(a: Anime, c: AnimeCharacter): Pick {
   return {
     animeId: a.id,
-    char: { name: c.name, native: c.native, alt: c.alt, image: c.image, anime: a.title, animeCover: a.cover },
+    char: { name: c.name, native: c.native, alt: c.full === c.name ? [] : [c.full], image: c.image, anime: a.title, animeCover: a.cover },
   };
 }
 
 /** Vybere postavu. Když víme, kdo hádá, a chce se to, bere jen anime, které hádající viděl. */
 function pickCharacter(s: WhoAmIState, guesserLists: string[], avoidAnime: number[]): Pick | null {
-  const base = dataset.anime.filter(
+  const base = inPlay().filter(
     (a) => s.settings.tiers.includes(tierOf(a.seenBy.length)) && candidates(a, s.settings.roles).length,
   );
   const fitted =
     s.settings.fitToGuesser && guesserLists.length ? base.filter((a) => a.seenBy.some((p) => guesserLists.includes(p))) : [];
-  const pools = [fitted, base, dataset.anime.filter((a) => candidates(a, "any").length)];
+  const pools = [fitted, base, inPlay().filter((a) => candidates(a, "any").length)];
   for (const pool of pools) {
     for (const strict of [true, false]) {
       const options = pool.filter((a) => !avoidAnime.includes(a.id) && (!strict || !s.usedAnime.includes(a.id)));
-      for (const a of shuffle(options)) {
+      for (const a of freshAnime(options)) {
         const chars = candidates(a, s.settings.roles).filter((c) => !s.usedChars.includes(c.id));
         if (!chars.length) continue;
         // Oblíbenější postavy mají větší šanci (jsou známější).
         const top = [...chars].sort((x, y) => y.favourites - x.favourites).slice(0, 3);
-        const c = shuffle(top)[0];
+        const c = fresh(top, (x) => `c${x.id}`)[0];
         s.usedChars.push(c.id);
         s.usedAnime.push(a.id);
+        used(a.id, `c${c.id}`);
         return toPick(a, c);
       }
     }

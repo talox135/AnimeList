@@ -254,7 +254,7 @@ function Pills<T extends string | number>({ value, options, onChange }: { value:
   );
 }
 
-const OPENING_KEY = "as:opening-settings";
+const OPENING_KEY = "as:opening-settings2";
 
 function loadOpeningSettings(): OpeningSettings {
   try {
@@ -279,8 +279,9 @@ function OpeningSettingsForm({ conn }: { conn: RoomConn }) {
     }
   };
   const typesKey = st.types.length === 2 ? "both" : st.types[0];
+  const off = new Set(conn.view?.off ?? []);
   const countFor = (tier: Tier) =>
-    index?.anime.filter((a) => a.tier === tier && ((st.types.includes("OP") && a.op > 0) || (st.types.includes("ED") && a.ed > 0))).length ?? 0;
+    index?.anime.filter((a) => !off.has(a.id) && a.tier === tier && ((st.types.includes("OP") && a.op > 0) || (st.types.includes("ED") && a.ed > 0))).length ?? 0;
   const pool = st.tiers.reduce((sum, t) => sum + countFor(t), 0);
   const tiers: { v: Tier; label: string }[] = [
     { v: "known", label: "Známé" },
@@ -375,18 +376,19 @@ function OpeningSettingsForm({ conn }: { conn: RoomConn }) {
         <Pills
           value={st.audio}
           options={[
-            { v: "host", label: "TV, jinak tvůj mobil" },
-            { v: "all", label: "Všechny mobily" },
+            { v: "all", label: "Všude" },
+            { v: "host", label: "Jen TV nebo tvůj mobil" },
           ]}
           onChange={(v) => set("audio", v)}
         />
+        <span className="muted small">„Všude“ hraje na každém mobilu. Když sedíte u jedné televize, dej radši jen TV. Jde to přepnout i během hry.</span>
       </div>
       <button
         className="btn primary wide"
         disabled={index !== null && pool === 0}
         onClick={() => conn.send({ t: "game.start", settings: { game: "opening", opening: st } })}
       >
-        ▶ Spustit ({index ? `${Math.min(st.rounds, pool)} kol z ${pool} anime` : "…"})
+        ▶ Spustit ({index ? `${st.rounds} kol z ${pool} anime` : "…"})
       </button>
     </div>
   );
@@ -404,7 +406,7 @@ function KrillionSettingsForm({ conn }: { conn: RoomConn }) {
         <span className="k-tier t3">🦑 Hlubina 850</span>
         <span className="k-tier t4">🐋 Jeden z krillionu 1000</span>
       </div>
-      <span className="muted small">Stejná odpověď od víc týmů = všem o stupeň méně. Anime mimo naši databázi schvaluješ ty (✔ = hlubina).</span>
+      <span className="muted small">Stejná odpověď od víc týmů = všem o stupeň méně. Platí i anime, která nemáme v databázi: mobil je dohledá na AniListu. Co se nenajde, rozhodneš ty.</span>
       <div className="setting">
         Počet zadání
         <Pills value={prompts} options={[5, 7, 10].map((n) => ({ v: n, label: `${n}` }))} onChange={setPrompts} />

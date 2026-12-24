@@ -8,7 +8,7 @@ import {
   type RevealView,
   type Tier,
 } from "../../shared/protocol";
-import { dataset, getAnime, isSameFranchise, matchText } from "../data";
+import { fresh, freshAnime, getAnime, isSameFranchise, matchText, pool as inPlay, used as markUsed } from "../data";
 
 const READY_MS = 3500; // odpočet 3-2-1, mezitím se obrázek načte
 const EFFECTS: RevealEffect[] = ["pixel", "zoom", "tiles", "colors"];
@@ -77,12 +77,12 @@ function pickCharacter(a: Anime) {
   const withImg = a.characters.filter((c) => hasRealImage(c.image));
   const main = withImg.filter((c) => c.role === "MAIN");
   const pool = (main.length ? main : withImg).sort((x, y) => y.favourites - x.favourites).slice(0, 3);
-  return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+  return fresh(pool, (c) => `c${c.id}`)[0] ?? null;
 }
 
 export function startReveal(settings: RevealSettings, teamIds: string[], now: number): RevealState | { error: string } {
   if (!teamIds.length) return { error: "Nejsou žádné týmy." };
-  const pool = shuffle(dataset.anime.filter((a) => settings.tiers.includes(tierOf(a.seenBy.length))));
+  const pool = freshAnime(inPlay().filter((a) => settings.tiers.includes(tierOf(a.seenBy.length))));
   const rounds: Round[] = [];
   const used: Anime[] = [];
   for (const a of pool) {
@@ -98,6 +98,7 @@ export function startReveal(settings: RevealSettings, teamIds: string[], now: nu
     const effect = settings.effect === "mix" ? EFFECTS[i % EFFECTS.length] : settings.effect;
     rounds.push({ animeId: a.id, source, effect, url: url!, character: ch?.name ?? null, seed: Math.floor(Math.random() * 1e9) });
     used.push(a);
+    markUsed(a.id, ...(source === "character" && ch ? [`c${ch.id}`] : []));
   }
   if (!rounds.length) return { error: "Pro zvolenou obtížnost nemáme obrázky." };
   if (settings.effect === "mix") {

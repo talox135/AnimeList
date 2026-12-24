@@ -100,7 +100,7 @@ export const DEFAULT_OPENING: OpeningSettings = {
   seconds: 25,
   start: "begin",
   bonus: "known",
-  audio: "host",
+  audio: "all",
 };
 
 export type OpeningStage = "ready" | "question" | "reveal" | "final";
@@ -123,6 +123,7 @@ export interface OpeningView {
   total: number;
   mode: "choice" | "typing";
   themeType: "OP" | "ED";
+  audioMode: "host" | "all"; // kdo ukázku přehrává
   tier: Tier;
   readyMs: number;
   durationMs: number;
@@ -145,6 +146,7 @@ export interface OpeningView {
     song: string | null;
     artists: string[];
     slug: string;
+    from: string | null; // název další řady, když není z té první
     seenBy: string[];
     correctIndex: number | null;
     bonusCorrect: number | null;
@@ -287,6 +289,25 @@ export const DEFAULT_KRILLION: KrillionSettings = { prompts: 7, seconds: 25 };
 export const KRILLION_TIERS = ["Plankton", "Hejno", "Vzácné", "Hlubina", "Jeden z krillionu"] as const;
 export const KRILLION_POINTS = [100, 300, 600, 850, 1000] as const;
 
+/** Na co se zadání ptá: podle toho se mění políčko pro odpověď. */
+export type KrillionAnswerKind = "anime" | "character" | "studio" | "artist";
+
+/** Anime, které nemáme v databázi: telefon ho najde na AniListu a serveru pošle fakta. */
+export interface AnimeFacts {
+  id: number;
+  romaji: string;
+  english: string | null;
+  format: string | null;
+  episodes: number | null;
+  year: number | null;
+  genres: string[];
+  tags: string[];
+  studios: string[];
+  score: number | null;
+  popularity: number;
+  source: string | null;
+}
+
 export interface KrillionResult {
   teamId: string;
   label: string | null;
@@ -305,6 +326,7 @@ export interface KrillionView {
   index: number;
   total: number;
   prompt: string;
+  answer: KrillionAnswerKind;
   durationMs: number;
   deadline: number | null;
   remainingMs: number | null;
@@ -823,7 +845,8 @@ export interface GameStartSettings {
 /** Zjednodušený seznam anime pro našeptávač a nastavení (GET /api/anime). */
 export interface AnimeIndex {
   people: string[];
-  anime: { id: number; title: string; alts: string[]; tier: Tier; op: number; ed: number }[];
+  off: number[]; // výchozí vyřazená (super niche)
+  anime: { id: number; title: string; alts: string[]; tier: Tier; op: number; ed: number; cover: string | null; pop: number; seenBy: string[] }[];
 }
 
 // ---------- Stav místnosti, jak ho vidí jeden konkrétní klient ----------
@@ -838,6 +861,8 @@ export interface RoomView {
   masterAwaySince: number | null;
   claimAfterMs: number;
   masterPlays: boolean;
+  off: number[] | null; // vyřazená anime (vidí jen master)
+  offSet: boolean; // master si výběr v téhle místnosti už upravil
   tvSound: boolean; // je připojená obrazovka, která opravdu smí hrát zvuk
   players: PublicPlayer[];
   teamSize: TeamSize;
@@ -861,7 +886,9 @@ export type ClientMsg =
   | { t: "teams.lock"; teamId: string; locked: boolean }
   | { t: "teams.rename"; teamId: string; name: string }
   | { t: "game.start"; settings: GameStartSettings }
-  | { t: "game.answer"; choice?: number; animeId?: number; text?: string; force?: boolean }
+  | { t: "game.answer"; choice?: number; animeId?: number; text?: string; force?: boolean; facts?: AnimeFacts }
+  | { t: "game.audio"; mode: "host" | "all" }
+  | { t: "pool"; off: number[] | null }
   | { t: "game.emoji"; emoji: string }
   | { t: "game.reroll" }
   | { t: "act"; a: string; id?: string | number; v?: string | number | boolean | null }

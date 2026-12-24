@@ -4,7 +4,8 @@ export type { Tier };
 
 export interface AnimeCharacter {
   id: number;
-  name: string;
+  name: string; // jak se mu říká (bez příjmení)
+  full: string; // celé jméno z AniListu
   native: string | null;
   alt: string[];
   image: string;
@@ -24,6 +25,7 @@ export interface AnimeTheme {
   nsfw: boolean;
   audio: string | null; // https://a.animethemes.moe/...ogg
   video: string | null; // https://v.animethemes.moe/...webm
+  from?: string; // název další řady, ze které je (chybí = z téhle)
 }
 
 export interface Anime {
@@ -53,6 +55,7 @@ export interface Anime {
   banner: string | null;
   characters: AnimeCharacter[];
   themes: AnimeTheme[];
+  seasons?: { id: number; title: string }[]; // další řady, ze kterých jsou i openingy
   seenBy: string[]; // kdo z party to viděl (podle data/lists)
 }
 

@@ -148,7 +148,7 @@ export function FxLayer() {
     <div className="fx-layer" aria-hidden>
       <canvas ref={ref} />
       {floats.map((f) => (
-        <span key={f.id} className="float" style={{ left: `${f.x}%`, ["--r" as string]: `${f.r}deg` }}>
+        <span key={f.id} className="float" style={{ left: `${f.x}%`, ["--r" as string]: `${f.r}deg`, ["--up" as string]: (f.id * 13) % 40 }}>
           <b>{f.e}</b>
           {f.name && <small>{f.name}</small>}
         </span>

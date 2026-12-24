@@ -6,7 +6,7 @@
 //  five:     má pár vteřin na pět věcí k tématu
 import type { StageView } from "../../shared/protocol";
 import { DEAF, TABOO, THINGS, TOPICS } from "../content";
-import { dataset } from "../data";
+import { byPopularity, fresh, used } from "../data";
 import { advance, clampInt, core, give, onTurn, setStage, shuffle, viewBase, type Core, type PartyCtx, type PartyModule } from "./partykit";
 
 type Kind = StageView["kind"];
@@ -31,13 +31,16 @@ export interface StageState extends Core {
 const PASSWORD_VALUE = [250, 200, 150, 100, 50];
 const card = (word: string, sub: string | null = null, bad: string[] = [], answer: string | null = null): Card => ({ word, sub, bad, answer });
 
+/** Zamíchá balíček tak, aby karty, které dnes ještě nebyly, šly první. */
+const unseen = (cards: Card[]) => fresh(cards, (c) => `w:${c.word}`);
+
 function deck(kind: Kind): Card[] {
-  if (kind === "taboo") return shuffle(TABOO).map(([w, bad]) => card(w, null, bad));
-  if (kind === "deaf") return shuffle(DEAF).map(([q, a]) => card(q, null, [], a));
-  if (kind === "five") return shuffle(TOPICS).map((t) => card(t));
-  const known = [...dataset.anime].sort((a, b) => b.popularity - a.popularity).slice(0, 60);
+  if (kind === "taboo") return unseen(TABOO.map(([w, bad]) => card(w, null, bad)));
+  if (kind === "deaf") return unseen(DEAF.map(([q, a]) => card(q, null, [], a)));
+  if (kind === "five") return unseen(TOPICS.map((t) => card(t)));
+  const known = byPopularity().slice(0, 60);
   const titles = known.filter((a) => a.title.length <= 26).map((a) => card(a.title, "anime"));
-  if (kind === "password") return shuffle([...shuffle(titles).slice(0, 25), ...THINGS.map(([t]) => card(t))]);
+  if (kind === "password") return unseen([...unseen(titles).slice(0, 25), ...THINGS.map(([t]) => card(t))]);
   const people = known.slice(0, 45).flatMap((a) =>
     a.characters
       .filter((c) => c.role === "MAIN")
@@ -45,7 +48,7 @@ function deck(kind: Kind): Card[] {
       .slice(0, 2)
       .map((c) => card(c.name, a.title)),
   );
-  return shuffle(people);
+  return unseen(people);
 }
 
 export function start(kind: Kind, o: Record<string, unknown>, active: string[], now: number): StageState | { error: string } {
@@ -80,6 +83,7 @@ function draw(s: StageState) {
   if (!s.deck.length) s.deck = deck(s.kind);
   s.deck.shift();
   if (!s.deck.length) s.deck = deck(s.kind);
+  used(`w:${s.deck[0].word}`);
   s.no += 1;
   s.clue = 0;
 }

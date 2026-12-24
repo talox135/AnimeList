@@ -12,7 +12,7 @@ import {
   type OpeningView,
   type Tier,
 } from "../../shared/protocol";
-import { dataset, getAnime, isSameFranchise, matchText } from "../data";
+import { fresh, getAnime, isSameFranchise, matchText, pool as inPlay, used } from "../data";
 
 const READY_MS = 4000;
 const BONUS_WIN = 400;
@@ -24,6 +24,7 @@ interface Round {
   mode: "choice" | "typing";
   themeType: "OP" | "ED";
   slug: string;
+  from: string | null; // další řada, ze které opening je
   song: string | null;
   artists: string[];
   audio: string | null;
@@ -86,18 +87,18 @@ export function cleanOpeningSettings(input: Partial<OpeningSettings> | undefined
     seconds: Math.max(10, Math.min(90, Math.round(Number(s.seconds) || 25))),
     start: s.start === "random" ? "random" : "begin",
     bonus: ["known", "all", "off"].includes(s.bonus) ? s.bonus : "known",
-    audio: s.audio === "all" ? "all" : "host",
+    audio: s.audio === "host" ? "host" : "all",
   };
 }
 
 /** Kolik anime je k dispozici pro dané nastavení (pro lobby a kontrolu). */
 export function openingPoolSize(settings: OpeningSettings): number {
-  return dataset.anime.filter((a) => settings.tiers.includes(tierOf(a.seenBy.length)) && usableThemes(a, settings.types).length).length;
+  return inPlay().filter((a) => settings.tiers.includes(tierOf(a.seenBy.length)) && usableThemes(a, settings.types).length).length;
 }
 
 function pickDistractors(correct: Anime, count: number): Anime[] {
   const out: Anime[] = [];
-  for (const a of shuffle(dataset.anime)) {
+  for (const a of shuffle(inPlay())) {
     if (out.length >= count) break;
     if (isSameFranchise(a, correct)) continue;
     if (out.some((o) => isSameFranchise(o, a))) continue;
@@ -108,7 +109,7 @@ function pickDistractors(correct: Anime, count: number): Anime[] {
 
 function pickSongDistractors(theme: AnimeTheme, count: number): string[] {
   const songs = new Set<string>();
-  const all = shuffle(dataset.anime.flatMap((a) => a.themes.filter((t) => t.song && t.type === theme.type)));
+  const all = shuffle(inPlay().flatMap((a) => a.themes.filter((t) => t.song && t.type === theme.type)));
   for (const t of all) {
     if (songs.size >= count) break;
     const s = t.song!;
@@ -119,17 +120,27 @@ function pickSongDistractors(theme: AnimeTheme, count: number): string[] {
 }
 
 export function startOpening(settings: OpeningSettings, now: number): OpeningState | { error: string } {
-  const pool = shuffle(
-    dataset.anime.filter((a) => settings.tiers.includes(tierOf(a.seenBy.length)) && usableThemes(a, settings.types).length),
+  const pool = fresh(
+    inPlay().filter((a) => settings.tiers.includes(tierOf(a.seenBy.length)) && usableThemes(a, settings.types).length),
+    (a) => `o${a.id}`,
   );
   if (!pool.length) return { error: "Pro tohle nastavení nejsou žádná anime s openingem." };
 
+  // Když je kol víc než anime, přijdou na řadu další openingy těch, co jich mají víc.
   const picked = pool.slice(0, settings.rounds);
+  const left = new Map(pool.map((a) => [a.id, usableThemes(a, settings.types).length - 1]));
+  while (picked.length < settings.rounds) {
+    const more = pool.filter((a) => left.get(a.id)! > 0).slice(0, settings.rounds - picked.length);
+    if (!more.length) break;
+    for (const a of more) left.set(a.id, left.get(a.id)! - 1);
+    picked.push(...more);
+  }
+  used(...picked.map((a) => `o${a.id}`));
   const rounds: Round[] = picked.map((a, i) => {
-    const themes = usableThemes(a, settings.types);
-    // U známých anime klidně i pozdější openingy, jinak hlavně ten první (nejznámější).
-    const firsts = themes.filter((t) => t.sequence === 1);
-    const theme = (firsts.length && Math.random() < 0.65 ? shuffle(firsts) : shuffle(themes))[0];
+    // Všechny openingy anime mají stejnou šanci a dokud nezazní všechny, žádný se neopakuje.
+    const key = (t: AnimeTheme) => `o${a.id}:${t.type}:${t.song ?? t.slug}:${t.from ?? ""}`;
+    const theme = fresh(usableThemes(a, settings.types), key)[0];
+    used(key(theme));
     const tier = tierOf(a.seenBy.length);
     const mode: "choice" | "typing" = settings.answer === "mix" ? (i % 2 === 0 ? "choice" : "typing") : settings.answer;
 
@@ -154,6 +165,7 @@ export function startOpening(settings: OpeningSettings, now: number): OpeningSta
       mode,
       themeType: theme.type,
       slug: theme.slug,
+      from: theme.from ?? null,
       song: theme.song,
       artists: theme.artists,
       audio: theme.audio,
@@ -397,6 +409,7 @@ export function openingView(
     mode: r.mode,
     themeType: r.themeType,
     tier: r.tier,
+    audioMode: s.settings.audio,
     readyMs: READY_MS,
     durationMs: s.durationMs,
     deadline: s.deadline,
@@ -421,6 +434,7 @@ export function openingView(
           song: r.song,
           artists: r.artists,
           slug: r.slug,
+          from: r.from ?? null,
           seenBy: anime.seenBy,
           correctIndex: r.correctIndex,
           bonusCorrect: r.bonus ? r.bonus.correct : null,

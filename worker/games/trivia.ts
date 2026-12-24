@@ -1,7 +1,7 @@
 // Rychlé kvízy, kde odpovídají všichni naráz: hlášky, pravda/lež a tipování místa v žebříčku.
 import type { TriviaView } from "../../shared/protocol";
 import { QUOTES, TRUTHS } from "../content";
-import { dataset } from "../data";
+import { byPopularity, pool, take } from "../data";
 import { advance, clampInt, core, give, here, setStage, shuffle, viewBase, type Core, type PartyCtx, type PartyModule } from "./partykit";
 
 type Kind = TriviaView["kind"];
@@ -23,26 +23,23 @@ export interface TriviaState extends Core {
 
 function build(kind: Kind, n: number): Q[] {
   if (kind === "quote")
-    return shuffle(QUOTES)
-      .slice(0, n)
+    return take(QUOTES, n, (q) => `t:${q[0]}`)
       .map(([a, right, wrong, from]) => {
         const options = shuffle([right, ...wrong]);
         return { text: a, sub: "Jak ta hláška končí?", image: null, options, correct: options.indexOf(right), note: from };
       });
   if (kind === "truth")
-    return shuffle(TRUTHS)
-      .slice(0, n)
+    return take(TRUTHS, n, (q) => `t:${q[0]}`)
       .map(([t, ok, note]) => ({ text: t, sub: null, image: null, options: ["Pravda", "Lež"], correct: ok ? 0 : 1, note }));
   const by = Math.random() < 0.5;
-  const ranked = { pop: [...dataset.anime].sort((a, b) => b.popularity - a.popularity), score: [...dataset.anime].sort((a, b) => (b.score ?? 0) - (a.score ?? 0)) };
-  return shuffle(ranked.pop.slice(0, 110))
-    .slice(0, n)
+  const ranked = { pop: byPopularity(), score: pool().sort((a, b) => (b.score ?? 0) - (a.score ?? 0)) };
+  return take(ranked.pop.slice(0, 110), n, (a) => a.id)
     .map((a, i) => {
       const pop = i % 2 === (by ? 0 : 1);
       const place = (pop ? ranked.pop : ranked.score).indexOf(a) + 1;
       return {
         text: a.title,
-        sub: pop ? `Kolikáté je v popularitě mezi našimi ${dataset.anime.length} anime?` : `Kolikáté je v hodnocení mezi našimi ${dataset.anime.length} anime?`,
+        sub: pop ? `Kolikáté je v popularitě mezi našimi ${ranked.pop.length} anime?` : `Kolikáté je v hodnocení mezi našimi ${ranked.pop.length} anime?`,
         image: a.cover,
         options: null,
         correct: place,
@@ -53,7 +50,7 @@ function build(kind: Kind, n: number): Q[] {
 
 export function start(kind: Kind, o: Record<string, unknown>, active: string[], now: number): TriviaState | { error: string } {
   const qs = build(kind, clampInt(o.rounds, 3, 20, 8));
-  const s: TriviaState = { ...core([...active], qs.length), kind, seconds: clampInt(o.seconds, 8, 60, kind === "rank" ? 25 : 15), qs, max: dataset.anime.length, answers: {} };
+  const s: TriviaState = { ...core([...active], qs.length), kind, seconds: clampInt(o.seconds, 8, 60, kind === "rank" ? 25 : 15), qs, max: pool().length, answers: {} };
   setStage(s, "play", s.seconds * 1000, now);
   return s;
 }

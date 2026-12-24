@@ -10,7 +10,7 @@ import {
   type AnimedleSettings,
   type AnimedleView,
 } from "../../shared/protocol";
-import { dataset, getAnime, matchText } from "../data";
+import { freshAnime, getAnime, matchText, pool as inPlay, used } from "../data";
 
 const HINT_AT = { cover: 3, character: 5, letters: 7 }; // po kolika neúspěšných tipech
 const FIRST_BONUS = 150;
@@ -41,15 +41,6 @@ export interface AnimedleState {
   gameScores: Record<string, number>;
 }
 
-function shuffle<T>(arr: T[]): T[] {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
 export function cleanAnimedleSettings(input: Partial<AnimedleSettings> | undefined): AnimedleSettings {
   const s = { ...DEFAULT_ANIMEDLE, ...(input ?? {}) };
   const tiers = (Array.isArray(s.tiers) ? s.tiers : DEFAULT_ANIMEDLE.tiers).filter((t) => ["known", "mid", "niche"].includes(t));
@@ -65,8 +56,9 @@ export function cleanAnimedleSettings(input: Partial<AnimedleSettings> | undefin
 
 export function startAnimedle(settings: AnimedleSettings, teamIds: string[], now: number): AnimedleState | { error: string } {
   if (!teamIds.length) return { error: "Nejsou žádné týmy." };
-  const pool = shuffle(dataset.anime.filter((a) => settings.tiers.includes(tierOf(a.seenBy.length)) && a.year));
+  const pool = freshAnime(inPlay().filter((a) => settings.tiers.includes(tierOf(a.seenBy.length)) && a.year));
   if (!pool.length) return { error: "Pro tohle nastavení nejsou žádná anime." };
+  used(...pool.slice(0, settings.rounds).map((a) => a.id));
   const s: AnimedleState = {
     kind: "animedle",
     settings,

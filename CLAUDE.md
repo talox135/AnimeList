@@ -13,3 +13,8 @@
 - Hry ze stavebnice (`PartyKind` v protokolu): pravidla jako `PartyModule` (`worker/games/partykit.ts`), registrace v `worker/games/party.ts` (STARTERS + MODULES), tělo obrazovky v `src/party/` a zápis do `BODY` v `PartyScreen.tsx`, položka v `src/games.tsx` (`auto` = paleta odvozená z barvy, `settings` = formulář se složí sám). Texty jsou ve `worker/content.ts`.
 - `game.reveal` musí každou hru dovést k `reveal`, aby master mohl vždycky skončit (hlídá to simulace „dojde do konce“).
 - Zvuk: společné zvuky hraje obrazovka, jen když na ni někdo klepl (`view.tvSound`), jinak telefon mastera. Nahrávky z Pozpátku (`src/tape.ts`) chodí zprávou `tape` mimo stav místnosti.
+- Výběr anime pro hry: vždycky přes `pool()` / `byPopularity()` / `freshAnime()` z `worker/data.ts` (respektuje vyřazená anime a co už dnes bylo), nikdy přímo `dataset.anime`. Co hra ukáže, označit přes `used()`. Celý `dataset` je jen na kontrolu odpovědí. `Room.enter()` musí běžet před vším, co může hru posunout.
+- Vyřazená (super niche) anime: výchozí seznam je `data/vyrazene.json`, master si ho mění v lobby (záložka Anime).
+- Jména postav jsou bez příjmení (`c.name`, výjimky ve `worker/names.ts`), celé jméno je `c.full`. Psané odpovědi porovnávat přes `namesOf(c)`.
+- Impostor se losuje čistě náhodně, žádné střídání (hráči ho prokoukli).
+- Dotazy na AniList dělá telefon (`src/anilist.ts`), ze serverů Cloudflare vrací 403.

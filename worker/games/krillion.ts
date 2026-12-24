@@ -1,16 +1,19 @@
 // Anime Krillion (podle krillion.io): zadání typu "anime od studia MAPPA", platí jakákoli
 // správná odpověď a čím méně známé anime, tím víc bodů. Twist z Puffer Party: když stejnou
-// odpověď napíše víc týmů, všem spadne o stupeň. Anime mimo naši databázi posoudí master.
+// odpověď napíše víc týmů, všem spadne o stupeň. Anime mimo naši databázi telefon
+// dohledá na AniListu, a co se nenajde, posoudí master. Ptáme se i na postavy, studia a interprety.
 import type { Anime } from "../../shared/anime";
 import {
   DEFAULT_KRILLION,
   KRILLION_POINTS,
+  type AnimeFacts,
+  type KrillionAnswerKind,
   type KrillionResult,
   type KrillionSettings,
   type KrillionView,
 } from "../../shared/protocol";
-import { normalize } from "../../shared/text";
-import { dataset, getAnime, matchText } from "../data";
+import { normalize, similarity } from "../../shared/text";
+import { byPopularity, dataset, fresh, getAnime, matchText, namesOf, used } from "../data";
 
 /** Podmínka zadání. Ukládá se do stavu (JSON), takže žádné funkce, jen data. */
 type Rule =
@@ -22,7 +25,12 @@ type Rule =
   | { t: "episodes"; gt?: number; le?: number }
   | { t: "source"; v: string[] }
   | { t: "score"; ge?: number; lt?: number }
-  | { t: "person"; v: string };
+  | { t: "person"; v: string }
+  | { t: "title"; v: string } // začíná na písmeno
+  | { t: "char"; v: number } // postava z anime
+  | { t: "letter"; v: string } // postava na písmeno
+  | { t: "studios" }
+  | { t: "artists" };
 
 interface Prompt {
   kind: string;
@@ -34,7 +42,8 @@ interface Prompt {
 interface Answer {
   by: string;
   label: string;
-  animeId: number | null; // null = nenašli jsme v databázi
+  animeId: number | null; // id anime nebo položky, null = nenašli jsme v databázi
+  tier?: number; // anime mimo naši databázi, ověřené přes AniList: vzácnost podle popularity
   contested?: boolean; // hráč trvá na odpovědi, kterou databáze odmítla, rozhodne master
 }
 
@@ -61,6 +70,80 @@ export interface KrillionState {
   results: Record<string, { points: number; tier: number | null; dupes: number }> | null;
   lastPoints: Record<string, number> | null;
   gameScores: Record<string, number>;
+}
+
+/** Zadání, kde se neodpovídá názvem anime. */
+interface Item {
+  id: number;
+  label: string;
+  names: string[];
+}
+const itemCache = new Map<string, Item[]>();
+
+function answerKind(r: Rule | undefined): KrillionAnswerKind {
+  if (r?.t === "char" || r?.t === "letter") return "character";
+  if (r?.t === "studios") return "studio";
+  return r?.t === "artists" ? "artist" : "anime";
+}
+
+/** Platné odpovědi od nejznámější po nejvzácnější. */
+function items(r: Rule): Item[] {
+  const key = JSON.stringify(r);
+  const hit = itemCache.get(key);
+  if (hit) return hit;
+  let out: Item[] = [];
+  if (r.t === "char" || r.t === "letter") {
+    const from = r.t === "char" ? dataset.anime.filter((a) => a.id === r.v) : dataset.anime;
+    const seen = new Set<string>();
+    out = from
+      .flatMap((a) => a.characters.map((c) => ({ c, a })))
+      .filter(({ c }) => !/ no /.test(c.name)) // „Haruki no Haha“ (něčí máma) nikdo psát nebude
+      .filter(({ c }) => r.t === "char" || c.name[0].toUpperCase() === r.v)
+      .sort((x, y) => y.c.favourites - x.c.favourites)
+      .filter(({ c }) => !seen.has(c.full) && seen.add(c.full))
+      .map(({ c, a }) => ({ id: c.id, label: r.t === "char" ? c.name : `${c.name} (${a.title})`, names: namesOf(c) }));
+  } else if (r.t === "studios" || r.t === "artists") {
+    const pop = new Map<string, number>();
+    for (const a of dataset.anime)
+      for (const n of new Set(r.t === "studios" ? a.studios : a.themes.flatMap((t) => t.artists))) pop.set(n, (pop.get(n) ?? 0) + a.popularity);
+    out = [...pop].sort((x, y) => y[1] - x[1]).map(([n], id) => ({ id, label: n, names: [n, shortStudio(n)] }));
+  }
+  itemCache.set(key, out);
+  return out;
+}
+
+/** Nejpodobnější položka, překlepy nevadí. */
+function matchItem(list: Item[], text: string): Item | null {
+  const q = normalize(text);
+  if (!q) return null;
+  let best: Item | null = null;
+  let top = q.length < 4 ? 0.99 : 0.78;
+  for (const it of list)
+    for (const n of it.names) {
+      const score = normalize(n) === q ? 1 : similarity(n, text);
+      if (score > top) {
+        best = it;
+        top = score;
+      }
+    }
+  return best;
+}
+
+const labelOf = (p: Prompt, id: number) => (p.rule && answerKind(p.rule) !== "anime" ? items(p.rule).find((x) => x.id === id)?.label : getAnime(id)?.title) ?? "?";
+
+/** Fakta o anime mimo naši databázi (našel je telefon na AniListu) do tvaru, se kterým umí pravidla. */
+function outside(f: AnimeFacts | undefined): Anime | null {
+  const str = (x: unknown, n = 120) => (typeof x === "string" && x.trim() ? x.trim().slice(0, n) : null);
+  const num = (x: unknown) => (typeof x === "number" && Number.isFinite(x) ? x : null);
+  const arr = (x: unknown) => (Array.isArray(x) ? x.slice(0, 25).map((y) => str(y, 60)).filter((y): y is string => !!y) : []);
+  const romaji = str(f?.romaji);
+  if (!f || !romaji || !Number.isInteger(f.id) || f.id <= 0) return null;
+  const english = str(f.english);
+  return {
+    id: f.id, idMal: null, title: english ?? romaji, romaji, english, native: null, synonyms: [], format: str(f.format), status: null, episodes: num(f.episodes), duration: null,
+    season: null, year: num(f.year), genres: arr(f.genres), tags: arr(f.tags), studios: arr(f.studios), score: num(f.score), popularity: num(f.popularity) ?? 0, favourites: 0,
+    source: str(f.source), country: null, cover: null, color: null, banner: null, characters: [], themes: [], seenBy: [],
+  };
 }
 
 function shuffle<T>(arr: T[]): T[] {
@@ -164,6 +247,10 @@ function fits(r: Rule, a: Anime): boolean {
       return !!a.score && a.score < (r.lt ?? 0);
     case "person":
       return a.seenBy.includes(r.v);
+    case "title":
+      return [a.title, a.romaji].some((t) => normalize(t)[0]?.toUpperCase() === r.v);
+    default:
+      return false;
   }
 }
 
@@ -225,6 +312,10 @@ function whyNot(r: Rule | undefined, a: Anime): string {
       return a.score ? `${n} má na AniListu ${a.score} %.` : `${n} nemá na AniListu hodnocení.`;
     case "person":
       return `${r.v} nemá ${n} v listu.`;
+    case "title":
+      return `${n} nezačíná na ${r.v}.`;
+    default:
+      return `${n} sem nepatří.`;
   }
 }
 
@@ -260,14 +351,25 @@ function promptCandidates(): Prompt[] {
   add("Anime rated 85% or more on AniList", { t: "score", ge: 85 });
   add("Anime rated under 70% on AniList", { t: "score", lt: 70 });
   for (const p of dataset.people) add(`Anime on ${p}'s list`, { t: "person", v: p });
+  for (const l of "ABCDFGHKMNRST") add(`Anime that starts with ${l}`, { t: "title", v: l });
+
+  // Nejen anime: postavy, studia a interpreti, ať zadání nejsou všechna stejná.
+  const addItems = (kind: string, text: string, rule: Rule) => {
+    const list = items(rule);
+    if (list.length >= 8) out.push({ kind, text, rule, valid: list.map((x) => x.id) });
+  };
+  for (const a of byPopularity().slice(0, 35)) addItems("char", `Character from ${a.title}`, { t: "char", v: a.id });
+  for (const l of "AEGHIKLMNRSTY") addItems("letter", `Anime character whose name starts with ${l}`, { t: "letter", v: l });
+  addItems("names", "Anime studio", { t: "studios" });
+  addItems("names", "Band or singer behind an anime opening or ending", { t: "artists" });
 
   return out;
 }
 
 function pickPrompts(count: number): Prompt[] {
-  const cands = shuffle(promptCandidates());
+  const cands = fresh(promptCandidates(), (p) => `k:${p.text}`);
   const perKind: Record<string, number> = {};
-  const limit: Record<string, number> = { tag: 2, genre: 1, studio: 2, year: 1, person: 1 };
+  const limit: Record<string, number> = { tag: 2, genre: 1, studio: 2, year: 1, person: 1, char: 2 };
   const out: Prompt[] = [];
   for (const c of cands) {
     if (out.length >= count) break;
@@ -280,6 +382,7 @@ function pickPrompts(count: number): Prompt[] {
     if (out.length >= count) break;
     if (!out.includes(c)) out.push(c);
   }
+  used(...out.map((p) => `k:${p.text}`));
   return shuffle(out);
 }
 
@@ -341,14 +444,19 @@ export function krillionAnswer(
   s: KrillionState,
   teamId: string,
   playerId: string,
-  msg: { animeId?: number; text?: string; force?: boolean },
+  msg: { animeId?: number; text?: string; force?: boolean; facts?: AnimeFacts },
   now: number,
 ): boolean {
   if (s.stage !== "question" || s.deadline === null || now > s.deadline) return false;
   if (s.answers[teamId]) return false;
+  const p = s.prompts[s.index];
+  if (p.rule && answerKind(p.rule) !== "anime") return answerItem(s, p, teamId, playerId, msg);
   let anime: Anime | null = null;
   let label = "";
-  if (msg.animeId !== undefined) {
+  const found = outside(msg.facts);
+  if (found) {
+    anime = getAnime(found.id) ?? found;
+  } else if (msg.animeId !== undefined) {
     anime = getAnime(Number(msg.animeId)) ?? null;
     if (!anime) return false;
   } else {
@@ -361,7 +469,10 @@ export function krillionAnswer(
     s.answers[teamId] = { by: playerId, label, animeId: null };
     return true;
   }
-  const p = s.prompts[s.index];
+  if (!getAnime(anime.id) && p.rule && fits(p.rule, anime)) {
+    s.answers[teamId] = { by: playerId, label: anime.title, animeId: anime.id, tier: tierByPopularity(p, anime.popularity) };
+    return true;
+  }
   if (p.valid.includes(anime.id)) {
     s.answers[teamId] = { by: playerId, label: anime.title, animeId: anime.id };
     return true;
@@ -370,10 +481,43 @@ export function krillionAnswer(
     s.answers[teamId] = { by: playerId, label: anime.title, animeId: anime.id, contested: true };
     return true;
   }
+  reject(s, teamId, { by: playerId, label: anime.title, animeId: anime.id, reason: whyNot(p.rule, anime) });
+  return true;
+}
+
+function reject(s: KrillionState, teamId: string, r: Reject) {
   s.rejects ??= {};
-  const list = (s.rejects[teamId] ??= []);
-  if (!list.some((r) => r.animeId === anime.id)) list.push({ by: playerId, label: anime.title, animeId: anime.id, reason: whyNot(p.rule, anime) });
-  else list.push(list.splice(list.findIndex((r) => r.animeId === anime.id), 1)[0]); // znovu stejné: posuneme ho na konec
+  // Znovu stejné: posune se na konec.
+  s.rejects[teamId] = [...(s.rejects[teamId] ?? []).filter((x) => x.animeId !== r.animeId), r];
+}
+
+/** Zadání, kde se odpovídá postavou, studiem nebo interpretem. */
+function answerItem(s: KrillionState, p: Prompt, teamId: string, playerId: string, msg: { animeId?: number; text?: string; force?: boolean }): boolean {
+  if (msg.force) {
+    const r = s.rejects?.[teamId]?.find((x) => x.animeId === Number(msg.animeId));
+    if (!r) return false;
+    s.answers[teamId] = { by: playerId, label: r.label, animeId: r.animeId, contested: true };
+    return true;
+  }
+  const label = String(msg.text ?? "").trim().slice(0, 100);
+  if (!label) return false;
+  const rule = p.rule!;
+  const hit = matchItem(items(rule), label);
+  if (hit) {
+    s.answers[teamId] = { by: playerId, label: hit.label, animeId: hit.id };
+    return true;
+  }
+  if (rule.t === "char" || rule.t === "letter") {
+    // Postavu známe, ale sem nepatří: rovnou říct proč, stejně jako u anime.
+    const q = normalize(label);
+    for (const a of dataset.anime) {
+      const c = a.characters.find((x) => normalize(x.name) === q || normalize(x.full) === q);
+      if (!c) continue;
+      reject(s, teamId, { by: playerId, label: c.name, animeId: c.id, reason: rule.t === "char" ? `${c.full} je z ${a.title}.` : `${c.name} nezačíná na ${rule.v}.` });
+      return true;
+    }
+  }
+  s.answers[teamId] = { by: playerId, label, animeId: null };
   return true;
 }
 
@@ -383,6 +527,7 @@ export function krillionAllAnswered(s: KrillionState, activeTeamIds: string[]): 
 
 function baseStatus(s: KrillionState, a: Answer): "valid" | "invalid" | "pending" {
   if (a.animeId === null || a.contested) return "pending";
+  if (a.tier !== undefined) return "valid";
   return s.prompts[s.index].valid.includes(a.animeId) ? "valid" : "invalid";
 }
 
@@ -394,12 +539,22 @@ function isValid(s: KrillionState, teamId: string): boolean {
   return baseStatus(s, a) === "valid";
 }
 
+/** Vzácnost anime mimo naši databázi: kam by se popularitou zařadilo mezi platné. */
+function tierByPopularity(p: Prompt, popularity: number): number {
+  return tierAt(p.valid.filter((id) => (getAnime(id)?.popularity ?? 0) > popularity).length, p.valid.length);
+}
+
 /** Vzácnost odpovědi 0–4 podle toho, jak populární je mezi platnými anime pro tohle zadání. */
 function rarity(s: KrillionState, a: Answer): number {
   const valid = s.prompts[s.index].valid;
+  if (a.tier !== undefined) return a.tier;
   if (a.animeId === null || !valid.includes(a.animeId)) return 3; // mimo databázi / uznané masterem = hlubina
-  if (a.animeId === valid[valid.length - 1]) return 4; // ta jediná "jedna z krillionu"
-  const p = valid.indexOf(a.animeId) / Math.max(1, valid.length - 1);
+  return tierAt(valid.indexOf(a.animeId), valid.length);
+}
+
+function tierAt(pos: number, of: number): number {
+  if (pos >= of - 1) return 4; // ta jediná "jedna z krillionu"
+  const p = pos / Math.max(1, of - 1);
   if (p < 0.2) return 0;
   if (p < 0.45) return 1;
   if (p < 0.7) return 2;
@@ -507,6 +662,7 @@ export function krillionView(s: KrillionState, opts: { myTeamId: string | null; 
     index: s.index,
     total: s.prompts.length,
     prompt: p.text,
+    answer: answerKind(p.rule),
     durationMs: s.durationMs,
     deadline: s.deadline,
     remainingMs: s.remainingMs,
@@ -520,8 +676,8 @@ export function krillionView(s: KrillionState, opts: { myTeamId: string | null; 
     reveal: revealed
       ? {
           results,
-          krillion: getAnime(p.valid[p.valid.length - 1])?.title ?? null,
-          common: p.valid.slice(0, 3).map((id) => getAnime(id)?.title ?? "?"),
+          krillion: p.valid.length ? labelOf(p, p.valid[p.valid.length - 1]) : null,
+          common: p.valid.slice(0, 3).map((id) => labelOf(p, id)),
           validCount: p.valid.length,
         }
       : null,

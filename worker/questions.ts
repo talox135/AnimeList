@@ -1,6 +1,6 @@
 // Generátor otázek z našich dat. Obtížnost 0 = nejznámější anime, 1 = skoro nikdo.
-import type { Anime } from "../shared/anime";
-import { dataset, isSameFranchise } from "./data";
+import type { Anime, AnimeCharacter } from "../shared/anime";
+import { byPopularity, dataset, isSameFranchise, used as markUsed, wasUsed } from "./data";
 import { SOURCES, shortStudio } from "./games/krillion";
 import { shuffle } from "./games/partykit";
 
@@ -12,11 +12,11 @@ export interface Question {
   note: string;
 }
 
-const byPop = [...dataset.anime].sort((a, b) => b.popularity - a.popularity);
 const rnd = <T,>(a: readonly T[]): T => a[Math.floor(Math.random() * a.length)];
 
 /** Anime kolem dané obtížnosti (0–1). */
 function around(level: number): Anime {
+  const byPop = byPopularity();
   const n = byPop.length;
   const mid = level * (n - 1);
   const spread = 12 + n * 0.08;
@@ -27,8 +27,13 @@ function around(level: number): Anime {
 
 /** Další anime podobně známá, každé z jiné série. */
 function others(a: Anime, n: number, ok: (b: Anime) => boolean = () => true): Anime[] {
+  const byPop = byPopularity();
   const at = byPop.indexOf(a);
-  const near = [...byPop].sort((x, y) => Math.abs(byPop.indexOf(x) - at) - Math.abs(byPop.indexOf(y) - at)).filter((b) => ok(b) && !isSameFranchise(a, b));
+  const near = byPop
+    .map((b, i) => [b, Math.abs(i - at)] as const)
+    .sort((x, y) => x[1] - y[1])
+    .map((x) => x[0])
+    .filter((b) => ok(b) && !isSameFranchise(a, b));
   const out: Anime[] = [];
   for (const b of shuffle(near.slice(0, 40)).concat(near.slice(40))) {
     if (out.length >= n) break;
@@ -46,17 +51,26 @@ const make = (cat: string, text: string, right: string, wrong: string[], note = 
 
 const chars = (a: Anime) => a.characters.filter((c) => c.role !== "BACKGROUND").sort((x, y) => y.favourites - x.favourites);
 
+// „Yuki“ je v datech pětkrát. V otázce, odkud postava je, má krátké jméno jen ta nejznámější.
+const owner = new Map<string, AnimeCharacter>();
+for (const a of dataset.anime)
+  for (const c of a.characters) {
+    const o = owner.get(c.name);
+    if (!o || o.favourites < c.favourites) owner.set(c.name, c);
+  }
+const clearName = (c: AnimeCharacter) => (owner.get(c.name)?.id === c.id ? c.name : c.full);
+
 export const CATEGORIES: Record<string, (level: number) => Question | null> = {
   Characters: (lv) => {
     const a = around(lv);
     const list = chars(a);
     const c = list[Math.min(list.length - 1, Math.floor(Math.random() * (1 + lv * 6)))];
-    return c ? make("Characters", `Which anime is ${c.name} from?`, a.title, others(a, 3).map((b) => b.title)) : null;
+    return c ? make("Characters", `Which anime is ${clearName(c)} from?`, a.title, others(a, 3).map((b) => b.title)) : null;
   },
   Cast: (lv) => {
     const a = around(lv);
     const c = chars(a)[0];
-    return c ? make("Cast", `Who is a character in ${a.title}?`, c.name, others(a, 3).map((b) => chars(b)[0]?.name ?? "")) : null;
+    return c ? make("Cast", `Who is a character in ${a.title}?`, clearName(c), others(a, 3).map((b) => (chars(b)[0] ? clearName(chars(b)[0]) : ""))) : null;
   },
   Openings: (lv) => {
     const a = around(lv);
@@ -104,8 +118,10 @@ export function question(level: number, used: string[], cat?: string): Question 
   const names = Object.keys(CATEGORIES);
   for (let i = 0; i < 200; i++) {
     const q = CATEGORIES[cat ?? rnd(names)](Math.max(0, Math.min(1, level + (i > 40 ? (Math.random() - 0.5) * (i / 100) : 0))));
-    if (q && !used.includes(q.text + q.options[q.correct])) {
-      used.push(q.text + q.options[q.correct]);
+    const key = q ? q.text + q.options[q.correct] : "";
+    if (q && !used.includes(key) && (i > 60 || !wasUsed(`q:${key}`))) {
+      used.push(key);
+      markUsed(`q:${key}`);
       return q;
     }
   }

@@ -34,43 +34,41 @@ export function onAudioUnlock(f: () => void) {
   return () => void listeners.delete(f);
 }
 
+let want = false; // ukázka má zrovna hrát, takže ji odemčení nesmí zastavit
+let tapped = false; // zkouška už běží
+
 /** Zavolat z klepnutí (gesta). Odemkne přehrávání zvuku na celý zbytek večera. */
 export function unlockAudio() {
-  if (unlocked) return;
+  if (unlocked || tapped) return;
   const m = media();
-  const hadRealSrc = m.src && !m.src.startsWith("data:");
-  if (hadRealSrc) {
-    // Už je nachystaná ukázka: rovnou ji zkusíme pustit a hned zastavit.
-    m.play()
-      .then(() => {
-        m.pause();
-        unlocked = true;
-        listeners.forEach((f) => f());
-      })
-      .catch(() => {});
-    return;
-  }
-  m.src = SILENT;
+  if (!m.src) m.src = SILENT;
+  tapped = true;
   m.play()
     .then(() => {
-      m.pause();
+      if (!want) m.pause();
       unlocked = true;
       listeners.forEach((f) => f());
     })
-    .catch(() => {});
+    .catch(() => {})
+    .finally(() => (tapped = false));
 }
 
 if (typeof document !== "undefined") {
+  // Na dotyku se za klepnutí počítá až zvednutí prstu, proto nestačí jen pointerdown.
+  const events = ["pointerdown", "pointerup", "click", "keydown"];
   const onGesture = () => {
-    unlockAudio();
-    if (unlocked) {
-      document.removeEventListener("pointerdown", onGesture, true);
-      document.removeEventListener("keydown", onGesture, true);
-    }
+    if (unlocked) events.forEach((e) => document.removeEventListener(e, onGesture, true));
+    else unlockAudio();
   };
-  document.addEventListener("pointerdown", onGesture, true);
-  document.addEventListener("keydown", onGesture, true);
+  events.forEach((e) => document.addEventListener(e, onGesture, true));
 }
+
+/** Ztlumení ukázek jen na tomhle zařízení (třeba když vedle hraje druhý mobil). */
+export function setSongMuted(v: boolean) {
+  media().muted = v;
+  listeners.forEach((f) => f());
+}
+export const isSongMuted = () => !!el?.muted;
 
 function canPlayOgg(m: HTMLMediaElement) {
   return !!(m.canPlayType('audio/ogg; codecs="opus"') || m.canPlayType('audio/ogg; codecs="vorbis"'));
@@ -153,10 +151,11 @@ export function useOpeningAudio(g: OpeningView | null, paused: boolean, now: () 
 
   const play = () => {
     const m = media();
+    want = true;
     m.play()
       .then(() => setStatus((st) => ({ ...st, blocked: false })))
       .catch((e: unknown) => {
-        if (e instanceof DOMException && e.name === "NotAllowedError") setStatus((st) => ({ ...st, blocked: true }));
+        if (want && e instanceof DOMException && e.name === "NotAllowedError") setStatus((st) => ({ ...st, blocked: true }));
       });
   };
 
@@ -165,10 +164,12 @@ export function useOpeningAudio(g: OpeningView | null, paused: boolean, now: () 
     if (!audio) return;
     const m = media();
     if (paused || stage === "final") {
+      want = false;
       m.pause();
       return;
     }
     if (stage === "ready") {
+      want = false;
       m.pause();
       if (m.readyState >= 1) m.currentTime = offsetRef.current;
       return;
@@ -196,7 +197,10 @@ export function useOpeningAudio(g: OpeningView | null, paused: boolean, now: () 
 
   // Když tohle zařízení přestane pouštět zvuk (konec hry, jiné nastavení), ztišit.
   useEffect(() => {
-    if (!audio) media().pause();
+    if (!audio) {
+      want = false;
+      media().pause();
+    }
   }, [audio]);
 
   return { ...status, retry: play };

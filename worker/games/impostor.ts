@@ -2,7 +2,7 @@
 // jedno slovo, pak se hádáte a tajně hlasujete, kdo blafuje.
 import type { Anime, AnimeCharacter } from "../../shared/anime";
 import { DEFAULT_IMPOSTOR, type ImpostorSettings, type ImpostorView, type SecretCard } from "../../shared/protocol";
-import { dataset, isSameFranchise } from "../data";
+import { dataset, freshAnime, isSameFranchise, pool as inPlay, used as markUsed } from "../data";
 import { clampInt, give, shuffle, type ActMsg, type ActResult, type PartyBase, type PartyCtx, type PartyViewCtx } from "./partykit";
 
 const SECRET_MS = 40_000;
@@ -23,7 +23,6 @@ export interface ImpostorState extends PartyBase {
   players: string[];
   subject: "anime" | "character";
   impostors: string[];
-  recent: string[]; // kdo byl impostorem naposledy, ať se to střídá
   used: number[];
   topic: Topic;
   twin: SecretCard | null;
@@ -63,7 +62,6 @@ export function startImpostor(settings: ImpostorSettings, active: string[], list
     players: active,
     subject: "anime",
     impostors: [],
-    recent: [],
     used: [],
     topic: { title: "", sub: null, image: null, hint: "", options: [] },
     twin: null,
@@ -90,8 +88,8 @@ export function startImpostor(settings: ImpostorSettings, active: string[], list
 function pool(s: ImpostorState): Anime[] {
   const at = new Set(s.players.map((p) => s.lists[p]).filter(Boolean) as string[]);
   const known = (a: Anime) => (at.size >= 2 ? a.seenBy.filter((x) => at.has(x)).length / at.size : a.seenBy.length / Math.max(1, dataset.people.length));
-  const good = dataset.anime.filter((a) => a.popularity > 250_000 && known(a) >= 0.5);
-  return good.length >= 12 ? good : dataset.anime.filter((a) => a.popularity > 250_000);
+  const good = inPlay().filter((a) => a.popularity > 250_000 && known(a) >= 0.5);
+  return good.length >= 12 ? good : inPlay().filter((a) => a.popularity > 250_000);
 }
 
 const mainChar = (a: Anime): AnimeCharacter | undefined =>
@@ -111,9 +109,10 @@ function begin(s: ImpostorState, ctx: PartyCtx) {
   if (ctx.active.length >= 3) s.players = [...ctx.active];
   const n = s.players.length;
   s.subject = s.settings.subject === "mix" ? (Math.random() < 0.5 ? "anime" : "character") : s.settings.subject;
-  const all = shuffle(pool(s)).filter((a) => s.subject === "anime" || mainChar(a));
+  const all = freshAnime(pool(s)).filter((a) => s.subject === "anime" || mainChar(a));
   const a = all.find((x) => !s.used.includes(x.id)) ?? all[0];
   s.used.push(a.id);
+  markUsed(a.id);
   const similar = all.filter((b) => !isSameFranchise(a, b)).sort((x, y) => overlap(a, y) - overlap(a, x));
   const label = (x: Anime) => card(x, s.subject).title;
   // Nápověda je jen vodítko: žánr, aby impostor nebyl úplně ztracený.
@@ -125,14 +124,12 @@ function begin(s: ImpostorState, ctx: PartyCtx) {
   };
   s.twin = s.settings.mode === "twin" && similar.length ? card(similar[Math.floor(Math.random() * Math.min(3, similar.length))], s.subject) : null;
   const count = n >= 7 ? 2 : 1;
-  const fresh = shuffle(s.players.filter((p) => !s.recent.includes(p)));
-  const rest = shuffle(s.players.filter((p) => s.recent.includes(p)));
-  // Většinou někdo nový, ale občas i ten samý, ať se na to nedá spoléhat.
-  s.impostors = (Math.random() < 0.8 ? [...fresh, ...rest] : shuffle(s.players)).slice(0, count);
-  s.recent = [...s.impostors];
+  // Čistá náhoda v každém kole, bez paměti. Jakékoli střídání se dá ve třech prokouknout.
+  s.impostors = shuffle(s.players).slice(0, count);
   s.order = shuffle(s.players);
-  // Impostor bez karty nemá začínat, to by byla jistá smrt.
-  if (s.settings.mode === "blank" && s.impostors.includes(s.order[0])) {
+  // Začínat bez karty je těžké, takže to impostora potká jen občas. Nikdy to ale nesmí být
+  // vyloučené, jinak by první na řadě byl jistě čistý.
+  if (s.settings.mode === "blank" && s.impostors.includes(s.order[0]) && Math.random() < 0.5) {
     const i = s.order.findIndex((p) => !s.impostors.includes(p));
     [s.order[0], s.order[i]] = [s.order[i], s.order[0]];
   }
