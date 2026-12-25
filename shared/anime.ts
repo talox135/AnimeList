@@ -56,6 +56,7 @@ export interface Anime {
   characters: AnimeCharacter[];
   themes: AnimeTheme[];
   seasons?: { id: number; title: string }[]; // další řady, ze kterých jsou i openingy
+  pics?: { cover: string | null; banner: string | null }[]; // obrázky dalších řad a filmů, ať se v hrách střídají
   seenBy: string[]; // kdo z party to viděl (podle data/lists)
 }
 

@@ -174,15 +174,18 @@ query ($ids: [Int]) {
     media(id_in: $ids, type: ANIME) {
       id
       title { romaji english }
-      relations { edges { relationType node { id type format status title { romaji english } } } }
+      relations { edges { relationType node { id type format status popularity title { romaji english } coverImage { large } bannerImage } } }
     }
   }
 }`;
+// Odkud brát další obrázky (plakáty a scény filmů, speciálů a dalších řad).
+const PICS = new Set(["SEQUEL", "PREQUEL", "SIDE_STORY", "ALTERNATIVE", "PARENT", "SUMMARY"]);
 const SERIES = new Set(["TV", "TV_SHORT", "ONA"]);
+const realImage = (u) => (u && !/\/default\.(jpg|png)$/i.test(u) ? u : null);
 const firstWord = (t) => normalize(t ?? "").split(" ")[0];
 
-/** Mapa anime z listu -> jeho další řady [{ id, title }]. Řady, které mají v listech vlastní řádek, vynechá. */
-async function fetchSeasons(ids) {
+/** Mapa anime z listu -> jeho další řady [{ id, title }] a do `pics` obrázky ze stejné série. Řady, které mají v listech vlastní řádek, vynechá. */
+async function fetchSeasons(ids, pics) {
   const mine = new Set(ids);
   const owner = new Map(ids.map((id) => [id, id]));
   const names = new Map(); // anime z listu -> první slova názvů, ať k Narutovi nespadne Boruto
@@ -196,6 +199,11 @@ async function fetchSeasons(ids) {
         const root = owner.get(m.id);
         if (root === m.id) names.set(root, new Set([firstWord(m.title.romaji), firstWord(m.title.english)].filter(Boolean)));
         for (const { relationType, node: x } of m.relations?.edges ?? []) {
+          if (PICS.has(relationType) && x.type === "ANIME" && !mine.has(x.id) && (x.popularity ?? 0) > 5000) {
+            const same = [x.title.romaji, x.title.english].some((t) => t && names.get(root)?.has(firstWord(t)));
+            const list = pics.get(root) ?? pics.set(root, new Map()).get(root);
+            if (same && !list.has(x.id)) list.set(x.id, { cover: realImage(x.coverImage?.large), banner: x.bannerImage ?? null });
+          }
           if (relationType !== "SEQUEL" || x.type !== "ANIME" || mine.has(x.id) || owner.has(x.id) || x.status === "NOT_YET_RELEASED") continue;
           const same = [x.title.romaji, x.title.english].some((t) => t && names.get(root)?.has(firstWord(t)));
           if (!same) continue;
@@ -452,12 +460,16 @@ async function main() {
 
   // 4) Openingy a endingy (po dávkách; když AnimeThemes nejede, pokračujeme bez nich)
   let seasons = new Map();
+  const pics = new Map(); // id -> Map(id řady -> { cover, banner })
   try {
-    seasons = await fetchSeasons(ids);
+    seasons = await fetchSeasons(ids, pics);
   } catch (e) {
     log(`  ⚠️ další řady se nepodařilo zjistit (${e.message}), nechávám ty z minula`);
     const old = await readJson(OUT, { anime: [] });
-    for (const a of old.anime) seasons.set(a.id, a.seasons ?? []);
+    for (const a of old.anime) {
+      seasons.set(a.id, a.seasons ?? []);
+      pics.set(a.id, new Map((a.pics ?? []).map((x, i) => [i, x])));
+    }
   }
   const themeIds = [...ids, ...[...seasons.values()].flat().map((x) => x.id)];
   const missing = themeIds.filter((id) => FORCE_THEMES || !Array.isArray(themeCache[id]));
@@ -498,7 +510,7 @@ async function main() {
   // 5) Výstup
   const anime = ids
     .filter((id) => details.has(id))
-    .map((id) => ({ ...details.get(id), themes: allThemes(id), seasons: seasons.get(id) ?? [], seenBy: [...seen.get(id)].sort() }))
+    .map((id) => ({ ...details.get(id), themes: allThemes(id), seasons: seasons.get(id) ?? [], pics: [...(pics.get(id)?.values() ?? [])].filter((x) => x.cover || x.banner).slice(0, 12), seenBy: [...seen.get(id)].sort() }))
     .sort((a, b) => b.seenBy.length - a.seenBy.length || b.popularity - a.popularity);
 
   await writeJson(OUT, { generatedAt: new Date().toISOString(), people, anime }, false);
