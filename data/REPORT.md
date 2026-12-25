@@ -1,6 +1,6 @@
 # Report párování anime listů
 
-Vygenerováno: 2026-12-24T13:08:55.587Z
+Vygenerováno: 2026-12-25T10:36:21.856Z
 
 Lidé: BULLYPRIME, Kubax, Mikey, Pajda, talox · Anime celkem: **176** · s openingy/endingy: **171**
 
