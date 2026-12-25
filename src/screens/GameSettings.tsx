@@ -792,13 +792,13 @@ function WhoAmISettingsForm({ conn }: { conn: RoomConn }) {
 }
 
 function QuizSettingsForm({ conn }: { conn: RoomConn }) {
-  const [count, setCount] = useState(5);
+  const [count, setCount] = useState(10);
   const [seconds, setSeconds] = useState(20);
   return (
     <div className="settings">
       <label className="row">
         Počet otázek: <b>{count}</b>
-        <input type="range" min={3} max={10} value={count} onChange={(e) => setCount(Number(e.target.value))} />
+        <input type="range" min={3} max={30} value={count} onChange={(e) => setCount(Number(e.target.value))} />
       </label>
       <div className="setting">
         Čas na otázku

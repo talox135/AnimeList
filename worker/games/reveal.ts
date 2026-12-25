@@ -76,8 +76,14 @@ const hasRealImage = (url: string | null | undefined) => !!url && !/\/default\.(
 function pickCharacter(a: Anime) {
   const withImg = a.characters.filter((c) => hasRealImage(c.image));
   const main = withImg.filter((c) => c.role === "MAIN");
-  const pool = (main.length ? main : withImg).sort((x, y) => y.favourites - x.favourites).slice(0, 3);
+  const pool = (main.length ? main : withImg).sort((x, y) => y.favourites - x.favourites).slice(0, 5);
   return fresh(pool, (c) => `c${c.id}`)[0] ?? null;
+}
+
+/** Plakát nebo scéna: vlastní, nebo z další řady či filmu. Přednost má obrázek, který ještě nebyl. */
+function pickImage(a: Anime, kind: "cover" | "banner"): string | null {
+  const urls = [...new Set([a[kind], ...(a.pics ?? []).map((p) => p[kind])])].filter((u): u is string => hasRealImage(u));
+  return fresh(urls, (u) => `u:${u}`)[0] ?? null;
 }
 
 export function startReveal(settings: RevealSettings, teamIds: string[], now: number): RevealState | { error: string } {
@@ -92,13 +98,16 @@ export function startReveal(settings: RevealSettings, teamIds: string[], now: nu
     let source: Round["source"] = settings.source === "mix" ? (["cover", "character", "scene"] as const)[i % 3] : settings.source;
     const ch = source === "character" ? pickCharacter(a) : null;
     if (source === "character" && !ch) source = "cover";
-    if (source === "scene" && !a.banner) source = "cover";
-    const url = source === "character" ? ch!.image : source === "scene" ? a.banner : a.cover;
+    let url = source === "character" ? ch!.image : source === "scene" ? pickImage(a, "banner") : null;
+    if (!url) {
+      source = "cover";
+      url = pickImage(a, "cover");
+    }
     if (!hasRealImage(url)) continue;
     const effect = settings.effect === "mix" ? EFFECTS[i % EFFECTS.length] : settings.effect;
     rounds.push({ animeId: a.id, source, effect, url: url!, character: ch?.name ?? null, seed: Math.floor(Math.random() * 1e9) });
     used.push(a);
-    markUsed(a.id, ...(source === "character" && ch ? [`c${ch.id}`] : []));
+    markUsed(a.id, `u:${url}`, ...(source === "character" && ch ? [`c${ch.id}`] : []));
   }
   if (!rounds.length) return { error: "Pro zvolenou obtížnost nemáme obrázky." };
   if (settings.effect === "mix") {

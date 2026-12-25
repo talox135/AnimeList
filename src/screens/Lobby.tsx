@@ -370,6 +370,12 @@ function Evening({ conn }: { conn: RoomConn }) {
         ♻️ Vynulovat body
       </button>
       <button
+        className="btn wide ghost"
+        onClick={() => confirm("Zapomenout, co už bylo? Otázky, témata a obrázky z minula se pak můžou zase objevit.") && conn.send({ t: "forget" })}
+      >
+        🧠 Zapomenout, co už bylo
+      </button>
+      <button
         className="btn wide danger"
         onClick={() =>
           confirm("Opravdu ukončit večer? Všem se ukáže konečné pořadí a místnost se smaže.") && conn.send({ t: "endRoom" })

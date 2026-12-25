@@ -68,6 +68,7 @@ export function useRoom(code: string, hello: HelloInfo | null): RoomConn {
     const asScreen = helloRef.current?.asScreen ?? false;
     let stopped = false;
     let attempt = 0;
+    let recalled = false;
     let retryTimer: number | undefined;
     let pingTimer: number | undefined;
     let pongTimer: number | undefined;
@@ -121,6 +122,18 @@ export function useRoom(code: string, hello: HelloInfo | null): RoomConn {
           case "welcome":
             attempt = 0;
             store.setToken(code, msg.token, asScreen);
+            // Jednou za připojení stránky: co už jsem někdy viděl, ať to hry nechají na konec.
+            if (!asScreen && !recalled) {
+              recalled = true;
+              const k = store.memory();
+              if (k.length) ws.send(JSON.stringify({ t: "memory", k } satisfies ClientMsg));
+            }
+            break;
+          case "seen":
+            store.remember(msg.k);
+            break;
+          case "forget":
+            store.forget();
             break;
           case "state":
             attempt = 0;

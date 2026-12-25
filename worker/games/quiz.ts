@@ -1,26 +1,12 @@
-// Zkušební kvíz se 4 možnostmi (Kahoot styl). Je to zároveň jádro,
-// na kterém později pojede třeba "Poznej opening" ve 4-možnostovém režimu.
+// Rychlý kvíz se 4 možnostmi (Kahoot styl). Otázky skládá worker/questions.ts z našich dat.
 import type { QuizSettings, QuizStage, QuizView } from "../../shared/protocol";
+import { question } from "../questions";
 
 interface Question {
   prompt: string;
   options: string[];
   correct: number;
 }
-
-// Pár testovacích otázek. Pravá odpověď je vždy první, server je při startu zamíchá.
-const SAMPLE: { prompt: string; options: [string, string, string, string] }[] = [
-  { prompt: "Who is the captain of the Straw Hats?", options: ["Monkey D. Luffy", "Roronoa Zoro", "Portgas D. Ace", "Trafalgar Law"] },
-  { prompt: "Which studio animated Jujutsu Kaisen?", options: ["MAPPA", "ufotable", "Wit Studio", "Bones"] },
-  { prompt: "What is the name of the demon sealed inside Naruto?", options: ["Kurama", "Shukaku", "Gyuki", "Matatabi"] },
-  { prompt: "How many Dragon Balls do you need to summon Shenron?", options: ["7", "5", "9", "12"] },
-  { prompt: "Which shinigami dropped the Death Note Light found?", options: ["Ryuk", "Rem", "Sidoh", "Gelus"] },
-  { prompt: "Who created Attack on Titan?", options: ["Hajime Isayama", "Eiichiro Oda", "Masashi Kishimoto", "Tite Kubo"] },
-  { prompt: "Who is the main character of Demon Slayer?", options: ["Tanjiro Kamado", "Zenitsu Agatsuma", "Inosuke Hashibira", "Giyu Tomioka"] },
-  { prompt: "What color is Satoru Gojo's hair?", options: ["White", "Black", "Blue", "Pink"] },
-  { prompt: "What is the dog in Cowboy Bebop called?", options: ["Ein", "Ichi", "Akamaru", "Pakkun"] },
-  { prompt: "What power does Anya have in SPY x FAMILY?", options: ["Mind reading", "Seeing the future", "Teleportation", "Immortality"] },
-];
 
 export interface QuizState {
   kind: "quiz";
@@ -35,24 +21,15 @@ export interface QuizState {
   gameScores: Record<string, number>;
 }
 
-function shuffled<T>(arr: T[]): T[] {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
 export function startQuiz(settings: QuizSettings, now: number): QuizState {
-  const count = Math.max(1, Math.min(SAMPLE.length, Math.round(settings.count)));
+  const count = Math.max(1, Math.min(30, Math.round(settings.count)));
   const seconds = Math.max(5, Math.min(120, Math.round(settings.seconds)));
-  const questions = shuffled(SAMPLE)
-    .slice(0, count)
-    .map((q) => {
-      const order = shuffled([0, 1, 2, 3]);
-      return { prompt: q.prompt, options: order.map((i) => q.options[i]), correct: order.indexOf(0) };
-    });
+  const asked: string[] = [];
+  // Začíná se u nejznámějších anime a postupně přituhuje.
+  const questions = Array.from({ length: count }, (_, i) => {
+    const q = question(0.02 + 0.45 * (i / Math.max(1, count - 1)), asked);
+    return { prompt: q.text, options: q.options, correct: q.correct };
+  });
   const durationMs = seconds * 1000;
   return {
     kind: "quiz",

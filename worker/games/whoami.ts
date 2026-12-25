@@ -104,7 +104,7 @@ function pickCharacter(s: WhoAmIState, guesserLists: string[], avoidAnime: numbe
         const chars = candidates(a, s.settings.roles).filter((c) => !s.usedChars.includes(c.id));
         if (!chars.length) continue;
         // Oblíbenější postavy mají větší šanci (jsou známější).
-        const top = [...chars].sort((x, y) => y.favourites - x.favourites).slice(0, 3);
+        const top = [...chars].sort((x, y) => y.favourites - x.favourites).slice(0, 4);
         const c = fresh(top, (x) => `c${x.id}`)[0];
         s.usedChars.push(c.id);
         s.usedAnime.push(a.id);

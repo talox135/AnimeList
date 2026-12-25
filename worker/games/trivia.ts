@@ -2,6 +2,7 @@
 import type { TriviaView } from "../../shared/protocol";
 import { QUOTES, TRUTHS } from "../content";
 import { byPopularity, pool, take } from "../data";
+import { truths } from "../questions";
 import { advance, clampInt, core, give, here, setStage, shuffle, viewBase, type Core, type PartyCtx, type PartyModule } from "./partykit";
 
 type Kind = TriviaView["kind"];
@@ -29,7 +30,8 @@ function build(kind: Kind, n: number): Q[] {
         return { text: a, sub: "Jak ta hláška končí?", image: null, options, correct: options.indexOf(right), note: from };
       });
   if (kind === "truth")
-    return take(TRUTHS, n, (q) => `t:${q[0]}`)
+    // Napůl ručně psaná tvrzení, napůl dopočítaná z dat.
+    return shuffle([...take(TRUTHS, Math.ceil(n / 2), (q) => `t:${q[0]}`), ...truths(Math.floor(n / 2))])
       .map(([t, ok, note]) => ({ text: t, sub: null, image: null, options: ["Pravda", "Lež"], correct: ok ? 0 : 1, note }));
   const by = Math.random() < 0.5;
   const ranked = { pop: byPopularity(), score: pool().sort((a, b) => (b.score ?? 0) - (a.score ?? 0)) };

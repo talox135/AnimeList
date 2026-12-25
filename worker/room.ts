@@ -29,7 +29,7 @@ import { cleanRevealSettings, startReveal } from "./games/reveal";
 import { isParty, isPartyKind, partyAct, partyNext, partyOnDeadline, partyPresence, partyShift, partySkip, partyStart, type PartyCtx } from "./games/party";
 import { ink } from "./games/draw";
 import { takeTape } from "./games/voices";
-import { DEFAULT_OFF, dataset, enter, getAnime, type Seen } from "./data";
+import { DEFAULT_OFF, dataset, drain, enter, getAnime, recall, type Seen } from "./data";
 import {
   gameAccept,
   gameAddTime,
@@ -56,6 +56,8 @@ import {
 const TITLE_MS = 2800;
 /** Kolik anime musí zůstat ve hře, aby hry měly z čeho brát. */
 const MIN_POOL = 40;
+/** Kolik věcí si místnost (a každý telefon) pamatuje, aby se neopakovaly. */
+const MEMORY_MAX = 4000;
 
 export interface Env {
   ROOM: DurableObjectNamespace<Room>;
@@ -91,7 +93,6 @@ interface RoomState {
   game: GameState | null;
   emptySince: number | null;
   off?: number[]; // anime vyřazená masterem (chybí = výchozí super niche)
-  seen?: Seen; // co už dnes bylo, ať se obrázky neopakují napříč hrami
 }
 
 interface Attachment {
@@ -118,6 +119,7 @@ function cleanAvatar(raw: unknown): string {
 
 export class Room extends DurableObject<Env> {
   private state: RoomState | null = null;
+  private seen: Seen = {}; // co parta už viděla (ve vlastním řádku, ať se neukládá s každou změnou)
   private lastReact = new Map<string, number>();
 
   constructor(ctx: DurableObjectState, env: Env) {
@@ -136,11 +138,14 @@ export class Room extends DurableObject<Env> {
 
   private load(): RoomState | null {
     const rows = this.ctx.storage.sql.exec<{ v: string }>("SELECT v FROM kv WHERE k = 'state'").toArray();
+    const seen = this.ctx.storage.sql.exec<{ v: string }>("SELECT v FROM kv WHERE k = 'seen'").toArray()[0]?.v;
+    if (seen) this.seen = JSON.parse(seen);
     return rows.length ? (JSON.parse(rows[0].v) as RoomState) : null;
   }
 
   private save() {
     if (!this.state) return;
+    this.remember();
     this.ensureTable();
     this.ctx.storage.sql.exec(
       "INSERT INTO kv (k, v) VALUES ('state', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v",
@@ -158,9 +163,29 @@ export class Room extends DurableObject<Env> {
   private enter() {
     const s = this.state;
     if (!s) return;
-    const all = Object.entries((s.seen ??= {}));
-    if (all.length > 1500) s.seen = Object.fromEntries(all.sort((a, b) => b[1] - a[1]).slice(0, 1000));
-    enter(s.off ?? DEFAULT_OFF, s.seen);
+    enter(s.off ?? DEFAULT_OFF, this.seen);
+  }
+
+  /** Co hry právě ukázaly, si zapamatuje místnost i telefony hráčů. Díky nim to ví i příští místnost. */
+  private remember() {
+    const k = drain();
+    if (!k.length) return;
+    this.saveSeen();
+    for (const w of this.openSockets()) {
+      const a = w.deserializeAttachment() as Attachment | null;
+      if (a?.playerId && this.state?.players[a.playerId]?.role === "player") this.sendTo(w, { t: "seen", k });
+    }
+  }
+
+  private saveSeen() {
+    const all = Object.entries(this.seen);
+    if (all.length > MEMORY_MAX + 500) {
+      const counter = this.seen["#"] ?? 0;
+      this.seen = Object.fromEntries(all.sort((a, b) => b[1] - a[1]).slice(0, MEMORY_MAX));
+      this.seen["#"] = counter;
+    }
+    this.ensureTable();
+    this.ctx.storage.sql.exec("INSERT INTO kv (k, v) VALUES ('seen', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", JSON.stringify(this.seen));
   }
 
   private get cleanupMs() {
@@ -230,7 +255,7 @@ export class Room extends DurableObject<Env> {
 
   async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer) {
     // Velká smí být jen nahrávka z Pozpátku.
-    if (typeof raw !== "string" || raw.length > (raw.startsWith('{"t":"tape"') ? TAPE_MAX + 100 : 4096)) return;
+    if (typeof raw !== "string" || raw.length > (raw.startsWith('{"t":"tape"') ? TAPE_MAX + 100 : raw.startsWith('{"t":"memory"') ? 60_000 : 4096)) return;
     let msg: ClientMsg;
     try {
       msg = JSON.parse(raw);
@@ -724,6 +749,20 @@ export class Room extends DurableObject<Env> {
         const g = s.game;
         if (g?.kind !== "opening" || !openingLoaded(g, player.id, Number(msg.index))) return;
         break;
+      }
+      case "memory": {
+        // Co si telefon pamatuje z minula. Sčítá se od všech, takže nevadí, že někdo minule chyběl.
+        if (!Array.isArray(msg.k)) return;
+        recall(this.seen, msg.k.filter((x): x is string => typeof x === "string" && /^[a-z0-9]{1,8}$/.test(x)).slice(-MEMORY_MAX));
+        this.saveSeen();
+        return;
+      }
+      case "forget": {
+        if (!masterOnly()) return;
+        this.seen = {};
+        this.saveSeen();
+        for (const w of this.openSockets()) this.sendTo(w, { t: "forget" });
+        return;
       }
       case "game.audio": {
         if (!masterOnly() || s.game?.kind !== "opening") return;

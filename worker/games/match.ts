@@ -1,7 +1,9 @@
 // Shoda a škála: hry o tom, jak dobře se navzájem znáte.
 import type { SameView, ScaleView } from "../../shared/protocol";
 import { normalize, similarity } from "../../shared/text";
-import { SAME_TOPICS, SCALES } from "../content";
+import { SCALES } from "../content";
+import { fresh, take, used } from "../data";
+import { sameTopics } from "../decks";
 import { advance, clampInt, cleanText, core, give, here, onTurn, oneOf, setStage, shuffle, viewBase, type Core, type PartyCtx, type PartyModule } from "./partykit";
 
 // ---------- Řekni to samé / hlavně ne stejně ----------
@@ -24,7 +26,7 @@ export function startSame(o: Record<string, unknown>, active: string[], now: num
     kind: "same",
     seconds: clampInt(o.seconds, 10, 60, 25),
     setting: oneOf(o.mode, ["same", "different", "mix"] as const, "mix"),
-    topics: shuffle(SAME_TOPICS),
+    topics: take(sameTopics(), clampInt(o.rounds, 3, 15, 8), (t) => `s:${t}`),
     answers: {},
     groups: null,
   };
@@ -112,7 +114,7 @@ export function startScale(o: Record<string, unknown>, active: string[], now: nu
     ...core(shuffle(active), active.length * clampInt(o.turns, 1, 3, 1)),
     kind: "scale",
     seconds: clampInt(o.seconds, 15, 120, 45),
-    scales: shuffle(SCALES),
+    scales: fresh(SCALES, (x) => `l:${x[0]}`),
     speaker: "",
     target: 5,
     clue: null,
@@ -127,6 +129,7 @@ function beginScale(s: ScaleState, ctx: PartyCtx) {
   s.target = 1 + Math.floor(Math.random() * 10);
   s.clue = null;
   s.guesses = {};
+  used(`l:${s.scales[s.index % s.scales.length][0]}`);
   setStage(s, "clue", 60_000, ctx.now);
 }
 

@@ -32,6 +32,7 @@ let popular: Anime[] | null = null;
 export function enter(excluded: number[], memory: Seen) {
   hidden = new Set(excluded);
   seen = memory;
+  journal = [];
   popular = null;
 }
 
@@ -46,29 +47,59 @@ export function byPopularity(): Anime[] {
 }
 
 type Key = string | number;
-/** Zamíchá, ale dopředu dá to, co dnes ještě nebylo, a pak to, co bylo nejdávněji. */
+/** Klíč do paměti: krátký otisk, ať je malá a není z ní na první pohled vidět, co přijde. */
+export function mark(key: Key): string {
+  let h = 0x811c9dc5;
+  for (const ch of String(key)) h = Math.imul(h ^ ch.codePointAt(0)!, 0x01000193) >>> 0;
+  return h.toString(36);
+}
+
+let journal: string[] = []; // co přibylo od posledního enter(), místnost to pošle telefonům
+export function drain(): string[] {
+  const out = journal;
+  journal = [];
+  return out;
+}
+
+const when = (key: Key) => seen[mark(key)] ?? 0;
+
+/** Zamíchá, ale dopředu dá to, co parta ještě neviděla, a pak to, co viděla nejdávněji. */
 export function fresh<T>(list: readonly T[], key: (x: T) => Key): T[] {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
-  return a.sort((x, y) => (seen[key(x)] ?? 0) - (seen[key(y)] ?? 0));
+  const at = new Map(a.map((x) => [x, when(key(x))]));
+  return a.sort((x, y) => at.get(x)! - at.get(y)!);
 }
 export const freshAnime = (list: readonly Anime[]) => fresh(list, (a) => a.id);
 
-/** Tohle už dnes bylo (anime podle id, ostatní pod textovým klíčem). */
+/** Tohle už parta viděla (anime podle id, ostatní pod textovým klíčem). */
 export function used(...keys: Key[]) {
   seen["#"] = (seen["#"] ?? 0) + 1;
-  for (const k of keys) seen[k] = seen["#"];
+  for (const k of keys) {
+    const m = mark(k);
+    seen[m] = seen["#"];
+    journal.push(m);
+  }
 }
+
+/** Co si telefon pamatuje z dřívějška (od nejstaršího). Řadí se před všechno z téhle místnosti. */
+export function recall(memory: Seen, keys: string[]) {
+  keys.forEach((k, i) => {
+    const old = Math.round(((i + 1) / keys.length) * 9000) / 10_000; // vždycky pod 1, tedy starší než dnešek
+    if ((memory[k] ?? 0) < old) memory[k] = old;
+  });
+}
+
 /** Vybere n nejčerstvějších a rovnou je označí jako použité. */
 export function take<T>(list: readonly T[], n: number, key: (x: T) => Key): T[] {
   const out = fresh(list, key).slice(0, n);
   used(...out.map(key));
   return out;
 }
-export const wasUsed = (key: Key) => !!seen[key];
+export const wasUsed = (key: Key) => when(key) > 0;
 
 const byId = new Map<number, Anime>(dataset.anime.map((a) => [a.id, a]));
 

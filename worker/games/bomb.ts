@@ -1,6 +1,7 @@
 // Bomba: řekni nahlas něco k tématu a podej bombu dál. Nikdo neví, kdy bouchne.
 import type { BombView } from "../../shared/protocol";
-import { TOPICS } from "../content";
+import { fresh, used } from "../data";
+import { topics } from "../decks";
 import { clampInt, core, give, here, setStage, shuffle, viewBase, type Core, type PartyCtx, type PartyModule } from "./partykit";
 
 export interface BombState extends Core {
@@ -22,7 +23,7 @@ export function start(o: Record<string, unknown>, active: string[], now: number)
   const s: BombState = {
     ...core(shuffle(active), 99),
     kind: "bomb",
-    topics: shuffle(TOPICS),
+    topics: fresh(topics(), (t) => `w:${t}`),
     holder: null,
     lives: Object.fromEntries(active.map((p) => [p, n])),
     passes: 0,
@@ -39,6 +40,7 @@ function light(s: BombState, holder: string, now: number) {
   s.passes = 0;
   s.blame = [];
   s.lastPasser = null;
+  used(`w:${s.topics[s.index % s.topics.length]}`);
   // Doutnák je tajný, klientům se čas neposílá.
   setStage(s, "play", 18_000 + Math.floor(Math.random() * 32_000), now);
 }

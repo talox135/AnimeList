@@ -897,6 +897,8 @@ export type ClientMsg =
   | { t: "teams.rename"; teamId: string; name: string }
   | { t: "game.start"; settings: GameStartSettings }
   | { t: "game.answer"; choice?: number; animeId?: number; text?: string; facts?: AnimeFacts; found?: LookupHit[] | null; down?: boolean }
+  | { t: "memory"; k: string[] } // otisky toho, co telefon už někdy viděl (od nejstaršího)
+  | { t: "forget" }
   | { t: "game.loaded"; index: number }
   | { t: "game.audio"; mode: "host" | "all" }
   | { t: "pool"; off: number[] | null }
@@ -925,6 +927,8 @@ export type ClientMsg =
 // ---------- Zprávy server -> klient ----------
 
 export type ServerMsg =
+  | { t: "seen"; k: string[] } // tohle si zapamatuj, ať se to příště neopakuje
+  | { t: "forget" }
   | { t: "welcome"; token: string; playerId: string }
   | { t: "state"; view: RoomView }
   | { t: "error"; code: string; message: string; fatal?: boolean }

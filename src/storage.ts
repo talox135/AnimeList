@@ -24,7 +24,16 @@ function safeDel(key: string) {
 
 const tokKey = (code: string, screen: boolean) => `as:${screen ? "tv" : "tok"}:${code}`;
 
+const MEMORY_MAX = 4000;
+
 export const store = {
+  /** Otisky otázek, témat a obrázků, které tenhle telefon už viděl (od nejstaršího). */
+  memory: (): string[] => (safeGet("as:seen") ?? "").split(" ").filter(Boolean),
+  remember: (k: string[]) => {
+    const add = new Set(k);
+    safeSet("as:seen", [...store.memory().filter((x) => !add.has(x)), ...add].slice(-MEMORY_MAX).join(" "));
+  },
+  forget: () => safeDel("as:seen"),
   /** Anime vyřazená masterem (null = výchozí výběr). */
   pool: (): number[] | null => {
     try {

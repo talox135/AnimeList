@@ -177,7 +177,7 @@ export function startContact(o: Record<string, unknown>, active: string[], now: 
     ...core(shuffle(active), clampInt(o.rounds, 1, 8, Math.min(4, active.length))),
     kind: "contact",
     minutes: clampInt(o.minutes, 2, 8, 4),
-    deck: shuffle(CONTACT_WORDS),
+    deck: fresh(CONTACT_WORDS, (w) => `x:${w}`),
     thinker: "",
     word: "",
     shown: 1,
@@ -191,6 +191,7 @@ export function startContact(o: Record<string, unknown>, active: string[], now: 
 function beginContact(s: ContactState, ctx: PartyCtx) {
   s.thinker = onTurn(s, s.index, ctx);
   s.word = s.deck[s.index % s.deck.length];
+  used(`x:${s.word}`);
   s.shown = 1;
   s.clue = null;
   s.log = [];

@@ -5,7 +5,8 @@
 //  deaf:     má sluchátka se šumem a z pusy předčítače odezírá rychlé otázky
 //  five:     má pár vteřin na pět věcí k tématu
 import type { StageView } from "../../shared/protocol";
-import { DEAF, TABOO, THINGS, TOPICS } from "../content";
+import { DEAF, TABOO, THINGS } from "../content";
+import { topics } from "../decks";
 import { byPopularity, fresh, used } from "../data";
 import { advance, clampInt, core, give, onTurn, setStage, shuffle, viewBase, type Core, type PartyCtx, type PartyModule } from "./partykit";
 
@@ -37,15 +38,16 @@ const unseen = (cards: Card[]) => fresh(cards, (c) => `w:${c.word}`);
 function deck(kind: Kind): Card[] {
   if (kind === "taboo") return unseen(TABOO.map(([w, bad]) => card(w, null, bad)));
   if (kind === "deaf") return unseen(DEAF.map(([q, a]) => card(q, null, [], a)));
-  if (kind === "five") return unseen(TOPICS.map((t) => card(t)));
-  const known = byPopularity().slice(0, 60);
+  if (kind === "five") return unseen(topics().map((t) => card(t)));
+  const known = byPopularity().slice(0, 90);
   const titles = known.filter((a) => a.title.length <= 26).map((a) => card(a.title, "anime"));
-  if (kind === "password") return unseen([...unseen(titles).slice(0, 25), ...THINGS.map(([t]) => card(t))]);
-  const people = known.slice(0, 45).flatMap((a) =>
+  if (kind === "password") return unseen([...unseen(titles).slice(0, 40), ...THINGS.map(([t]) => card(t))]);
+  // Hlavní postavy známých anime, k tomu vedlejší, které má spousta lidí ráda.
+  const people = known.slice(0, 75).flatMap((a, i) =>
     a.characters
-      .filter((c) => c.role === "MAIN")
+      .filter((c) => c.role === "MAIN" || c.favourites > 4000)
       .sort((x, y) => y.favourites - x.favourites)
-      .slice(0, 2)
+      .slice(0, i < 40 ? 5 : 2)
       .map((c) => card(c.name, a.title)),
   );
   return unseen(people);

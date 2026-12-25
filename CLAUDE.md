@@ -22,3 +22,6 @@
 - Krillion hodnotí jen hra, master do toho nemluví. Co není v databázi, dohledá telefon hráče (`lookup` ve view, odpověď přes `found`), jinak se odpověď odmítne. Nepřidávat zadání, která se nedají ověřit.
 - Hudba openingů: `src/songs.ts` stáhne ukázku celou předem, telefon pošle `game.loaded` a server (`openingSettle`) spustí kolo, až ji mají všichni (nejdýl po 15 s). Hraje se přesně od `startAt`.
 - Pozpátku: `PHRASES` = hláška a pět podobně znějících možností.
+- Opakování: každý náhodný výběr obsahu jde přes `fresh()` / `take()` a to, co se ukázalo, přes `used()` (`worker/data.ts`). Nikdy holé `shuffle(SEZNAM)`. Paměť (`Room.seen`, otisky klíčů) se posílá telefonům (`seen`), ty ji mají v localStorage a při připojení ji pošlou nové místnosti (`memory`). Hlídá to sekce 25 v simulaci.
+- Témata pro Bombu, Pět věcí a Dvě duše skládá `worker/decks.ts` (ručně psaná + z dat). Otázky a tvrzení z dat jsou ve `worker/questions.ts`: kategorie = pole druhů otázek, nový druh stačí připsat.
+- `pics` u anime = plakáty a scény z dalších řad a filmů, odhalovačka je střídá.

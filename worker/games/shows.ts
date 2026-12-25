@@ -1,5 +1,6 @@
 // Televizní soutěže s otázkami z našich dat: Milionář, Riskuj a Máte padáka.
 import type { JeopardyView, TowerView, WeakestView } from "../../shared/protocol";
+import { take } from "../data";
 import { CATEGORIES, question, type Question } from "../questions";
 import { advance, clampInt, core, give, here, setStage, shuffle, viewBase, type Core, type PartyCtx, type PartyModule } from "./partykit";
 
@@ -175,7 +176,7 @@ const VALUES = [100, 200, 300, 400];
 
 export function startJeopardy(o: Record<string, unknown>, active: string[], now: number): JeopardyState | { error: string } {
   if (active.length < 2) return { error: "Na Riskuj musíte být aspoň 2." };
-  const cats = shuffle(Object.keys(CATEGORIES)).slice(0, clampInt(o.cats, 3, 5, 4));
+  const cats = take(Object.keys(CATEGORIES), clampInt(o.cats, 3, 5, 4), (c) => `g:${c}`);
   const s: JeopardyState = {
     ...core([...active], cats.length * VALUES.length),
     kind: "jeopardy",

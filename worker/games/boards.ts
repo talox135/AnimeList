@@ -44,11 +44,13 @@ function survey(used: string[]): { text: string; board: Slot[] } {
     for (const a of pop) if (ok(a) && !out.some((b) => isSameFranchise(a, b))) out.push(a);
     return out.map((a) => ({ label: a.title, names: dataset.anime.filter((b) => isSameFranchise(a, b)).flatMap(aliasesOf), weight: a.popularity }));
   };
+  // Zadání jdou od těch, která parta ještě neměla. Postavy i anime se střídají zhruba napůl.
+  const people = fresh(pop.slice(0, 60), (a) => `f:Most popular characters from ${a.title}`);
   for (let i = 0; i < 80; i++) {
     let text = "";
     let rows: { label: string; names: string[]; weight: number }[] = [];
     if (Math.random() < 0.55) {
-      const a = pop[Math.floor(Math.random() * 32)];
+      const a = people[i % people.length];
       text = `Most popular characters from ${a.title}`;
       rows = [...a.characters]
         .sort((x, y) => y.favourites - x.favourites)
@@ -60,11 +62,12 @@ function survey(used: string[]): { text: string; board: Slot[] } {
         text = `Most popular anime by ${shortStudio(st)}`;
         rows = animeRows((a) => a.studios.includes(st));
       } else if (kind === 1) {
-        const g = shuffle(GENRES)[0];
+        const g = fresh(GENRES, (x) => `f:Most popular ${x} anime`)[i % GENRES.length];
         text = `Most popular ${g} anime`;
         rows = animeRows((a) => a.genres.includes(g));
       } else {
-        const t = shuffle(["School", "Swordplay", "Demons", "Isekai", "Vampire", "Robots", "Revenge", "Magic", "Assassins", "Super Power", "Kuudere", "Tsundere"])[0];
+        const all = Object.keys(TAGS);
+        const t = fresh(all, (x) => `f:Most popular anime ${TAGS[x]}`)[i % all.length];
         text = `Most popular anime ${TAGS[t]}`;
         rows = animeRows((a) => a.tags.includes(t));
       }
@@ -219,10 +222,10 @@ export function startWheel(o: Record<string, unknown>, active: string[], now: nu
   if (active.length < 2) return { error: "Na Kolo štěstí musíte být aspoň 2." };
   const pop = byPopularity().slice(0, 80);
   const titles = pop.filter((a) => a.title.length >= 7 && a.title.length <= 34).map((a) => ({ text: a.title, alts: titlesOf(a), hint: "Anime title" }));
-  const people = pop.slice(0, 50).flatMap((a) =>
+  const people = pop.slice(0, 70).flatMap((a) =>
     [...a.characters]
       .sort((x, y) => y.favourites - x.favourites)
-      .slice(0, 2)
+      .slice(0, 4)
       .filter((c) => c.name.length >= 6)
       .map((c) => ({ text: c.name, alts: namesOf(c), hint: `Character from ${a.title}` })),
   );
@@ -237,6 +240,7 @@ export function startWheel(o: Record<string, unknown>, active: string[], now: nu
     money: Object.fromEntries(active.map((p) => [p, 0])),
     said: null,
   };
+  markUsed(`p:${puzzleOf(s).text}`);
   setStage(s, "spin", 30_000, now);
   return s;
 }
@@ -319,6 +323,7 @@ export const wheel: PartyModule<WheelState> = {
     if (s.stage !== "reveal" || !advance(s, ctx, 2)) return;
     s.used = [];
     s.at = s.index;
+    markUsed(`p:${puzzleOf(s).text}`);
     s.spin = null;
     s.money = Object.fromEntries(s.players.map((p) => [p, 0]));
     s.said = null;

@@ -251,14 +251,14 @@ export const GAMES: GameMeta[] = [
   },
   {
     id: "quiz",
-    name: "Zkušební kvíz",
+    name: "Rychlý kvíz",
     jp: "問答",
     color: "#8f8bff",
-    desc: "Pár anime otázek se 4 možnostmi. Na rozjezd a otestování.",
+    desc: "Anime otázky se 4 možnostmi: postavy, openingy, studia, emoji i vaše listy.",
     how: ["Přečti otázku", "Klepni na odpověď", "Rychlost dělá body"],
     group: "show",
     min: 1,
-    time: "2 min",
+    time: "5 min",
   },
 ];
 

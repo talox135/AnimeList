@@ -23,7 +23,7 @@ export interface DrawState extends Core {
 }
 
 function words(used: string[]): Word[] {
-  const known = byPopularity().slice(0, 70);
+  const known = byPopularity().slice(0, 95);
   const things = THINGS.map(([text, ...alts]) => ({ text, alts }));
   const titles = known.filter((a) => a.title.length <= 30).map((a) => ({ text: a.title, alts: aliasesOf(a) }));
   const people = known.slice(0, 40).flatMap((a) =>

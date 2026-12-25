@@ -2,7 +2,7 @@
 // jedno slovo, pak se hádáte a tajně hlasujete, kdo blafuje.
 import type { Anime, AnimeCharacter } from "../../shared/anime";
 import { DEFAULT_IMPOSTOR, type ImpostorSettings, type ImpostorView, type SecretCard } from "../../shared/protocol";
-import { dataset, freshAnime, isSameFranchise, pool as inPlay, used as markUsed } from "../data";
+import { dataset, fresh, freshAnime, isSameFranchise, pool as inPlay, used as markUsed } from "../data";
 import { clampInt, give, shuffle, type ActMsg, type ActResult, type PartyBase, type PartyCtx, type PartyViewCtx } from "./partykit";
 
 const SECRET_MS = 40_000;
@@ -89,11 +89,15 @@ function pool(s: ImpostorState): Anime[] {
   const at = new Set(s.players.map((p) => s.lists[p]).filter(Boolean) as string[]);
   const known = (a: Anime) => (at.size >= 2 ? a.seenBy.filter((x) => at.has(x)).length / at.size : a.seenBy.length / Math.max(1, dataset.people.length));
   const good = inPlay().filter((a) => a.popularity > 250_000 && known(a) >= 0.5);
-  return good.length >= 12 ? good : inPlay().filter((a) => a.popularity > 250_000);
+  // Málo anime by znamenalo pořád ty samé obrázky, tak se radši vezmou i ta hodně slavná.
+  const famous = inPlay().filter((a) => a.popularity > 250_000);
+  return good.length >= 45 ? good : [...new Set([...good, ...famous])];
 }
 
-const mainChar = (a: Anime): AnimeCharacter | undefined =>
-  a.characters.filter((c) => c.image && !c.image.includes("default")).sort((x, y) => Number(y.role === "MAIN") - Number(x.role === "MAIN") || y.favourites - x.favourites)[0];
+/** Jedna z nejznámějších postav, přednostně ta, která ještě nebyla. */
+const mainChar = (a: Anime): AnimeCharacter | undefined => fresh(topChars(a).slice(0, 3).filter((c, i, l) => !i || c.favourites > l[0].favourites * 0.25), (c) => `c${c.id}`)[0];
+const topChars = (a: Anime): AnimeCharacter[] =>
+  a.characters.filter((c) => c.image && !c.image.includes("default")).sort((x, y) => Number(y.role === "MAIN") - Number(x.role === "MAIN") || y.favourites - x.favourites);
 
 const card = (a: Anime, subject: "anime" | "character"): SecretCard => {
   if (subject === "character") {

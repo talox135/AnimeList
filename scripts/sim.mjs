@@ -597,7 +597,7 @@ async function main() {
   vp.send({ t: "game.answer", text: "nesmysl" });
   await sleep(300);
   check(!vp.view.game.mine.tries.length, "během odpočtu se netipuje");
-  await vm.waitFor((v) => v.game.stage === "question", "začátek odkrývání", 6000);
+  await vm.waitFor((v) => v.game.stage === "question", "začátek odkrývání", 9000);
   for (const t of ["aaa", "bbb", "ccc", "ddd"]) vp.send({ t: "game.answer", text: t });
   await vp.waitFor((v) => v.game.mine.triesLeft === 0, "3 pokusy");
   check(vp.view.game.mine.tries.length === 3, "jen 3 pokusy");
@@ -793,8 +793,9 @@ async function main() {
     r.end = async () => {
       // Master hru doklikne až do konce, nic se nesmí zaseknout.
       for (let i = 0; i < 200 && r.g().stage !== "final"; i++) {
+        const was = r.boss.view;
         r.boss.send({ t: r.g().stage === "reveal" ? "game.next" : "game.reveal" });
-        await sleep(25);
+        for (let w = 0; w < 20 && r.boss.view === was; w++) await sleep(15);
       }
       check(r.g().stage === "final", `${title}: dojde do konce`);
       r.boss.send({ t: "game.next" });
@@ -1347,6 +1348,54 @@ async function main() {
     }
     check(kinds.size >= 3 && Object.values(did).every(Boolean), `zadání nejen na anime: ${[...kinds].join(", ")}`);
     for (const p of all) p.close();
+  }
+
+  console.log("25) Opakování: paměť přes místnosti");
+  {
+    // Projde celou hru a vrátí všechno, co se ukázalo.
+    const playAll = async (boss, kind, party, pick, extra = {}) => {
+      const out = [];
+      boss.send({ t: "game.start", settings: { game: kind, party, ...extra } });
+      await boss.waitFor((v) => v.game?.kind === kind, `start ${kind}`);
+      for (let i = 0; i < 120 && boss.view.game.stage !== "final"; i++) {
+        const x = pick(boss.view.game);
+        if (x && out.at(-1) !== x) out.push(x);
+        const was = boss.view;
+        boss.send({ t: boss.view.game.stage === "reveal" ? "game.next" : "game.reveal" });
+        for (let w = 0; w < 20 && boss.view === was; w++) await sleep(15);
+      }
+      boss.send({ t: "game.stop" });
+      await boss.waitFor((v) => v.phase === "lobby", "lobby");
+      return out;
+    };
+    const dupes = (l) => l.length - new Set(l).size;
+    const evening = async (boss) => ({
+      hlášky: await playAll(boss, "quote", { rounds: 20 }, (g) => g.text),
+      tvrzení: await playAll(boss, "truth", { rounds: 20 }, (g) => g.text),
+      "dvě duše": await playAll(boss, "same", { rounds: 15 }, (g) => g.topic),
+      škála: await playAll(boss, "scale", { turns: 3 }, (g) => `${g.low}|${g.high}`),
+      bomba: await playAll(boss, "bomb", { lives: 3 }, (g) => g.topic),
+      kvíz: await playAll(boss, "quiz", {}, (g) => g.prompt + g.options.join(), { quiz: { count: 20, seconds: 20 } }),
+      obrázky: await playAll(boss, "reveal", {}, (g) => g.image ?? g.url ?? null, { reveal: { rounds: 10 } }),
+    });
+    const one = await party(["Mikey", "Kubax"]);
+    const a = await evening(one.boss);
+    const phone = one.all[1].msgs.filter((m) => m.t === "seen").flatMap((m) => m.k);
+    check(phone.length > 80, `telefon hráče si zapamatoval ${phone.length} věcí`);
+    for (const p of one.all) p.close();
+    // Nová místnost, jiný master. Pamatuje si to jen jeden z hráčů.
+    const two = await party(["Mikey", "Kubax"]);
+    two.all[2].send({ t: "memory", k: phone });
+    await sleep(100);
+    const b = await evening(two.boss);
+    for (const k of Object.keys(a)) check(a[k].length > 1 && dupes([...a[k], ...b[k]]) === 0, `${k}: ${a[k].length} + ${b[k].length} ve dvou místnostech, nic dvakrát`);
+    two.all[1].send({ t: "forget" });
+    await sleep(80);
+    check(!two.all[2].msgs.some((m) => m.t === "forget"), "zapomenout smí nechat jen master");
+    two.boss.send({ t: "forget" });
+    await sleep(80);
+    check(two.all.every((p) => p.msgs.some((m) => m.t === "forget")), "master může paměť smazat všem");
+    for (const p of two.all) p.close();
   }
 
   console.log(failures === 0 ? "\n🎉 Všechno prošlo" : `\n💥 ${failures} kontrol selhalo`);
