@@ -649,3 +649,41 @@ input::placeholder { color: var(--muted); opacity: .6; }
 /* Opening: čeká se, až budou mít hudbu všichni */
 .ready-load { min-height: 96px; display: grid; place-items: center; font-family: var(--display, inherit); font-size: 1.5rem; font-weight: 900; }
 .tv-ready .ready-load { min-height: 180px; font-size: 3rem; }
+
+/* Uhodni moment */
+.mo-pick { display: grid; gap: 8px; }
+.mo-opt { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 8px 14px 8px 8px; text-align: left; font: inherit; color: inherit; background: var(--panel); border: 3px solid var(--ink); border-radius: 14px; box-shadow: var(--hard); cursor: pointer; }
+.mo-opt:active { transform: translate(2px, 2px); box-shadow: none; }
+.mo-opt img, .mo-card img { width: 42px; height: 58px; object-fit: cover; border-radius: 6px; border: 2px solid var(--ink); flex: none; }
+.mo-opt b, .mo-card b { display: block; line-height: 1.25; overflow-wrap: anywhere; }
+.mo-opt small, .mo-card small { color: var(--muted); font-weight: 700; }
+.mo-own { display: grid; gap: 8px; }
+.mo-own summary, .mo-mine summary { cursor: pointer; font-weight: 800; padding: 10px 0; min-height: 44px; }
+.mo-own input { width: 100%; margin-bottom: 8px; }
+.mo-mine { background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 0 14px; }
+.mo-mine[open] { padding-bottom: 12px; }
+.mo-card { display: flex; align-items: center; gap: 12px; }
+.mo-ideas { display: flex; flex-wrap: wrap; gap: 8px; }
+.mo-ideas .pill { padding: 11px 14px; text-align: left; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.mo-trio { display: grid; grid-template-columns: 1fr 1fr .8fr; gap: 10px; }
+.mo-trio .btn { min-height: 72px; font: 400 1.2rem var(--display); }
+.mo-people { display: grid; gap: 8px; }
+.mo-row { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 8px 12px; text-align: left; font: inherit; color: inherit; background: var(--panel); border: 2px solid var(--line); border-radius: 12px; }
+.mo-row > .rr-points { align-self: center; }
+.mo-who { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; }
+.mo-who button { display: grid; justify-items: center; gap: 2px; min-width: 0; min-height: 72px; padding: 8px 6px; font: inherit; color: inherit; background: var(--panel); border: 2px solid var(--line); border-radius: 12px; cursor: pointer; }
+.mo-who i { font-style: normal; font-size: 1.7rem; line-height: 1.15; }
+.mo-who b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .88rem; }
+.mo-who .on { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+.mo-more { min-height: 32px; padding: 4px 8px; font: inherit; font-size: .8rem; font-weight: 700; color: var(--muted); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+.mo-row.on { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+.mo-row.gone { opacity: .75; border-style: dashed; }
+.mo-row > i { font-style: normal; font-size: 1.6rem; line-height: 1.2; }
+.mo-row > span { flex: 1; min-width: 0; }
+.mo-notes { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 4px; }
+.mo-notes em { font-style: normal; font-size: .8rem; font-weight: 700; padding: 1px 8px 2px; border-radius: 8px; border: 1px solid var(--line); }
+.mo-notes em.yes { border-color: #39d98a; } .mo-notes em.no { border-color: #ff8a80; }
+.tv .mo-people { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); width: 100%; }
+.tv .mo-row { padding: 6px 12px; }
+.mo-last { text-align: center; font-weight: 800; margin: 0; padding: 10px 14px; border-radius: 12px; border: 3px solid var(--ink); background: var(--ok); color: var(--ink); }
+.mo-last.miss { background: var(--panel-2); color: inherit; }

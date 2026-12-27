@@ -61,7 +61,7 @@ npm run sim
 
 ### Hry ze stavebnice
 
-Dalších 19 her (Na čele, Zakázaná slova, Jedno slovo, Kreslení, Kontakt, Na stejné vlně, Bomba, Pět věcí, Dvě duše, Hluchá pošta, Pozpátku, Dokonči hlášku, Pravda nebo lež, Žebříček, Anime milionář, Riskuj, Máte padáka, Souboj týmů, Kolo štěstí) stojí na společném základu:
+Dalších 20 her (Uhodni moment, Na čele, Zakázaná slova, Jedno slovo, Kreslení, Kontakt, Na stejné vlně, Bomba, Pět věcí, Dvě duše, Hluchá pošta, Pozpátku, Dokonči hlášku, Pravda nebo lež, Žebříček, Anime milionář, Riskuj, Máte padáka, Souboj týmů, Kolo štěstí) stojí na společném základu:
 
 - **Jazyk:** ovládání a pravidla jsou česky, herní obsah (hlášky, karty, témata, otázky, žánry) anglicky nebo v originále.
 - **Texty** (zakázaná slova, hlášky, témata, škály) jsou v `worker/content.ts`. Stačí připsat řádek.

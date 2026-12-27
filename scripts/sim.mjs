@@ -1161,6 +1161,74 @@ async function main() {
     await r.end();
   }
 
+  {
+    const r = await begin("moment", { laps: 3 }, 3, "Uhodni moment");
+    const g = r.g;
+    check(r.all.every((p) => p.view.game.options.length === 4 && new Set(p.view.game.options.map((o) => o.anime)).size === 4), "každý má svou nabídku čtyř momentů z různých anime");
+    const [a, b, c, d] = r.all;
+    A(a, "more");
+    A(b, "pick", 99999);
+    await sleep(80);
+    check(!b.view.game.my, "vybrat jde jen z nabídky");
+    // Dva mají omylem stejný moment, jeden vlastními slovy.
+    A(a, "own", "Bleach", "Ichigo learns to cook");
+    A(b, "own", "", "ichigo learns to cook");
+    A(c, "pick", c.view.game.options[0].i);
+    await sleep(80);
+    check(g().stage === "pick" && a.view.game.my.anime === "Bleach" && a.view.game.my.cover, "vlastní moment si najde anime i plakát");
+    A(d, "pick", d.view.game.options[1].i);
+    await r.until((x) => x.stage === "ask", "začíná se ptát");
+    const secrets = Object.fromEntries(r.all.map((p) => [p.view.me.id, p.view.game.my.text]));
+    check(r.all.every((p) => Object.keys(p.view.game.cards).length === 0 && Object.entries(secrets).every(([id, t]) => id === p.view.me.id || t.toLowerCase() === secrets[p.view.me.id].toLowerCase() || !JSON.stringify(p.view.game).includes(t))), "cizí momenty nikdo nevidí");
+    const turn = () => by(r.all, g().turn);
+    const rest = () => r.all.filter((p) => g().alive.includes(p.view.me.id) && p !== turn());
+    // Otázka: odpovídají všichni kromě toho, kdo se ptá.
+    rest().forEach((p) => A(p, "ask", undefined, "Nejsem na řadě"));
+    await sleep(60);
+    check(g().stage === "ask", "ptá se jen ten, kdo je na řadě");
+    A(turn(), "ask", undefined, turn().view.game.ideas[0]);
+    await r.until((x) => x.stage === "answer", "odpovídá se");
+    rest().forEach((p, i) => A(p, "answer", undefined, ["yes", "no", "dunno"][i]));
+    await r.until((x) => x.stage === "guess", "tipuje se");
+    check(Object.keys(g().notes).length === 3, "odpovědi zůstávají zapsané");
+    // Tip: jen název anime nestačí, jasnou trefu pozná hra, spornou potvrdí hráč.
+    let t = turn();
+    const them = () => rest().find((p) => p === c || p === d) ?? rest()[0];
+    A(t, "guess", them().view.me.id, "Naruto");
+    await sleep(60);
+    check(t.msgs.at(-1).t === "error" && g().stage === "guess", "název anime nestačí");
+    const v = them();
+    A(t, "guess", v.view.me.id, "something completely different");
+    await r.until((x) => x.stage === "judge", "rozhoduje hráč");
+    A(t, "judge", undefined, "yes");
+    await sleep(60);
+    check(g().stage === "judge", "tip si nikdo neuzná sám");
+    A(v, "judge", undefined, "no");
+    await r.until((x) => x.stage === "ask" && x.turn !== t.view.me.id, "další na řadě");
+    check(!g().last.ok && g().alive.length === 4, "vedle: nikdo nevypadl");
+    // Dvojitá trefa: dva stejné momenty naráz. Tipuje někdo, kdo ho nemá.
+    for (let i = 0; i < 4 && (turn() === a || turn() === b); i++) {
+      const was = g().turn;
+      r.boss.send({ t: "game.reveal" });
+      await r.until((x) => x.turn !== was, "přeskočeno");
+    }
+    t = turn();
+    A(t, "guess", a.view.me.id, "Ichigo learns to cook");
+    await r.until((x) => x.alive.length === 2, "dva venku");
+    check(g().last.ids.length === 2 && g().stage === "guess" && g().turn === t.view.me.id, "stejný moment: jedním tipem vypadli dva a tipuje se dál");
+    check(Object.keys(a.view.game.cards).length === 4 && !t.view.game.cards[rest()[0].view.me.id], "kdo vypadl, vidí všechno, hráči ve hře ne");
+    const lastOne = rest()[0];
+    A(t, "guess", lastOne.view.me.id, lastOne.view.game.my.text);
+    await r.until((x) => x.stage === "reveal", "konec");
+    check(g().lastPoints[t.view.me.id] === 1500 && g().gameScores[t.view.me.id] === 1500, "tři trefy a přežití");
+    await r.end();
+  }
+  {
+    const r = await begin("moment", { laps: 2 }, 2, "Uhodni moment bez zásahu");
+    r.all[1].ws?.close?.();
+    await r.end();
+  }
+
   console.log("24) Zpětná vazba: jména, opakování, vyřazená anime, náhodný impostor, Krillion");
   const full = JSON.parse(readFileSync(new URL("../data/anime.json", import.meta.url), "utf8")).anime;
   {

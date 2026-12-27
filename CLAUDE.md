@@ -25,3 +25,4 @@
 - Opakování: každý náhodný výběr obsahu jde přes `fresh()` / `take()` a to, co se ukázalo, přes `used()` (`worker/data.ts`). Nikdy holé `shuffle(SEZNAM)`. Paměť (`Room.seen`, otisky klíčů) se posílá telefonům (`seen`), ty ji mají v localStorage a při připojení ji pošlou nové místnosti (`memory`). Hlídá to sekce 25 v simulaci.
 - Témata pro Bombu, Pět věcí a Dvě duše skládá `worker/decks.ts` (ručně psaná + z dat). Otázky a tvrzení z dat jsou ve `worker/questions.ts`: kategorie = pole druhů otázek, nový druh stačí připsat.
 - `pics` u anime = plakáty a scény z dalších řad a filmů, odhalovačka je střídá.
+- Uhodni moment: momenty jsou ve `worker/moments.ts` jako `[AniList id, text, klíče]`. Tip sedí, když obsahuje všechna slova některého klíče. `~` před klíčem = moc obecné, tip musí navíc jmenovat anime nebo postavu. Co hra nepozná, rozhodne majitel momentu.

@@ -14,7 +14,8 @@ export type PartyKind =
   | "quote" | "truth" | "rank"
   | "tower" | "jeopardy" | "weakest" | "feud" | "wheel"
   | "reverse"
-  | "contact";
+  | "contact"
+  | "moment";
 
 export interface PublicPlayer {
   id: string;
@@ -806,6 +807,30 @@ export interface ContactView extends PartyViewBase<"contact", "play" | "reveal" 
   log: { text: string; good: boolean }[];
 }
 
+export type MomentAnswer = "yes" | "no" | "dunno";
+export interface MomentCard {
+  text: string;
+  anime: string | null;
+  cover: string | null;
+}
+
+export interface MomentView extends PartyViewBase<"moment", "pick" | "ask" | "answer" | "guess" | "judge" | "reveal" | "final"> {
+  players: string[];
+  alive: string[];
+  my: MomentCard | null;
+  options: ({ i: number } & MomentCard)[] | null; // nabídka, dokud nemám vybráno
+  readyIds: string[]; // kdo už má vybráno
+  turn: string | null;
+  ideas: string[]; // návrhy otázek pro hráče na tahu
+  question: string | null;
+  answers: Record<string, MomentAnswer>;
+  notes: Record<string, { q: string; a: MomentAnswer }[]>; // co kdo dřív odpověděl
+  guess: { by: string; target: string; text: string } | null;
+  cards: Record<string, MomentCard>; // odhalené momenty (kdo vypadl, vidí všechny)
+  out: Record<string, { by: string }>;
+  last: { no: number; ok: boolean; by: string; ids: string[]; text: string } | null;
+}
+
 export type PartyView =
   | StageView
   | DrawView
@@ -819,7 +844,8 @@ export type PartyView =
   | FeudView
   | WheelView
   | ReverseView
-  | ContactView;
+  | ContactView
+  | MomentView;
 
 export const WHEEL = [100, 300, 0, 200, 500, 150, -1, 400, 100, 250, 800, 200, -1, 350, 150, 600]; // 0 = bankrot, -1 = další hráč
 

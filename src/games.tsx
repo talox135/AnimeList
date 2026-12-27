@@ -67,6 +67,13 @@ export const GAMES: GameMeta[] = [
     time: "10–15 min",
   },
   {
+    id: "moment", name: "Uhodni moment", jp: "名場面", color: "#5ad1ff", group: "spolu", min: 2, time: "10–20 min", auto: "spot", isNew: true,
+    desc: "Každý má tajně jeden slavný moment z anime. Ptejte se na ano a ne a vyřazujte se navzájem.",
+    how: ["Vyber si tajný moment", "Ptej se všech na ano a ne", "Uhodnutý vypadá, poslední vyhrává"],
+    settings: [{ k: "laps", label: "Kolikrát se nejvýš vystřídáte", opts: [[2, "2×"], [3, "3×"], [5, "5×"]], def: 3 }],
+    tip: "Momenty jsou spoilery. Vyberte si v lobby každý svůj anime list, pak dostanete hlavně to, co jste viděli.",
+  },
+  {
     id: "contact", name: "Kontakt", jp: "暗号", color: "#6fd3a8", group: "spolu", min: 3, time: "10–15 min", auto: "grid", isNew: true,
     desc: "Jeden střeží tajné slovo. Ostatní si napovídají tak, aby to on neprokoukl.",
     how: ["Vymysli slovo na daná písmena", "Naznač ho nahlas ostatním", "Kdo rozumí, zmáčkne Kontakt"],
@@ -309,6 +316,19 @@ const ART: Record<GameKind, ReactNode> = {
       </g>
       <circle cx="152" cy="36" r="17" fill="#cfefff" fillOpacity=".85" />
       <path d="M164 49l14 16" strokeWidth="9" />
+    </g>
+  ),
+  moment: (
+    <g {...S}>
+      <rect x="30" y="44" width="140" height="84" rx="8" fill="#1d1b3a" />
+      <path d="M30 44l8-26 136-12-4 26z" fill="#fff" />
+      <path d="M52 17l14 24M82 14l14 24M112 11l14 24M142 9l14 24" />
+      <rect x="42" y="58" width="116" height="58" rx="4" fill="#5ad1ff" />
+      <path d="M42 116l30-30 20 18 24-28 42 40z" fill="#4c6ef5" />
+      <circle cx="66" cy="74" r="8" fill="#ffcf3f" />
+      <text x="126" y="98" textAnchor="middle" fontSize="42" fill="#fff36b" fontFamily="var(--display)">
+        ?
+      </text>
     </g>
   ),
   contact: (

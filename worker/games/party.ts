@@ -13,6 +13,7 @@ import * as trivia from "./trivia";
 import * as shows from "./shows";
 import * as boards from "./boards";
 import * as voices from "./voices";
+import * as moment from "./moment";
 
 export type { PartyCtx } from "./partykit";
 
@@ -33,6 +34,7 @@ export type PartyState = PartyBase & { deadline: number | null; stage: string } 
     | boards.WheelState
     | voices.ReverseState
     | voices.ContactState
+    | moment.MomentState
   );
 
 type Opts = Record<string, unknown>;
@@ -62,6 +64,7 @@ const STARTERS: Partial<Record<GameKind, Starter>> = {
   wheel: boards.startWheel,
   reverse: voices.startReverse,
   contact: voices.startContact,
+  moment: moment.start,
 };
 
 const MODULES: Partial<Record<GameKind, unknown>> = {
@@ -87,6 +90,7 @@ const MODULES: Partial<Record<GameKind, unknown>> = {
   wheel: boards.wheel,
   reverse: voices.reverse,
   contact: voices.contact,
+  moment: moment.mod,
 };
 const mod = (g: PartyState) => MODULES[g.kind] as PartyModule<PartyState>;
 

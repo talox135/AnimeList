@@ -7,6 +7,7 @@ import type { RoomConn } from "../net";
 import { playerStandings } from "../screens/MechaScreen";
 import { Clock, type BodyProps } from "./kit";
 import { FeudBody, JeopardyBody, TowerBody, TriviaBody, WeakestBody, WheelBody } from "./shows";
+import { MomentBody } from "./moment";
 import { BombBody, ContactBody, DrawBody, ReverseBody, SameBody, ScaleBody, StageBody } from "./talk";
 
 const BODY: Record<PartyKind, unknown> = {
@@ -29,6 +30,7 @@ const BODY: Record<PartyKind, unknown> = {
   wheel: WheelBody,
   reverse: ReverseBody,
   contact: ContactBody,
+  moment: MomentBody,
 };
 
 export const isPartyView = (g: GameView | null): g is PartyView => !!g && Object.hasOwn(BODY, g.kind);
@@ -100,7 +102,7 @@ function TvFit({ cls, children }: { cls: string; children: ReactNode }) {
 
 function PartyBar({ g, conn }: { g: PartyView; conn: RoomConn }) {
   const live = g.stage !== "reveal" && g.stage !== "final";
-  const last = g.index + 1 >= g.total && g.kind !== "weakest" && g.kind !== "tower" && g.kind !== "bomb";
+  const last = g.kind === "moment" || (g.index + 1 >= g.total && g.kind !== "weakest" && g.kind !== "tower" && g.kind !== "bomb");
   return (
     <div className="master-bar">
       {live && (
