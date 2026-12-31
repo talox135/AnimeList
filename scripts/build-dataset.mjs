@@ -307,9 +307,34 @@ function cleanMedia(m) {
 const THEMES_ENDPOINTS = ["https://graphql.animethemes.moe/", "https://rs.animethemes.moe/graphql"];
 const THEMES_BATCH = 8;
 
-const THEMES_Q = `
+// AnimeThemes dotazy občas přejmenuje (v prosinci 2026 find… → filter…), takže se nejdřív zeptáme, jak se jmenuje teď.
+const SCHEMA_Q = `{ __schema { queryType { fields { name args { name type { kind name ofType { kind name ofType { name } } } } type { kind name ofType { kind name ofType { kind name ofType { name } } } } } } } }`;
+let themesField = null; // { name, arg, wrap }
+
+async function themesSchema(endpoint) {
+  const fallback = { name: "filterAnimeByExternalSite", arg: "id", wrap: null };
+  try {
+    const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json", "User-Agent": "anime-silvestr-party-quiz" }, body: JSON.stringify({ query: SCHEMA_Q }) });
+    const json = await res.json();
+    const f = json?.data?.__schema?.queryType?.fields?.find((x) => /AnimeByExternalSite$/.test(x.name));
+    if (!f) {
+      log(`  AnimeThemes schéma: ${JSON.stringify(json).slice(0, 300)}`);
+      return fallback;
+    }
+    log(`  AnimeThemes dotaz: ${JSON.stringify(f)}`);
+    const arg = f.args.find((a) => /id/i.test(a.name) && a.name !== "site")?.name ?? "id";
+    const list = JSON.stringify(f.type).includes('"LIST"');
+    return { name: f.name, arg, wrap: list ? null : "data" };
+  } catch (e) {
+    log(`  AnimeThemes schéma: ${e.message}`);
+    return fallback;
+  }
+}
+
+const themesQuery = ({ name, arg, wrap }) => `
 query ($ids: [Int!]) {
-  findAnimeByExternalSite(site: ANILIST, id: $ids) {
+  found: ${name}(site: ANILIST, ${arg}: $ids${wrap ? ", first: 100" : ""}) {
+    ${wrap ? `${wrap} {` : ""}
     slug
     resources { nodes { site externalId } }
     animethemes {
@@ -320,6 +345,7 @@ query ($ids: [Int!]) {
         videos { nodes { basename link resolution nc audio { link } } }
       }
     }
+    ${wrap ? "}" : ""}
   }
 }`;
 
@@ -331,7 +357,7 @@ async function themesGql(variables) {
         res = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json", "User-Agent": "anime-silvestr-party-quiz" },
-          body: JSON.stringify({ query: THEMES_Q, variables }),
+          body: JSON.stringify({ query: themesQuery((themesField ??= await themesSchema(endpoint))), variables }),
         });
       } catch (e) {
         log(`  AnimeThemes síťová chyba (${e.message})…`);
@@ -347,7 +373,7 @@ async function themesGql(variables) {
       const json = await res.json().catch(() => null);
       await sleep(THEMES_DELAY);
       if (json?.data) return json.data;
-      log(`  AnimeThemes chyba: ${JSON.stringify(json?.errors ?? json).slice(0, 200)}`);
+      log(`  AnimeThemes chyba: ${JSON.stringify(json?.errors ?? json).slice(0, 600)}`);
       break;
     }
   }
@@ -388,7 +414,7 @@ async function fetchThemesBatch(ids) {
   const data = await themesGql({ ids });
   if (!data) return null;
   const out = new Map(ids.map((id) => [id, []]));
-  for (const anime of data.findAnimeByExternalSite ?? []) {
+  for (const anime of (Array.isArray(data.found) ? data.found : data.found?.data) ?? []) {
     const themes = cleanThemes(anime);
     for (const r of anime.resources?.nodes ?? []) {
       if (r.site === "ANILIST" && out.has(r.externalId)) out.set(r.externalId, [...out.get(r.externalId), ...themes]);
