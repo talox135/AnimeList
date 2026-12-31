@@ -335,10 +335,14 @@ export function buildThemesQuery(schema) {
   const root = pick(schema.queryType.name, "found", /AnimeByExternalSite$/);
   const themes = pick(root.type, "animethemes", /^(anime)?themes$/i);
   const resources = pick(root.type, "resources", /resources/i);
+  const performers = (T) => {
+    const p = pick(T, "performances", /^(staff|performances|performers|artists)$/i);
+    return list(p, (P) => `${opt(P, "as")} ${opt(P, "role")} artist { name { main } }`);
+  };
   const theme = (T) => {
     const song = pick(T, "song", /^song$/i);
     const entries = pick(T, "animethemeentries", /entries$/i);
-    return `type sequence ${opt(T, "slug")} ${song.head} { title { romaji } performances { as artist { name { main } } } }
+    return `type sequence ${opt(T, "slug")} ${song.head} { title { romaji } ${performers(song.type)} }
       ${list(entries, (E) => `${opt(E, "version")} ${opt(E, "episodes")} ${opt(E, "spoiler")} ${opt(E, "nsfw")} ${list(pick(E, "videos", /videos$/i), (V) => `${opt(V, "basename")} link resolution ${opt(V, "nc")} audio { link }`)}`)}`;
   };
   return `query ($ids: [Int!]) { ${root.head}(site: ANILIST, id: $ids) { ${list(resources, () => "site externalId")} ${list(themes, theme)} } }`;
@@ -349,7 +353,7 @@ async function themesQuery(endpoint) {
   const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json", "User-Agent": "anime-silvestr-party-quiz" }, body: JSON.stringify({ query: SCHEMA_Q }) });
   const schema = (await res.json())?.data?.__schema;
   if (!schema) throw new Error("schéma nedostupné");
-  for (const t of schema.types) if (/^(Anime|Theme|Song|Video|Audio|Perf|Artist)\w*$/.test(t.name) && t.fields) log(`  schéma ${t.name}: ${t.fields.map((f) => `${f.name}:${baseType(f.type)}`).join(" ")}`);
+  for (const t of schema.types) if (/^(Anime|Theme|Entry|Song|SongStaff|Video|Audio)$/.test(t.name) && t.fields) log(`  schéma ${t.name}: ${t.fields.map((f) => `${f.name}:${baseType(f.type)}`).join(" ")}`);
   themesQ = buildThemesQuery(schema);
   log(`  dotaz: ${themesQ}`);
   return themesQ;
@@ -406,7 +410,8 @@ function cleanThemes(anime) {
         sequence: t.sequence ?? 1,
         slug: t.slug ?? `${t.type}${t.sequence ?? ""}`,
         song: t.song?.title?.romaji ?? null,
-        artists: (t.song?.performances ?? []).map((p) => p.as || p.artist?.name?.main).filter(Boolean),
+        // V „staff“ jsou i skladatelé a textaři, ty hra neukazuje.
+        artists: nodes(t.song?.performances).filter((p) => !/compos|lyric|arrang|produc|writ/i.test(p.role ?? "")).map((p) => p.as || p.artist?.name?.main).filter(Boolean),
         episodes: entry?.episodes ?? null,
         spoiler: !!entry?.spoiler,
         nsfw: !!entry?.nsfw,
@@ -422,6 +427,7 @@ async function fetchThemesBatch(ids) {
   const data = await themesGql({ ids });
   if (!data) return null;
   const out = new Map(ids.map((id) => [id, []]));
+  log(`  role: ${[...new Set(nodes(data.found).flatMap((a) => nodes(a.animethemes)).flatMap((t) => nodes(t.song?.performances)).map((p) => p.role))].join(", ")}`);
   for (const anime of nodes(data.found)) {
     const themes = cleanThemes(anime);
     for (const r of nodes(anime.resources)) {
