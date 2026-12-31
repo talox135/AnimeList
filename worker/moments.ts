@@ -435,6 +435,126 @@ export const MOMENTS: [number, string, string[]][] = [
   [100240, "Kaneki gets his memories back", ["memories", "remembers"]],
   // Summer Time Rendering
   [129201, "Ushio's shadow on the beach", ["~beach", "~shadow"]],
+  // JoJo's Bizarre Adventure
+  [14719, "\"It was me, Dio!\"", ["me dio", "dio erina", "dio kiss", "erina kiss"]],
+  [14719, "Dio puts on the Stone Mask", ["stone mask", "dio mask", "dio vampire"]],
+  [14719, "Zeppeli punches the frog", ["zeppeli frog","punches frog","~frog"]],
+  [14719, "Caesar's death", ["caesar death", "caesar dies", "caesar wamuu"]],
+  [14719, "Kars gets launched into space", ["kars", "~space"]],
+  [14719, "Jotaro vs. DIO in Cairo", ["jotaro dio", "za warudo", "road roller", "roadroller"]],
+  // Mob Psycho 100
+  [21507, "Mob vs. Teru at the school", ["teru"]],
+  [21507, "Reigen gets Mob's powers", ["reigen power", "reigen powers", "~run away"]],
+  [21507, "Reigen's press conference", ["press conference", "reigen conference", "reigen tv"]],
+  [21507, "Mob vs. Mogami", ["mogami"]],
+  [21507, "Mob's house burns down", ["mob house", "~fire"]],
+  [21507, "Mob confesses to Tsubomi", ["tsubomi", "mob confesses", "mob confession"]],
+  // Monster
+  [19, "Tenma operates on little Johan", ["tenma operates", "tenma operation", "tenma surgery", "johan surgery", "saves johan"]],
+  [19, "Johan points at his forehead", ["johan forehead", "johan points", "points forehead"]],
+  [19, "The library fire", ["library fire","johan library","~library"]],
+  [19, "Grimmer's death", ["grimmer"]],
+  [19, "Johan's empty hospital bed", ["empty bed", "johan bed", "~bed"]],
+  // The Apothecary Diaries
+  [161645, "Maomao tastes the poisoned soup", ["poison soup", "poisoned soup", "garden party", "maomao poison"]],
+  [161645, "Lady Fuyou dances on the wall", ["fuyou", "dance wall", "dances wall", "dancing wall"]],
+  [161645, "Jinshi buys Maomao back", ["jinshi buys", "buys maomao", "verdigris"]],
+  [161645, "Maomao saves Jinshi from the falling pillar", ["~pillar", "~beam", "saves jinshi"]],
+  [161645, "Maomao and the blue roses", ["blue rose", "blue roses"]],
+  [161645, "The \"frog\" behind the waterfall", ["~frog", "~waterfall"]],
+  // Howl's Moving Castle
+  [431, "Howl and Sophie walk on air", ["walk air", "walking air", "walk sky", "howl flying sophie"]],
+  [431, "Sophie turns into an old woman", ["sophie old", "old woman", "grandma", "witch curse"]],
+  [431, "Howl's slime tantrum over his hair", ["~slime", "howl hair", "tantrum"]],
+  [431, "Calcifer cooks breakfast", ["~breakfast", "~bacon", "calcifer eggs"]],
+  [431, "Young Howl catches the star", ["falling star", "shooting star", "catches star", "howl star"]],
+  // SAKAMOTO DAYS
+  [177709, "Sakamoto quits killing for Aoi", ["sakamoto quits", "sakamoto retires", "falls in love", "aoi promise"]],
+  [177709, "Shin reads Sakamoto's murderous thoughts", ["shin reads", "mind read", "reads mind", "shin thoughts"]],
+  [177709, "Sakamoto suddenly gets skinny", ["~skinny", "~slim", "~thin", "loses weight"]],
+  [177709, "Sakamoto vs. Boiled at the theme park", ["boiled", "theme park", "amusement park"]],
+  // BEASTARS
+  [107660, "Legoshi almost eats Haru", ["eats haru", "eat haru", "legoshi attacks haru", "legoshi haru night"]],
+  [107660, "Legoshi storms the lion gang to save Haru", ["shishigumi", "lion gang", "~lions", "saves haru", "save haru"]],
+  [107660, "Legoshi vs. Riz", ["riz", "legoshi bear"]],
+  [107660, "Legoshi eats Louis's leg", ["~leg", "broken foot"]],
+  [107660, "Louis dances on stage with a broken foot", ["louis stage", "louis play", "adler"]],
+  // Record of Ragnarok
+  [127399, "Thor vs. Lü Bu", ["thor", "lu bu"]],
+  [127399, "Adam dies standing against Zeus", ["adam zeus","adam dies","adam death"]],
+  [127399, "Kojiro Sasaki beats Poseidon", ["poseidon", "kojiro"]],
+  [127399, "Jack the Ripper vs. Heracles", ["jack ripper", "heracles", "hercules"]],
+  [127399, "Brunhilde calls for Ragnarok", ["brunhilde"]],
+  // Uzumaki
+  [111314, "Shuichi's father becomes a spiral", ["shuichi father", "shuichi dad", "father tub", "father spiral", "dad spiral"]],
+  [111314, "The boy turns into a snail", ["~snail"]],
+  [111314, "Kirie's hair comes alive", ["~hair"]],
+  [111314, "Azami's scar swallows her", ["azami", "~scar"]],
+  [111314, "The black lighthouse", ["lighthouse"]],
+  // Dr. STONE
+  [105333, "The whole world turns to stone", ["turns stone", "turn stone", "petrified", "petrification"]],
+  [105333, "Senku breaks out of the stone", ["senku breaks", "senku wakes", "senku stone", "counting seconds"]],
+  [105333, "Tsukasa kills Senku", ["tsukasa kills", "senku dies", "senku death"]],
+  [105333, "Senku lights the first light bulb", ["light bulb", "lightbulb"]],
+  [105333, "The medicine that saves Ruri", ["ruri", "sulfa"]],
+  [105333, "Lillian's song from the glass record", ["lillian", "~record", "byakuya"]],
+  [105333, "Senku sells ramen", ["~ramen"]],
+  // The Ancient Magus' Bride
+  [98436, "Elias buys Chise at the auction", ["auction", "buys chise"]],
+  [98436, "Chise and Ruth become family", ["~ruth"]],
+  [98436, "Chise gets the dragon's curse", ["dragon curse", "cursed arm", "chise arm"]],
+  [98436, "Chise and Cartaphilus swap an eye", ["cartaphilus", "joseph eye", "~eye"]],
+  // Great Pretender
+  [110349, "Edamura hangs from the Hollywood sign", ["hollywood"]],
+  [110349, "Edamura sells candy as a drug", ["candy", "fake drug", "drug deal", "cassano"]],
+  [110349, "Abby's air race in Singapore", ["air race", "singapore", "plane race", "abby plane"]],
+  [110349, "Edamura tries to scam Laurent", ["scam laurent", "laurent first", "laurent wallet"]],
+  // Little Witch Academia
+  [21858, "Akko can't get her broom to fly", ["akko broom", "akko fly", "~broom fly"]],
+  [21858, "Akko rides the Shooting Star broom", ["shooting star", "broom race"]],
+  [21858, "Akko finds out Ursula is Chariot", ["ursula", "chariot"]],
+  [21858, "Akko and Diana stop the missile", ["missile", "~rocket"]],
+  // DON'T TOY WITH ME, MISS NAGATORO
+  [120697, "Nagatoro makes Senpai cry in the library", ["senpai cry", "senpai cries", "~library"]],
+  [120697, "Nagatoro puts on cat ears", ["cat ears", "~cat"]],
+  [120697, "Senpai draws Nagatoro as a vampire", ["~vampire"]],
+  [120697, "Nagatoro kisses Senpai on the cheek", ["cheek", "nagatoro kiss", "nagatoro kisses"]],
+  // Bungo Stray Dogs
+  [21311, "Dazai floats down the river", ["dazai river", "floats river", "dazai drown"]],
+  [21311, "Atsushi turns into the tiger", ["~tiger"]],
+  [21311, "Oda's death", ["oda death", "oda dies", "odasaku"]],
+  [21311, "Dazai and Chuuya vs. Lovecraft", ["lovecraft", "dazai chuuya"]],
+  [21311, "Atsushi and Akutagawa vs. Fitzgerald", ["fitzgerald", "atsushi akutagawa"]],
+  [21311, "Kyouka and the bomb on the train", ["kyouka", "train bomb"]],
+  // Dororo
+  [101347, "Hyakkimaru hears for the first time", ["hyakkimaru hears", "hyakkimaru ears", "hyakkimaru hearing"]],
+  [101347, "Mio's death", ["mio"]],
+  [101347, "Hyakkimaru vs. Tahomaru", ["tahomaru"]],
+  [101347, "Hyakkimaru finally sees Dororo", ["sees dororo", "hyakkimaru eyes", "hyakkimaru sees"]],
+  [101347, "Daigo gives his baby to the demons", ["daigo", "baby demons"]],
+  // Tower of God
+  [115230, "Rachel pushes Bam into the water", ["rachel pushes", "rachel push", "rachel betrays", "rachel betrayal"]],
+  [115230, "Bam fights the giant eel", ["eel"]],
+  [115230, "The Crown Game", ["~crown"]],
+  [115230, "The door test", ["~door"]],
+  // High School DxD
+  [11617, "Raynare kills Issei on their date", ["raynare", "issei date", "issei dies"]],
+  [11617, "Rias brings Issei back as a devil", ["rias revives", "rias resurrects", "issei devil"]],
+  [11617, "Issei vs. Riser at the engagement party", ["riser", "engagement", "rias wedding"]],
+  // Saga of Tanya the Evil
+  [21613, "Being X stops time on the platform", ["train platform", "stops time", "being x", "~train"]],
+  [21613, "Tanya warns the city in a little girl's voice", ["warns city", "girl voice", "child voice", "~evacuate"]],
+  [21613, "Tanya is forced to pray", ["tanya pray", "tanya prays", "~prayer"]],
+  [21613, "Tanya vs. Mary Sue", ["tanya mary","mary sue"]],
+  // Blue Period
+  [128705, "Yatora paints Shibuya in blue", ["shibuya", "paints blue", "first painting"]],
+  [128705, "Yatora and Yuka run off to the sea", ["yatora yuka", "~sea", "~beach", "~ocean"]],
+  [128705, "Yatora gets into art school", ["~gets in", "~accepted", "art school", "geidai", "passes exam"]],
+  // Aoashi
+  [134732, "Fukuda moves Ashito to full-back", ["full back", "fullback", "~defender", "changes position"]],
+  [134732, "Ashito gets sent off for a headbutt", ["headbutt", "~red card"]],
+  [134732, "Ashito reads his mother's letter", ["ashito letter","ashito mom","ashito mother","~letter"]],
+  [134732, "Ashito's first pass he actually planned", ["ashito pass"]],
 ];
 
 /** Otázky do nabídky. Vlastní otázku jde samozřejmě říct nahlas. */

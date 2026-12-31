@@ -342,7 +342,8 @@ export function buildThemesQuery(schema) {
   const theme = (T) => {
     const song = pick(T, "song", /^song$/i);
     const entries = pick(T, "animethemeentries", /entries$/i);
-    return `type sequence ${opt(T, "slug")} ${song.head} { title { romaji } ${performers(song.type)} }
+    const own = types.get(T)?.some((x) => x.name === "staff") ? "staff { role artist { name { main } } }" : "";
+    return `type sequence ${opt(T, "slug")} ${own} ${song.head} { title { romaji } ${performers(song.type)} }
       ${list(entries, (E) => `${opt(E, "version")} ${opt(E, "episodes")} ${opt(E, "spoiler")} ${opt(E, "nsfw")} ${list(pick(E, "videos", /videos$/i), (V) => `${opt(V, "basename")} link resolution ${opt(V, "nc")} audio { link }`)}`)}`;
   };
   return `query ($ids: [Int!]) { ${root.head}(site: ANILIST, id: $ids) { ${list(resources, () => "site externalId")} ${list(themes, theme)} } }`;
@@ -411,7 +412,7 @@ function cleanThemes(anime) {
         slug: t.slug ?? `${t.type}${t.sequence ?? ""}`,
         song: t.song?.title?.romaji ?? null,
         // V „staff“ jsou i skladatelé a textaři, ty hra neukazuje.
-        artists: nodes(t.song?.performances).filter((p) => !/compos|lyric|arrang|produc|writ/i.test(p.role ?? "")).map((p) => p.as || p.artist?.name?.main).filter(Boolean),
+        artists: [...nodes(t.song?.performances), ...nodes(t.staff)].filter((p) => !/compos|lyric|arrang|produc|writ/i.test(p.role ?? "")).map((p) => p.as || p.artist?.name?.main).filter(Boolean),
         episodes: entry?.episodes ?? null,
         spoiler: !!entry?.spoiler,
         nsfw: !!entry?.nsfw,

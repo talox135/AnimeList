@@ -19,13 +19,16 @@ const KNOWN_AS: Record<string, string> = {
   "Miyuki Shirogane": "Shirogane", "Yuu Ishigami": "Ishigami", "Izumi Miyamura": "Miyamura", "Kyouko Hori": "Hori", "Tadaomi Karasuma": "Karasuma", "Kurokami no Onna": "Black-Haired Woman",
   "Tenshi no Akuma": "Angel Devil", "Bouryoku no Majin": "Violence Fiend",
   "Sonzai X": "Being X", "J.D.  Morrison": "Morrison", "Weak Kingsley": "Kingsley",
+  "Shigeo Kageyama": "Mob", "Arataka Reigen": "Reigen", "Teruki Hanazawa": "Teru", "Ekubo": "Dimple", "Kenzou Tenma": "Tenma", "Wolfgang Grimmer": "Grimmer", "Heinrich Runge": "Lunge",
+  "Tarou Sakamoto": "Sakamoto", "Yoichi Nagumo": "Nagumo", "Senkuu Ishigami": "Senku", "Makoto Edamura": "Edamura", "Will A. Zeppeli": "Zeppeli", "Robert E. O. Speedwagon": "Speedwagon", "Rudol von Stroheim": "Stroheim",
+  "Arechi no Majo": "Witch of the Waste", "Kakashi no Kabu": "Turnip Head", "Bu Lü": "Lü Bu", "Kojirou Sasaki": "Kojiro Sasaki", "Atsuko Kagari": "Akko", "Gin no Kimi": "Silver Lady",
   // Čínská a korejská jména mají na AniListu příjmení až na konci, říká se jim ale celým jménem.
   "Xiu Ye": "Ye Xiu", "Guo Chen": "Chen Guo", "Rou Tang": "Tang Rou", "Mucheng Su": "Su Mucheng", "Shaotian Huang ": "Huang Shaotian",
   "Mingfei Lu": "Lu Mingfei", "Mingze Lu": "Lu Mingze", "Motong Chen": "Chen Motong", "Zihang Chu": "Chu Zihang", "Ling Wang": "Wang Ling", "Rong Sun": "Sun Rong",
   "Ju-Hui Lee": "Joohee", "Jin-A Seong": "Jinah", "Geon-Hui Go": "Go Gunhee", "Jin-Ho Yu": "Jinho",
 };
 /** Dvouslovná jména, která nejsou jméno a příjmení. */
-const WHOLE = new Set(["Zero Two", "Mur Mur", "Psycho Jenny", "All Might", "Pearl Diamond"]);
+const WHOLE = new Set(["Zero Two", "Mur Mur", "Psycho Jenny", "All Might", "Pearl Diamond", "Lisa Lisa", "Suzie Q"]);
 
 export function shortName(full: string): string {
   if (KNOWN_AS[full]) return KNOWN_AS[full];

@@ -9,6 +9,7 @@ import { shortName } from "./names";
 export const dataset = raw as unknown as AnimeDataset;
 // AnimeThemes vypisuje kapelu za každou postavu zvlášť („Kessoku Band, Kessoku Band…“).
 for (const a of dataset.anime) for (const t of a.themes) t.artists = [...new Set(t.artists)];
+for (const a of dataset.anime) a.title = a.title.replace(/ \(TV\)$/, "");
 for (const a of dataset.anime)
   for (const c of a.characters) {
     c.full = c.name.trim().replace(/\s+/g, " ");
@@ -135,6 +136,15 @@ const NICK: Record<string, string[]> = {
   "Kaiju No": ["kaiju", "kaiju no 8"],
   "JUJUTSU": ["jujutsu"],
   "Solo Leveling": ["solo"],
+  "JoJo": ["jojo", "jojos"],
+  "Mob Psycho": ["mob"],
+  "Howl": ["howl", "howls"],
+  "Dr. STONE": ["doctor stone"],
+  "Record of Rag": ["ragnarok"],
+  "The Ancient Magus": ["magus bride"],
+  "Little Witch": ["lwa"],
+  "High School DxD": ["dxd"],
+  "Hunter x": ["hxh"],
 };
 
 let shorts: Map<number, string[]> | null = null;
