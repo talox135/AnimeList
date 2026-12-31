@@ -26,3 +26,5 @@
 - Témata pro Bombu, Pět věcí a Dvě duše skládá `worker/decks.ts` (ručně psaná + z dat). Otázky a tvrzení z dat jsou ve `worker/questions.ts`: kategorie = pole druhů otázek, nový druh stačí připsat.
 - `pics` u anime = plakáty a scény z dalších řad a filmů, odhalovačka je střídá.
 - Uhodni moment: momenty jsou ve `worker/moments.ts` jako `[AniList id, text, klíče]`. Tip sedí, když obsahuje všechna slova některého klíče. `~` před klíčem = moc obecné, tip musí navíc jmenovat anime nebo postavu. Co hra nepozná, rozhodne majitel momentu.
+- Turnaj (`worker/cup.ts`, `src/screens/Cup.tsx`, `src/components/CaseSpin.tsx`): los je na serveru a čistě náhodný (hry se smějí opakovat), klienti jen přehrají bednu podle `draw.at`. Body dostávají týmy, počítá se průměr zisku na připojeného člena. Během turnaje se týmy nemíchají.
+- Každá nová hra potřebuje i záznam v `src/caseFx.ts` (hláška a efekt po vylosování) a v `relaxedSettings()` v `GameSettings.tsx` (pohodové tempo pro dvojice). Hry mimo stavebnici navíc patří do `SOLO_KINDS` ve `worker/room.ts`.

@@ -130,7 +130,7 @@ function beginScale(s: ScaleState, ctx: PartyCtx) {
   s.clue = null;
   s.guesses = {};
   used(`l:${s.scales[s.index % s.scales.length][0]}`);
-  setStage(s, "clue", 60_000, ctx.now);
+  setStage(s, "clue", 90_000, ctx.now);
 }
 
 function scoreScale(s: ScaleState, now: number) {

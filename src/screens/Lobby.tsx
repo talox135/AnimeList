@@ -6,6 +6,7 @@ import type { RoomConn } from "../net";
 import { Card, CountUp, PlayerChip, Podium, Qr } from "../components/ui";
 import { ReactionRow } from "../components/TopBar";
 import { AnimePool, useSavedPool } from "./AnimePool";
+import { CupPanel } from "./Cup";
 import { GameSettings } from "./GameSettings";
 
 type Tab = "teams" | "people" | "anime" | "evening";
@@ -52,7 +53,9 @@ export function Lobby({ view, conn }: { view: RoomView; conn: RoomConn }) {
       <Crowd players={players} view={view} />
       <ReactionRow conn={conn} />
 
-      {anyScore && (
+      <CupPanel view={view} conn={conn} onSettings={setOpen} />
+
+      {anyScore && !view.cup && (
         <Card>
           <h3>Pořadí večera</h3>
           <Podium rows={standings} />

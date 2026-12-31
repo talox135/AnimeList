@@ -28,11 +28,11 @@ export interface MomentState extends Core {
   no: number;
 }
 
-const PICK_MS = 75_000;
-const ASK_MS = 45_000;
-const ANSWER_MS = 25_000;
-const GUESS_MS = 35_000;
-const JUDGE_MS = 20_000;
+const PICK_MS = 90_000;
+const ASK_MS = 60_000;
+const ANSWER_MS = 35_000;
+const GUESS_MS = 60_000;
+const JUDGE_MS = 30_000;
 const HIT = 300;
 
 export function start(o: Record<string, unknown>, active: string[], now: number, lists: Record<string, string | null>): MomentState | { error: string } {

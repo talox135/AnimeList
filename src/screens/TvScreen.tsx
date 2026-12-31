@@ -3,6 +3,8 @@ import type { AnimedleView, EmojiView, RevealView, KrillionView, OpeningView, Qu
 import type { RoomConn } from "../net";
 import { useTicker } from "../net";
 import { ConnBadge, Countdown, Logo, Podium, Qr } from "../components/ui";
+import { CaseSpin } from "../components/CaseSpin";
+import { CupBoard, cupPodium } from "./Cup";
 import { Crowd, joinUrl } from "./Lobby";
 import { SHAPES, teamStandings } from "./QuizScreen";
 import { Equalizer, OpeningReveal, TIER_NAME, openingStandings, teamLabel } from "./OpeningScreen";
@@ -77,7 +79,14 @@ export function TvScreen({ view, conn }: { view: RoomView; conn: RoomConn }) {
               </div>
             </div>
           </div>
-          <Crowd players={[...players].sort((a, b) => b.score - a.score)} view={view} big />
+          {view.cup?.done ? (
+            <Podium title={view.teamSize > 1 ? "🏆 Vítězný tým" : "🏆 Vítěz turnaje"} rows={cupPodium(view)} />
+          ) : view.cup ? (
+            <CupBoard view={view} tv />
+          ) : (
+            <Crowd players={[...players].sort((a, b) => b.score - a.score)} view={view} big />
+          )}
+          {view.cup?.draw && <CaseSpin view={view} conn={conn} tv />}
         </div>
       )}
 

@@ -1,5 +1,5 @@
 // Efekty: krátké zvuky (syntetizované, žádné soubory), vibrace a sběrnice pro částice.
-type Sfx = "tap" | "pop" | "good" | "bad" | "tick" | "whoosh" | "gong" | "fanfare" | "hit" | "boom" | "alarm" | "charge" | "drum";
+export type Sfx = "tap" | "pop" | "good" | "bad" | "tick" | "whoosh" | "gong" | "fanfare" | "hit" | "boom" | "alarm" | "charge" | "drum" | "reel" | "latch";
 
 export type FxEvent =
   | { t: "firework"; count?: number }
@@ -149,6 +149,14 @@ export function sfx(name: Sfx, shared = false) {
       break;
     case "tick":
       tone(1100, t, 0.035, "square", 0.04);
+      break;
+    case "reel": // zub kola pod šipkou bedny
+      tone(1750, t, 0.03, "square", 0.07, 900);
+      noise(t, 0.02, 0.09, 3200, 1400);
+      break;
+    case "latch":
+      noise(t, 0.05, 0.3, 2400, 900, 2);
+      tone(210, t + 0.02, 0.1, "square", 0.09, 90);
       break;
     case "whoosh":
       noise(t, 0.38, 0.22, 300, 3200, 0.8);

@@ -5,10 +5,10 @@ import { DEFAULT_IMPOSTOR, type ImpostorSettings, type ImpostorView, type Secret
 import { dataset, fresh, freshAnime, isSameFranchise, pool as inPlay, used as markUsed } from "../data";
 import { clampInt, give, shuffle, type ActMsg, type ActResult, type PartyBase, type PartyCtx, type PartyViewCtx } from "./partykit";
 
-const SECRET_MS = 40_000;
-const CLUE_MS = 30_000;
+const SECRET_MS = 45_000;
+const CLUE_MS = 45_000;
 const VOTE_MS = 60_000;
-const GUESS_MS = 40_000;
+const GUESS_MS = 60_000;
 
 interface Topic extends SecretCard {
   hint: string;

@@ -59,6 +59,10 @@ npm run sim
 - **Impostor** (`worker/games/impostor.ts`): všichni vidí stejné tajemství, jen impostor ne (nebo má podobné a neví to).
 - **Tajný spis** (`worker/games/case.ts`): stopy a spisy jsou rozdělené mezi hráče, řešení je vždycky právě jedno.
 
+### Turnaj
+
+Master ho založí v lobby: rozdělí týmy, zvolí počet her a co je v bedně. Každou hru pak vylosuje bedna, která se točí na všech mobilech i na TV naráz. Hry se můžou opakovat. Bod má tým, který hru vyhrál (nebo jde bodovat umístění), na konci se ukáže vítězný tým.
+
 ### Hry ze stavebnice
 
 Dalších 20 her (Uhodni moment, Na čele, Zakázaná slova, Jedno slovo, Kreslení, Kontakt, Na stejné vlně, Bomba, Pět věcí, Dvě duše, Hluchá pošta, Pozpátku, Dokonči hlášku, Pravda nebo lež, Žebříček, Anime milionář, Riskuj, Máte padáka, Souboj týmů, Kolo štěstí) stojí na společném základu:

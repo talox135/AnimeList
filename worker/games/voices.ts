@@ -92,7 +92,7 @@ export const reverse: PartyModule<ReverseState> = {
     if (m.a === "ready") {
       if (s.stage !== "record" || pid !== s.performer) return false;
       s.playAt = s.tape ? ctx.now + CUE_MS : null;
-      setStage(s, "play", 75_000, ctx.now);
+      setStage(s, "play", 100_000, ctx.now);
       return true;
     }
     if (m.a === "replay") {

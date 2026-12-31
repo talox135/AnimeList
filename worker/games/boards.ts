@@ -100,7 +100,7 @@ export function startFeud(o: Record<string, unknown>, active: string[], now: num
     sideScore: [0, 0],
     last: null,
   };
-  setStage(s, "play", 30_000, now);
+  setStage(s, "play", 45_000, now);
   return s;
 }
 
@@ -125,8 +125,8 @@ function feudMiss(s: FeudState, ctx: PartyCtx) {
   s.strikes += 1;
   if (s.strikes >= 3) {
     s.side = s.side === 0 ? 1 : 0;
-    setStage(s, "steal", 40_000, ctx.now);
-  } else setStage(s, "play", 30_000, ctx.now);
+    setStage(s, "steal", 55_000, ctx.now);
+  } else setStage(s, "play", 45_000, ctx.now);
 }
 
 export const feud: PartyModule<FeudState> = {
@@ -160,7 +160,7 @@ export const feud: PartyModule<FeudState> = {
     s.pot += s.board[hit.i].points;
     if (s.stage === "steal") feudEnd(s, s.side, ctx.now);
     else if (s.board.every((b) => b.by !== null)) feudEnd(s, s.side, ctx.now);
-    else setStage(s, "play", 30_000, ctx.now);
+    else setStage(s, "play", 45_000, ctx.now);
     return true;
   },
   skip(s, ctx) {
@@ -182,7 +182,7 @@ export const feud: PartyModule<FeudState> = {
     s.strikes = 0;
     s.pot = 0;
     s.last = null;
-    setStage(s, "play", 30_000, ctx.now);
+    setStage(s, "play", 45_000, ctx.now);
   },
   view(s, ctx): FeudView {
     const all = s.stage === "reveal" || s.stage === "final";
@@ -241,7 +241,7 @@ export function startWheel(o: Record<string, unknown>, active: string[], now: nu
     said: null,
   };
   markUsed(`p:${puzzleOf(s).text}`);
-  setStage(s, "spin", 30_000, now);
+  setStage(s, "spin", 45_000, now);
   return s;
 }
 
@@ -251,7 +251,7 @@ function wheelPass(s: WheelState, ctx: PartyCtx, said: string) {
   s.said = said;
   s.at = s.players.indexOf(onTurn(s, s.at, ctx)) + 1;
   s.spin = null;
-  setStage(s, "spin", 30_000, ctx.now);
+  setStage(s, "spin", 45_000, ctx.now);
 }
 
 function wheelWin(s: WheelState, pid: string, now: number) {
@@ -283,7 +283,7 @@ export const wheel: PartyModule<WheelState> = {
       s.spin = { n: (s.spin?.n ?? 0) + 1 + s.at * 100 + s.index * 10_000, seg, at: ctx.now };
       s.value = WHEEL[seg];
       s.said = null;
-      setStage(s, "letter", s.value > 0 ? SPIN_MS + 25_000 : SPIN_MS, ctx.now);
+      setStage(s, "letter", s.value > 0 ? SPIN_MS + 45_000 : SPIN_MS, ctx.now);
       return true;
     }
     if (m.a === "letter") {
@@ -296,7 +296,7 @@ export const wheel: PartyModule<WheelState> = {
         s.money[pid] = (s.money[pid] ?? 0) + n * s.value;
         s.said = `${n}× ${l}`;
         if ([...puzzleOf(s).text].every((ch) => !isLetter(ch) || s.used.includes(plain(ch)))) wheelWin(s, pid, ctx.now);
-        else setStage(s, "spin", 30_000, ctx.now);
+        else setStage(s, "spin", 45_000, ctx.now);
       }
       return true;
     }
@@ -327,7 +327,7 @@ export const wheel: PartyModule<WheelState> = {
     s.spin = null;
     s.money = Object.fromEntries(s.players.map((p) => [p, 0]));
     s.said = null;
-    setStage(s, "spin", 30_000, ctx.now);
+    setStage(s, "spin", 45_000, ctx.now);
   },
   view(s, ctx): WheelView {
     const p = puzzleOf(s);

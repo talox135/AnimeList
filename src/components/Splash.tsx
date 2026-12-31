@@ -45,14 +45,14 @@ const snap = (v: RoomView): Snap => {
 };
 
 /** Sleduje změny stavu hry a spouští k nim zvuky a animace. Vrací hru, jejíž titulka se má ukázat. */
-export function useGameFx(view: RoomView | null): GameKind | null {
+export function useGameFx(view: RoomView | null, landed: GameKind | null = null): GameKind | null {
   const prev = useRef<Snap | null>(null);
   const [splash, setSplash] = useState<GameKind | null>(null);
 
   const isScreen = view?.me?.role === "screen";
   setHostAudio(!!view && (isScreen || (!view.tvSound && !!view.me?.isMaster)));
 
-  const world = view?.phase === "game" && view.game ? view.game.kind : view ? "lobby" : "home";
+  const world = view?.phase === "game" && view.game ? view.game.kind : view ? landed ?? "lobby" : "home";
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.world = world;

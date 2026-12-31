@@ -371,7 +371,7 @@ export const DEFAULT_EMOJI: EmojiSettings = {
   tiers: ["known", "mid", "niche"],
 };
 
-export const EMOJI_TRIES = 3;
+export const EMOJI_TRIES = 5;
 
 export interface EmojiResult {
   teamId: string;
@@ -433,7 +433,7 @@ export const DEFAULT_REVEAL: RevealSettings = {
   tiers: ["known", "mid", "niche"],
 };
 
-export const REVEAL_TRIES = 3;
+export const REVEAL_TRIES = 5;
 
 export interface RevealResult {
   teamId: string;
@@ -885,6 +885,33 @@ export interface AnimeIndex {
   anime: { id: number; title: string; alts: string[]; tier: Tier; op: number; ed: number; cover: string | null; pop: number; seenBy: string[] }[];
 }
 
+// ---------- Turnaj ----------
+
+/** „win“ = bod dostane jen tým, který hru vyhrál. „place“ = body za umístění. */
+export type CupScoring = "win" | "place";
+/** Body za 1., 2., 3.… místo při bodování podle umístění. */
+export const CUP_POINTS = [5, 3, 2, 1];
+export const CUP_MAX = 30;
+
+/** Vylosovaná hra. `at` = kdy se bedna začala točit (čas serveru), podle něj se točí všude stejně. */
+export interface CupDraw {
+  no: number;
+  game: GameKind;
+  at: number;
+}
+
+export interface CupView {
+  games: GameKind[];
+  total: number; // 0 = bez konce
+  draw: CupDraw | null;
+  playing: GameKind | null;
+  done: boolean;
+  scoring: CupScoring;
+  /** Týmy od prvního. `place` je stejné, když mají stejně bodů i umístění. */
+  rows: { teamId: string; pts: number; wins: number; last: number; place: number }[];
+  played: { game: GameKind; winners: string[] }[]; // ID týmů
+}
+
 // ---------- Stav místnosti, jak ho vidí jeden konkrétní klient ----------
 
 export interface RoomView {
@@ -905,6 +932,7 @@ export interface RoomView {
   teams: Team[];
   paused: PauseInfo | null;
   game: GameView | null;
+  cup: CupView | null;
 }
 
 // ---------- Zprávy klient -> server ----------
@@ -922,6 +950,10 @@ export type ClientMsg =
   | { t: "teams.lock"; teamId: string; locked: boolean }
   | { t: "teams.rename"; teamId: string; name: string }
   | { t: "game.start"; settings: GameStartSettings }
+  | { t: "cup.set"; games: GameKind[]; total: number; scoring?: CupScoring }
+  | { t: "cup.draw"; can: GameKind[] } // can = na co je teď dost lidí
+  | { t: "cup.cancel" }
+  | { t: "cup.end" }
   | { t: "game.answer"; choice?: number; animeId?: number; text?: string; facts?: AnimeFacts; found?: LookupHit[] | null; down?: boolean }
   | { t: "memory"; k: string[] } // otisky toho, co telefon už někdy viděl (od nejstaršího)
   | { t: "forget" }

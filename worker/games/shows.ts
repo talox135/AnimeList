@@ -190,7 +190,7 @@ export function startJeopardy(o: Record<string, unknown>, active: string[], now:
     out: [],
     picked: null,
   };
-  setStage(s, "pick", 30_000, now);
+  setStage(s, "pick", 40_000, now);
   return s;
 }
 
@@ -205,7 +205,7 @@ function openCell(s: JeopardyState, cell: string, now: number) {
   s.out = [];
   s.picked = null;
   s.lastPoints = {};
-  setStage(s, "buzz", 20_000, now);
+  setStage(s, "buzz", 30_000, now);
 }
 
 function miss(s: JeopardyState, ctx: PartyCtx) {
@@ -213,7 +213,7 @@ function miss(s: JeopardyState, ctx: PartyCtx) {
   s.out.push(s.buzzer!);
   s.buzzer = null;
   if (here(s, ctx).every((p) => s.out.includes(p))) setStage(s, "reveal", null, ctx.now);
-  else setStage(s, "buzz", 12_000, ctx.now);
+  else setStage(s, "buzz", 20_000, ctx.now);
 }
 
 const freeCells = (s: JeopardyState) => s.cats.flatMap((_, c) => VALUES.map((_, r) => `${c}:${r}`)).filter((x) => !s.taken.includes(x));
@@ -234,7 +234,7 @@ export const jeopardy: PartyModule<JeopardyState> = {
     if (m.a === "buzz") {
       if (s.stage !== "buzz" || s.out.includes(pid)) return false;
       s.buzzer = pid;
-      setStage(s, "answer", 12_000, ctx.now);
+      setStage(s, "answer", 25_000, ctx.now);
       return true;
     }
     if (m.a === "answer") {
@@ -261,7 +261,7 @@ export const jeopardy: PartyModule<JeopardyState> = {
     if (!s.players.includes(s.chooser) || !ctx.active.includes(s.chooser)) s.chooser = here(s, ctx)[0] ?? s.players[0];
     s.cell = null;
     s.q = null;
-    setStage(s, "pick", 30_000, ctx.now);
+    setStage(s, "pick", 40_000, ctx.now);
   },
   presence(s, ctx) {
     if (s.stage === "pick" && !ctx.active.includes(s.chooser)) s.chooser = here(s, ctx)[0] ?? s.chooser;
@@ -308,7 +308,7 @@ export interface WeakestState extends Core {
   duelAsked: number;
 }
 const STEPS = [0, 50, 100, 200, 350, 500];
-const TURN_MS = 14_000;
+const TURN_MS = 20_000;
 
 export function startWeakest(o: Record<string, unknown>, active: string[], now: number): WeakestState | { error: string } {
   if (active.length < 3) return { error: "Na Máte padáka musíte být aspoň 3." };

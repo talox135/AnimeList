@@ -538,14 +538,14 @@ async function main() {
   const [e1, e2, e3] = others;
   e1.send({ t: "game.answer", text: "uplne nesmysl xyz" });
   await e1.waitFor((v) => v.game.mine.tries.length === 1, "špatný tip");
-  check(e1.view.game.mine.triesLeft === 2 && e2.view.game.mine.tries.length === 0, "špatný tip vidí jen jeho tým");
+  check(e1.view.game.mine.triesLeft === 4 && e2.view.game.mine.tries.length === 0, "špatný tip vidí jen jeho tým");
   e1.send({ t: "game.answer", animeId: target });
   await e1.waitFor((v) => v.game.mine.correct, "uhodl");
   check(e1.view.game.mine.points >= 300 && e1.view.game.mine.points <= 1000, `uhodl za ${e1.view.game.mine.points}`);
   check(e2.view.game.guessedTeamIds.length === 1 && !e2.view.game.mine.label, "ostatní vidí jen, že někdo uhodl");
-  for (const t of ["aaa", "bbb", "ccc", "ddd"]) e2.send({ t: "game.answer", text: t });
+  for (const t of ["aaa", "bbb", "ccc", "ddd", "eee", "fff"]) e2.send({ t: "game.answer", text: t });
   await e2.waitFor((v) => v.game.mine.triesLeft === 0, "došly pokusy");
-  check(e2.view.game.mine.tries.length === 3, "víc než 3 pokusy nejde");
+  check(e2.view.game.mine.tries.length === 5, "víc než 5 pokusů nejde");
   const authorBefore = author.view.players.find((p) => p.id === author.id).score;
   e3.send({ t: "game.answer", animeId: target });
   await em.waitFor((v) => v.game.stage === "reveal", "vyhodnocení, když všichni dohráli");
@@ -598,9 +598,9 @@ async function main() {
   await sleep(300);
   check(!vp.view.game.mine.tries.length, "během odpočtu se netipuje");
   await vm.waitFor((v) => v.game.stage === "question", "začátek odkrývání", 9000);
-  for (const t of ["aaa", "bbb", "ccc", "ddd"]) vp.send({ t: "game.answer", text: t });
-  await vp.waitFor((v) => v.game.mine.triesLeft === 0, "3 pokusy");
-  check(vp.view.game.mine.tries.length === 3, "jen 3 pokusy");
+  for (const t of ["aaa", "bbb", "ccc", "ddd", "eee", "fff"]) vp.send({ t: "game.answer", text: t });
+  await vp.waitFor((v) => v.game.mine.triesLeft === 0, "5 pokusů");
+  check(vp.view.game.mine.tries.length === 5, "jen 5 pokusů");
   vm.send({ t: "game.answer", text: "nesmysl" });
   vm.send({ t: "game.reveal" });
   await vm.waitFor((v) => v.game.stage === "reveal", "vyhodnocení");
@@ -1464,6 +1464,113 @@ async function main() {
     await sleep(80);
     check(two.all.every((p) => p.msgs.some((m) => m.t === "forget")), "master může paměť smazat všem");
     for (const p of two.all) p.close();
+  }
+
+  console.log("26) Turnaj: hry losuje bedna");
+  {
+    const { boss, all } = await party(["Mikey", "Kubax", "Pajda"]);
+    const tv = await new Phone(boss.code, { asScreen: true }).connect();
+    boss.send({ t: "teams.size", size: 2 });
+    await boss.waitFor((v) => v.teamSize === 2, "dvojice");
+    const teamIds = boss.view.teams.map((t) => t.id).join();
+    const cup = () => boss.view.cup;
+    const draw = async (can = ["truth", "quote", "same"]) => {
+      const no = cup().draw?.no ?? -1;
+      boss.send({ t: "cup.draw", can });
+      await boss.waitFor((v) => v.cup.draw && v.cup.draw.no !== no, "los");
+      return cup().draw.game;
+    };
+    all[1].send({ t: "cup.set", games: ["truth"], total: 3 });
+    await sleep(80);
+    check(cup() === null, "turnaj zakládá jen master");
+    boss.send({ t: "cup.set", games: [], total: 3 });
+    boss.send({ t: "cup.set", games: ["nesmysl"], total: 3 });
+    await sleep(80);
+    check(cup() === null && boss.msgs.at(-1).t === "error", "prázdná bedna nejde");
+    boss.send({ t: "cup.set", games: ["truth", "quote", "same", "truth", "nesmysl"], total: 3 });
+    await boss.waitFor((v) => v.cup, "turnaj");
+    check(cup().games.join() === "truth,quote,same" && cup().total === 3, "v bedně jsou jen vybrané hry");
+    boss.send({ t: "cup.draw", can: ["bomb"] });
+    await sleep(80);
+    check(cup().draw === null && boss.msgs.at(-1).t === "error", "hra, na kterou není dost lidí, nepadne");
+
+    boss.send({ t: "teams.shuffle" });
+    await sleep(80);
+    check(boss.msgs.at(-1).t === "error" && boss.view.teams.map((t) => t.id).join() === teamIds, "týmy se během turnaje nezamíchají");
+
+    // Tři hry, všichni vidí stejný los. Body dostane tým, který vyhrál.
+    const got = [];
+    for (let g = 0; g < 3; g++) {
+      const kind = await draw();
+      await sleep(60);
+      check([...all, tv].every((p) => p.view.cup.draw.game === kind && p.view.cup.draw.at === cup().draw.at), `${g + 1}. los: ${kind}, stejný na všech zařízeních`);
+      got.push(kind);
+      const before = Object.fromEntries(boss.view.players.map((p) => [p.id, p.score]));
+      if (g === 0) {
+        boss.send({ t: "cup.draw", can: ["truth", "quote", "same"] });
+        await sleep(80);
+        check(cup().draw.game === kind, "dvojí klepnutí bednu neroztočí znovu");
+        // Zrušená hra bez bodů se nepočítá.
+        boss.send({ t: "game.start", settings: { game: kind, party: { rounds: 3 } } });
+        await boss.waitFor((v) => v.phase === "game", "start");
+        boss.send({ t: "game.stop" });
+        await boss.waitFor((v) => v.phase === "lobby", "lobby");
+        check(cup().played.length === 0 && cup().draw?.game === kind, "hra zrušená hned na začátku se nepočítá");
+      }
+      boss.send({ t: "game.start", settings: { game: kind, party: { rounds: 3 } } });
+      await boss.waitFor((v) => v.phase === "game" && v.cup.playing === kind, "hraje se");
+      if (kind === "truth") {
+        // Odpovídá jen jeden hráč, takže vyhrát může jen jeho tým.
+        for (let i = 0; i < 3; i++) {
+          all[1].send({ t: "act", a: "answer", v: 0 });
+          await sleep(60);
+          boss.send({ t: "game.reveal" });
+          await boss.waitFor((v) => v.game.stage === "reveal", "reveal");
+          if (i < 2) {
+            boss.send({ t: "game.next" });
+            await boss.waitFor((v) => v.game.index === i + 1, "další");
+          }
+        }
+      }
+      for (let i = 0; i < 60 && boss.view.game?.stage !== "final"; i++) {
+        const was = boss.view;
+        boss.send({ t: boss.view.game.stage === "reveal" ? "game.next" : "game.reveal" });
+        for (let w = 0; w < 20 && boss.view === was; w++) await sleep(15);
+      }
+      boss.send({ t: "game.next" });
+      await boss.waitFor((v) => v.phase === "lobby", "lobby");
+      const gains = Object.fromEntries(boss.view.players.filter((p) => p.role === "player").map((p) => [p.id, p.score - (before[p.id] ?? 0)]));
+      const sum = (t) => t.memberIds.reduce((n, id) => n + gains[id], 0);
+      const best = Math.max(...boss.view.teams.map(sum));
+      const want = best > 0 ? boss.view.teams.filter((t) => sum(t) === best).map((t) => t.id) : [];
+      check(cup().played.length === g + 1 && cup().draw === null && cup().played[g].winners.join() === want.join(), `po ${g + 1}. hře má bod ${want.length} tým(ů), který vyhrál`);
+      check(want.every((id) => cup().rows.find((r) => r.teamId === id).last === 1), "výhra = jeden bod");
+    }
+    check(cup().rows.length === 2 && cup().rows.reduce((n, r) => n + r.pts, 0) === cup().played.reduce((n, p) => n + p.winners.length, 0), `tabulka týmů sedí: ${cup().rows.map((r) => r.pts).join(" : ")}`);
+    check(cup().done, "po třetí hře turnaj končí");
+    boss.send({ t: "cup.draw", can: ["truth"] });
+    await sleep(80);
+    check(cup().draw === null, "po konci už se netočí");
+
+    // Bez konce, dvě hry v bedně: „točit znovu“ dá tu druhou, hra z galerie se nepočítá.
+    boss.send({ t: "cup.set", games: ["truth", "quote"], total: 0 });
+    await boss.waitFor((v) => v.cup && !v.cup.done, "nový turnaj");
+    check(cup().played.length === 0 && cup().rows.every((r) => r.pts === 0), "nový turnaj začíná od nuly");
+    const first = await draw();
+    await sleep(3100);
+    check((await draw()) !== first, "točit znovu nepadne na totéž");
+    boss.send({ t: "cup.cancel" });
+    await boss.waitFor((v) => !v.cup.draw, "zavřeno");
+    boss.send({ t: "game.start", settings: { game: "five", party: {} } });
+    await boss.waitFor((v) => v.phase === "game", "jiná hra");
+    boss.send({ t: "game.stop" });
+    await boss.waitFor((v) => v.phase === "lobby", "lobby");
+    check(cup().played.length === 0, "hra spuštěná mimo bednu se do turnaje nepočítá");
+    boss.send({ t: "cup.end" });
+    await boss.waitFor((v) => !v.cup, "konec turnaje");
+    check(boss.view.cup === null, "turnaj jde ukončit");
+    tv.close();
+    for (const p of all) p.close();
   }
 
   console.log(failures === 0 ? "\n🎉 Všechno prošlo" : `\n💥 ${failures} kontrol selhalo`);

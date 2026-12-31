@@ -13,6 +13,7 @@ import {
   type CaseSettings,
   type EmojiSettings,
   type GameKind,
+  type GameStartSettings,
   type ImpostorSettings,
   type MechaSettings,
   type OpeningSettings,
@@ -50,6 +51,103 @@ export function GameSettings({ id, conn }: { id: GameKind; conn: RoomConn }): Re
       return <QuizSettingsForm conn={conn} />;
     default:
       return <PartySettingsForm key={id} id={id} conn={conn} />;
+  }
+}
+
+/** Naposledy použité nastavení hry, pro rychlé spuštění z turnaje. */
+export function startSettings(id: GameKind): GameStartSettings {
+  const saved = (key: string) => {
+    try {
+      return JSON.parse(localStorage.getItem(key) ?? "null") ?? undefined;
+    } catch {
+      return undefined;
+    }
+  };
+  switch (id) {
+    case "opening":
+      return { game: id, opening: saved(OPENING_KEY) };
+    case "whoami":
+      return { game: id, whoami: saved(WHOAMI_KEY) };
+    case "animedle":
+      return { game: id, animedle: saved(ANIMEDLE_KEY) };
+    case "emoji":
+      return { game: id, emoji: saved(EMOJI_KEY) };
+    case "reveal":
+      return { game: id, reveal: saved(REVEAL_KEY) };
+    case "mecha":
+      return { game: id, mecha: saved("as:mecha-settings") };
+    case "impostor":
+      return { game: id, impostor: saved("as:impostor-settings") };
+    case "case":
+      return { game: id, case: saved("as:case-settings") };
+    case "krillion":
+      return { game: id };
+    case "quiz":
+      return { game: id, quiz: { count: 10, seconds: 20 } };
+    default:
+      return { game: id, party: { ...Object.fromEntries((gameMeta(id).settings ?? []).map((d) => [d.k, d.def])), ...saved(`as:${id}-settings`) } };
+  }
+}
+
+/**
+ * Pohodové tempo turnaje: víc času, pokusů a kol, ať se dvojice stihne domluvit.
+ * Nikdy neubírá, když má master uloženo víc. `few` = hraje málo lidí, takže se každý dostane na řadu dvakrát.
+ */
+export function relaxedSettings(id: GameKind, players: number): GameStartSettings {
+  const s = startSettings(id);
+  const few = players <= 5;
+  const more = <T extends object>(have: T | undefined, min: Record<string, number>): T => {
+    const out: Record<string, unknown> = { ...have };
+    for (const [k, v] of Object.entries(min)) out[k] = Math.max(Number(out[k]) || 0, v);
+    return out as T;
+  };
+  const turns = few ? 2 : 1;
+  switch (id) {
+    case "opening":
+      return { ...s, opening: more(s.opening, { seconds: 40, rounds: 10 }) };
+    case "whoami":
+      return { ...s, whoami: more(s.whoami, { seconds: 240, turns }) };
+    case "animedle":
+      return { ...s, animedle: more(s.animedle, { seconds: 480, maxGuesses: 15, rounds: 3 }) };
+    case "krillion":
+      return { ...s, krillion: { prompts: 8, seconds: 50 } };
+    case "emoji":
+      return { ...s, emoji: more(s.emoji, { seconds: 60, composeSeconds: 100, rounds: 10 }) };
+    case "reveal":
+      return { ...s, reveal: more(s.reveal, { seconds: 50, rounds: 10 }) };
+    case "quiz":
+      return { ...s, quiz: { count: 12, seconds: 30 } };
+    case "mecha":
+      return { ...s, mecha: { waves: Math.max(3, s.mecha?.waves ?? 0), level: "easy" } };
+    case "impostor":
+      return { ...s, impostor: more(s.impostor, { discuss: 150, rounds: 3, clueRounds: 2 }) };
+    case "case":
+      return { ...s, case: more(s.case, { seconds: 420, rounds: 3 }) };
+    default: {
+      const min: Partial<Record<GameKind, Record<string, number>>> = {
+        moment: { laps: few ? 5 : 3 },
+        contact: { minutes: 6, rounds: 3 },
+        forehead: { seconds: 90, turns },
+        taboo: { seconds: 90, turns },
+        password: { seconds: 120, turns },
+        draw: { seconds: 120, turns },
+        scale: { seconds: 75, turns },
+        bomb: { lives: 3 },
+        five: { seconds: 30, turns },
+        same: { seconds: 40, rounds: 10 },
+        deaf: { seconds: 90, turns },
+        reverse: { turns },
+        quote: { seconds: 25, rounds: 12 },
+        truth: { seconds: 25, rounds: 12 },
+        rank: { seconds: 40, rounds: 10 },
+        tower: { seconds: 45, floors: 10 },
+        jeopardy: { cats: 4 },
+        weakest: { seconds: 120 },
+        feud: { rounds: 6 },
+        wheel: { rounds: 4 },
+      };
+      return { ...s, party: more(s.party, min[id] ?? {}) };
+    }
   }
 }
 

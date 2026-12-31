@@ -29,6 +29,7 @@ import { cleanRevealSettings, startReveal } from "./games/reveal";
 import { isParty, isPartyKind, partyAct, partyNext, partyOnDeadline, partyPresence, partyShift, partySkip, partyStart, type PartyCtx } from "./games/party";
 import { ink } from "./games/draw";
 import { takeTape } from "./games/voices";
+import { cupDraw, cupFinish, cupRunning, cupSet, cupStart, cupView, type CupState } from "./cup";
 import { DEFAULT_OFF, dataset, drain, enter, getAnime, recall, type Seen } from "./data";
 import {
   gameAccept,
@@ -58,6 +59,8 @@ const TITLE_MS = 2800;
 const MIN_POOL = 40;
 /** Kolik věcí si místnost (a každý telefon) pamatuje, aby se neopakovaly. */
 const MEMORY_MAX = 4000;
+/** Hry mimo stavebnici. */
+const SOLO_KINDS = ["quiz", "opening", "whoami", "animedle", "krillion", "emoji", "reveal"];
 
 export interface Env {
   ROOM: DurableObjectNamespace<Room>;
@@ -92,6 +95,7 @@ interface RoomState {
   paused: PauseInfo | null;
   game: GameState | null;
   emptySince: number | null;
+  cup?: CupState;
   off?: number[]; // anime vyřazená masterem (chybí = výchozí super niche)
 }
 
@@ -523,6 +527,7 @@ export class Room extends DurableObject<Env> {
       }
       case "teams.size": {
         if (!masterOnly() || s.phase !== "lobby") return;
+        if (this.cupLocksTeams(ws)) return;
         if (![1, 2, 3].includes(msg.size)) return;
         s.teamSize = msg.size;
         s.teams = shuffleTeams({ ...this.teamsInput(), teams: [] });
@@ -530,6 +535,7 @@ export class Room extends DurableObject<Env> {
       }
       case "teams.shuffle": {
         if (!masterOnly() || s.phase !== "lobby") return;
+        if (this.cupLocksTeams(ws)) return;
         s.teams = shuffleTeams(this.teamsInput());
         break;
       }
@@ -620,8 +626,40 @@ export class Room extends DurableObject<Env> {
         if (isParty(s.game)) partyShift(s.game, TITLE_MS);
         else if ("deadline" in s.game && s.game.deadline) s.game.deadline += TITLE_MS;
         if (s.game.kind === "opening") s.game.readyFrom += TITLE_MS;
+        if (s.cup) cupStart(s.cup, s.game.kind, this.scores(), s.teams, this.connectedIds());
         s.phase = "game";
         s.paused = null;
+        break;
+      }
+      case "cup.set": {
+        if (!masterOnly() || s.phase !== "lobby") return;
+        const cup = cupSet(s.cup, msg, (k) => typeof k === "string" && (SOLO_KINDS.includes(k) || isPartyKind(k)));
+        if (!cup) {
+          this.sendTo(ws, { t: "error", code: "cup", message: "V bedně musí být aspoň jedna hra." });
+          return;
+        }
+        s.cup = cup;
+        break;
+      }
+      case "cup.draw": {
+        if (!masterOnly() || s.phase !== "lobby" || !s.cup) return;
+        // Dvojí klepnutí během točení nesmí roztočit bednu znovu.
+        if (s.cup.draw && now - s.cup.draw.at < 3000) return;
+        const err = cupDraw(s.cup, msg.can, now);
+        if (err) {
+          this.sendTo(ws, { t: "error", code: "cup", message: err });
+          return;
+        }
+        break;
+      }
+      case "cup.cancel": {
+        if (!masterOnly() || !s.cup?.draw || s.phase !== "lobby") return;
+        s.cup.draw = null;
+        break;
+      }
+      case "cup.end": {
+        if (!masterOnly() || s.phase !== "lobby") return;
+        s.cup = undefined;
         break;
       }
       case "act": {
@@ -795,6 +833,7 @@ export class Room extends DurableObject<Env> {
       case "game.next": {
         if (!masterOnly() || !s.game) return;
         if (s.game.stage === "final") {
+          if (s.cup) cupFinish(s.cup, this.scores(), true);
           s.game = null;
           s.phase = "lobby";
           s.paused = null;
@@ -816,6 +855,7 @@ export class Room extends DurableObject<Env> {
       }
       case "game.stop": {
         if (!masterOnly() || !s.game) return;
+        if (s.cup) cupFinish(s.cup, this.scores(), s.game.stage === "final");
         s.game = null;
         s.phase = "lobby";
         s.paused = null;
@@ -955,6 +995,17 @@ export class Room extends DurableObject<Env> {
     return this.state!.teams.filter((t) => t.memberIds.some((id) => connected.has(id))).map((t) => t.id);
   }
 
+  /** Body turnaje patří týmům, takže se během něj nesmí rozházet. Přesunout jednoho člověka jde. */
+  private cupLocksTeams(ws: WebSocket): boolean {
+    if (!cupRunning(this.state?.cup)) return false;
+    this.sendTo(ws, { t: "error", code: "cup", message: "Během turnaje se týmy nemíchají. Jde jen přesunout jednoho hráče." });
+    return true;
+  }
+
+  private scores(): Record<string, number> {
+    return Object.fromEntries(Object.values(this.state!.players).filter((p) => p.role === "player").map((p) => [p.id, p.score]));
+  }
+
   private standings(): Standing[] {
     return Object.values(this.state?.players ?? {})
       .filter((p) => p.role === "player")
@@ -1052,6 +1103,7 @@ export class Room extends DurableObject<Env> {
       teams: s.teams,
       paused: s.paused,
       game,
+      cup: s.cup ? cupView(s.cup, s.teams.map((t) => t.id)) : null,
     };
   }
 }

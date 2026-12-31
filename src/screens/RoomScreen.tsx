@@ -6,6 +6,7 @@ import { Lanterns, Sky } from "../components/Sky";
 import { Splash, useGameFx } from "../components/Splash";
 import { TopBar } from "../components/TopBar";
 import { pendingKey } from "./Home";
+import { useLandedGame } from "./Cup";
 import { Lobby } from "./Lobby";
 import { QuizScreen } from "./QuizScreen";
 import { OpeningScreen } from "./OpeningScreen";
@@ -48,7 +49,8 @@ export function RoomScreen({ code, asScreen }: { code: string; asScreen: boolean
 
   const conn = useRoom(code, hello);
   useWakeLock(!!conn.view && !conn.ended);
-  const splash = useGameFx(conn.ended ? null : conn.view);
+  const landed = useLandedGame(conn.ended ? null : conn.view, conn.now);
+  const splash = useGameFx(conn.ended ? null : conn.view, landed);
 
   useEffect(() => {
     if (conn.view) sessionStorage.removeItem(pendingKey(code));

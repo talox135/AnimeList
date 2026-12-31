@@ -240,7 +240,7 @@ export const GAMES: GameMeta[] = [
     jp: "顔文字",
     color: "#ffb02e",
     desc: "Poznej anime podle 3–5 emoji. Buď z našich sad, nebo je vymýšlíte vy sami.",
-    how: ["Luští se 3 až 5 emoji", "Máte tři pokusy", "Dřív znamená víc bodů"],
+    how: ["Luští se 3 až 5 emoji", "Máte pět pokusů", "Dřív znamená víc bodů"],
     group: "hadani",
     min: 1,
     time: "5–10 min",

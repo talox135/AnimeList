@@ -67,7 +67,7 @@ function begin(s: DrawState, ctx: PartyCtx) {
   s.guessed = [];
   s.chat = [];
   s.strokes = [];
-  setStage(s, "pick", 15_000, ctx.now);
+  setStage(s, "pick", 25_000, ctx.now);
 }
 
 function choose(s: DrawState, i: number, now: number) {
