@@ -143,6 +143,7 @@ const NICK: Record<string, string[]> = {
   "Record of Rag": ["ragnarok"],
   "The Ancient Magus": ["magus bride"],
   "Little Witch": ["lwa"],
+  "Tengoku": ["heavenly delusion", "tengoku"],
   "High School DxD": ["dxd"],
   "Hunter x": ["hxh"],
 };

@@ -14,7 +14,7 @@
 - `game.reveal` musí každou hru dovést k `reveal`, aby master mohl vždycky skončit (hlídá to simulace „dojde do konce“).
 - Zvuk: společné zvuky hraje obrazovka, jen když na ni někdo klepl (`view.tvSound`), jinak telefon mastera. Nahrávky z Pozpátku (`src/tape.ts`) chodí zprávou `tape` mimo stav místnosti.
 - Výběr anime pro hry: vždycky přes `pool()` / `byPopularity()` / `freshAnime()` z `worker/data.ts` (respektuje vyřazená anime a co už dnes bylo), nikdy přímo `dataset.anime`. Co hra ukáže, označit přes `used()`. Celý `dataset` je jen na kontrolu odpovědí. `Room.enter()` musí běžet před vším, co může hru posunout.
-- Vyřazená (super niche) anime: výchozí seznam je `data/vyrazene.json`, master si ho mění v lobby (záložka Anime).
+- Vyřazená anime: výchozí seznam je `data/vyrazene.json` (u anime, která mají jen 1–2 lidi, si uživatel vybral přesně, co zůstane), master si ho mění v lobby (záložka Anime). Při velké změně výchozího seznamu zvednout číslo v `POOL` (`src/storage.ts`), jinak ho přebije výběr uložený v telefonu.
 - Jména postav jsou bez příjmení (`c.name`, výjimky ve `worker/names.ts`), celé jméno je `c.full`. Psané odpovědi porovnávat přes `namesOf(c)`.
 - Impostor se losuje čistě náhodně, žádné střídání (hráči ho prokoukli).
 - Dotazy na AniList dělá telefon (`src/anilist.ts`), ze serverů Cloudflare vrací 403.
