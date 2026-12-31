@@ -1,6 +1,6 @@
 // Připojení k místnosti přes WebSocket s automatickým obnovením spojení.
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ClientMsg, RoomView, ServerMsg, Standing } from "../shared/protocol";
+import { APP_V, type ClientMsg, type RoomView, type ServerMsg, type Standing } from "../shared/protocol";
 import { fx, sfx } from "./fx";
 import { store } from "./storage";
 
@@ -97,7 +97,7 @@ export function useRoom(code: string, hello: HelloInfo | null): RoomConn {
           token = Array.from(crypto.getRandomValues(new Uint8Array(20)), (b) => b.toString(16).padStart(2, "0")).join("");
           store.setToken(code, token, asScreen);
         }
-        const msg: ClientMsg = { t: "hello", token, name: h?.name, avatar: h?.avatar, asScreen };
+        const msg: ClientMsg = { t: "hello", token, name: h?.name, avatar: h?.avatar, asScreen, v: APP_V };
         ws.send(JSON.stringify(msg));
         pingTimer = window.setInterval(() => {
           if (ws.readyState !== WebSocket.OPEN) return;

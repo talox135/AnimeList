@@ -3,6 +3,7 @@
 import { DurableObject } from "cloudflare:workers";
 import {
   TAPE_MAX,
+  APP_V,
   AVATARS,
   MAX_PLAYERS,
   REACTIONS,
@@ -59,6 +60,7 @@ const TITLE_MS = 2800;
 const MIN_POOL = 40;
 /** Kolik věcí si místnost (a každý telefon) pamatuje, aby se neopakovaly. */
 const MEMORY_MAX = 4000;
+const OLD_PAGE: ServerMsg = { t: "error", code: "old", message: "Obnov si stránku, máš starou verzi a losování neuvidíš." };
 /** Hry mimo stavebnici. */
 const SOLO_KINDS = ["quiz", "opening", "whoami", "animedle", "krillion", "emoji", "reveal"];
 
@@ -101,6 +103,7 @@ interface RoomState {
 
 interface Attachment {
   playerId: string | null;
+  old?: boolean; // telefon má načtenou starou verzi stránky
 }
 
 function token(): string {
@@ -424,7 +427,8 @@ export class Room extends DurableObject<Env> {
       }
     }
 
-    ws.serializeAttachment({ playerId: player.id } satisfies Attachment);
+    const old = !(Number(msg.v) >= APP_V);
+    ws.serializeAttachment({ playerId: player.id, old } satisfies Attachment);
     if (player.role === "screen") player.sound = false;
     s.emptySince = null;
     if (player.id === s.masterId) s.masterAwaySince = null;
@@ -433,6 +437,7 @@ export class Room extends DurableObject<Env> {
     this.save();
     this.sendTo(ws, { t: "welcome", token: player.token, playerId: player.id });
     this.broadcast();
+    if (old) this.sendTo(ws, OLD_PAGE);
     await this.scheduleAlarm();
   }
 
@@ -650,6 +655,8 @@ export class Room extends DurableObject<Env> {
           this.sendTo(ws, { t: "error", code: "cup", message: err });
           return;
         }
+        // Stará verze stránky bednu ukázat neumí, tak ať to ten člověk aspoň ví.
+        for (const w of this.openSockets()) if ((w.deserializeAttachment() as Attachment | null)?.old) this.sendTo(w, OLD_PAGE);
         break;
       }
       case "cup.cancel": {

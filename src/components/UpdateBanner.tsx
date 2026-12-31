@@ -1,4 +1,4 @@
-// Když se mezitím nasadí nová verze webu, nabídne obnovení stránky
+// Když se mezitím nasadí nová verze webu, v lobby se stránka obnoví sama, během hry to jen nabídne
 // (místnost i body zůstanou, po obnovení se automaticky připojíš zpátky).
 import { useEffect, useState } from "react";
 
@@ -16,6 +16,15 @@ async function latestScript(): Promise<string | null> {
   }
 }
 
+const TRIED = "as:reloaded";
+
+/** V lobby není o co přijít. Kdo zrovna něco píše, nastavuje nebo kouká na bednu, toho nerušíme. */
+function safeToReload(): boolean {
+  const el = document.activeElement;
+  const typing = !!el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+  return document.documentElement.dataset.world === "lobby" && !typing && !document.querySelector(".sheet, .spin");
+}
+
 export function UpdateBanner() {
   const [outdated, setOutdated] = useState(false);
   useEffect(() => {
@@ -24,9 +33,19 @@ export function UpdateBanner() {
     let stopped = false;
     const check = async () => {
       const latest = await latestScript();
-      if (!stopped && latest && latest !== mine) setOutdated(true);
+      if (stopped || !latest || latest === mine) return;
+      setOutdated(true);
+      try {
+        // Jen jednou na každou verzi, ať se stránka nikdy neobnovuje dokola.
+        if (safeToReload() && sessionStorage.getItem(TRIED) !== latest) {
+          sessionStorage.setItem(TRIED, latest);
+          location.reload();
+        }
+      } catch {
+        /* zůstane tlačítko */
+      }
     };
-    const id = window.setInterval(check, 60_000);
+    const id = window.setInterval(check, 20_000);
     const onVis = () => document.visibilityState === "visible" && check();
     document.addEventListener("visibilitychange", onVis);
     void check();

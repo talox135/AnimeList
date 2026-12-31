@@ -14,7 +14,7 @@ const COUNT = 44;
 const WIN = 38;
 
 type Stage = "box" | "spin" | "land";
-const stageAt = (ms: number): Stage => (ms >= LAND_AT ? "land" : ms >= BOX_MS && !calm() ? "spin" : "box");
+const stageAt = (ms: number): Stage => (ms >= LAND_AT ? "land" : ms >= BOX_MS ? "spin" : "box");
 
 /** V jaké části je losování. `live` = dopad jsme opravdu viděli (ne až po obnovení stránky). */
 export function useSpinStage(draw: CupDraw | null | undefined, now: () => number): { stage: Stage; live: boolean } | null {
@@ -131,7 +131,7 @@ export function CaseSpin({ view, conn, tv = false, onPlay, onSettings, onAgain, 
       {stage === "spin" && (
         <div className="spin-stage">
           <b className="spin-title">Bedna vybírá…</b>
-          <Reel key={draw.no} games={view.cup!.games} draw={draw} now={conn.now} />
+          {calm() ? <Flip key={draw.at} games={view.cup!.games} draw={draw} now={conn.now} /> : <Reel key={draw.at} games={view.cup!.games} draw={draw} now={conn.now} />}
         </div>
       )}
       {stage === "land" && (
@@ -228,6 +228,28 @@ function Reel({ games, draw, now }: { games: GameKind[]; draw: CupDraw; now: () 
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** Losování bez pohybu (omezené animace, na některých telefonech i úsporný režim): karty se na místě střídají čím dál pomaleji. */
+function Flip({ games, draw, now }: { games: GameKind[]; draw: CupDraw; now: () => number }) {
+  const { strip } = useMemo(() => buildStrip(games, draw), [games, draw]);
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      const p = Math.max(0, Math.min(1, (now() - draw.at - BOX_MS) / SPIN_MS));
+      setI(Math.round(WIN * (1 - Math.pow(1 - p, 3))));
+    }, 80);
+    return () => window.clearInterval(id);
+  }, [draw, now]);
+  useEffect(() => {
+    if (i) sfx("reel", true);
+  }, [i]);
+  return (
+    <div className="reel-card reel-one" style={{ ["--world" as string]: gameMeta(strip[i]).color }}>
+      <GameArt id={strip[i]} />
+      <b>{gameMeta(strip[i]).name}</b>
     </div>
   );
 }

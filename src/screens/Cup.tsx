@@ -121,7 +121,7 @@ export function CupPanel({ view, conn, onSettings }: { view: RoomView; conn: Roo
       </Card>
       {sheet}
       {draw &&
-        hidden !== draw.no &&
+        hidden !== draw.at &&
         (isMaster ? (
           <CaseSpin
             view={view}
@@ -132,7 +132,7 @@ export function CupPanel({ view, conn, onSettings }: { view: RoomView; conn: Roo
             onClose={() => conn.send({ t: "cup.cancel" })}
           />
         ) : (
-          <CaseSpin view={view} conn={conn} onClose={() => setHidden(draw.no)} />
+          <CaseSpin view={view} conn={conn} onClose={() => setHidden(draw.at)} />
         ))}
     </>
   );

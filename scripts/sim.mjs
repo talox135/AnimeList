@@ -32,7 +32,7 @@ class Phone {
       this.closed = null;
       this.ws = new WebSocket(`${WS_BASE}/api/rooms/${this.code}/ws`);
       this.ws.on("open", () => {
-        this.ws.send(JSON.stringify({ t: "hello", token: this.token, name: this.name, avatar: this.avatar, asScreen: this.asScreen }));
+        this.ws.send(JSON.stringify({ t: "hello", token: this.token, name: this.name, avatar: this.avatar, asScreen: this.asScreen, v: this.v ?? 99 }));
       });
       this.ws.on("message", (data) => {
         const text = data.toString();
@@ -1497,6 +1497,15 @@ async function main() {
     boss.send({ t: "teams.shuffle" });
     await sleep(80);
     check(boss.msgs.at(-1).t === "error" && boss.view.teams.map((t) => t.id).join() === teamIds, "týmy se během turnaje nezamíchají");
+
+    // Kdo má načtenou starou verzi stránky, dostane při losování upozornění.
+    const stale = new Phone(boss.code, { name: "Stará stránka" });
+    stale.v = 0;
+    await stale.connect();
+    await sleep(80);
+    check(stale.msgs.some((m) => m.t === "error" && m.code === "old" && !m.fatal), "stará verze stránky dostane výzvu k obnovení");
+    boss.send({ t: "kick", playerId: stale.id });
+    await boss.waitFor((v) => v.players.every((p) => p.id !== stale.id), "pryč");
 
     // Tři hry, všichni vidí stejný los. Body dostane tým, který vyhrál.
     const got = [];

@@ -885,6 +885,9 @@ export interface AnimeIndex {
   anime: { id: number; title: string; alts: string[]; tier: Tier; op: number; ed: number; cover: string | null; pop: number; seenBy: string[] }[];
 }
 
+/** Verze stránky. Zvednout, když starý klient něco důležitého neumí ukázat (server mu pak řekne, ať se obnoví). */
+export const APP_V = 2;
+
 // ---------- Turnaj ----------
 
 /** „win“ = bod dostane jen tým, který hru vyhrál. „place“ = body za umístění. */
@@ -938,7 +941,7 @@ export interface RoomView {
 // ---------- Zprávy klient -> server ----------
 
 export type ClientMsg =
-  | { t: "hello"; token?: string; name?: string; avatar?: string; asScreen?: boolean }
+  | { t: "hello"; token?: string; name?: string; avatar?: string; asScreen?: boolean; v?: number }
   | { t: "profile"; name?: string; avatar?: string; list?: string | null }
   | { t: "kick"; playerId: string }
   | { t: "transferMaster"; playerId: string }
