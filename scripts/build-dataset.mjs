@@ -307,47 +307,55 @@ function cleanMedia(m) {
 const THEMES_ENDPOINTS = ["https://graphql.animethemes.moe/", "https://rs.animethemes.moe/graphql"];
 const THEMES_BATCH = 8;
 
-// AnimeThemes dotazy občas přejmenuje (v prosinci 2026 find… → filter…), takže se nejdřív zeptáme, jak se jmenuje teď.
-const SCHEMA_Q = `{ __schema { queryType { fields { name args { name type { kind name ofType { kind name ofType { name } } } } type { kind name ofType { kind name ofType { kind name ofType { name } } } } } } } }`;
-let themesField = null; // { name, arg, wrap }
+// AnimeThemes pole občas přejmenuje (prosinec 2026: findAnimeByExternalSite → filter…, animethemes → …),
+// takže se nejdřív zeptáme na schéma a dotaz složíme podle něj. Výsledek má pořád stejné názvy (aliasy).
+const SCHEMA_Q = `{ __schema { queryType { name } types { name fields { name type { kind name ofType { kind name ofType { kind name ofType { kind name } } } } } } } }`;
+let themesQ = null;
 
-async function themesSchema(endpoint) {
-  const fallback = { name: "filterAnimeByExternalSite", arg: "id", wrap: null };
-  try {
-    const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json", "User-Agent": "anime-silvestr-party-quiz" }, body: JSON.stringify({ query: SCHEMA_Q }) });
-    const json = await res.json();
-    const f = json?.data?.__schema?.queryType?.fields?.find((x) => /AnimeByExternalSite$/.test(x.name));
-    if (!f) {
-      log(`  AnimeThemes schéma: ${JSON.stringify(json).slice(0, 300)}`);
-      return fallback;
+const baseType = (t) => (t?.ofType ? baseType(t.ofType) : t?.name);
+
+export function buildThemesQuery(schema) {
+  const types = new Map(schema.types.map((t) => [t.name, t.fields ?? []]));
+  // Pole typu podle vzoru. Vrací "alias: jméno" a typ, na který vede (přes nodes / edges, když je tam stránkování).
+  const pick = (type, alias, re) => {
+    const f = types.get(type)?.find((x) => x.name === alias) ?? types.get(type)?.find((x) => re.test(x.name));
+    if (!f) throw new Error(`typ ${type} nemá ${alias} (má: ${(types.get(type) ?? []).map((x) => x.name).join(", ")})`);
+    return { head: f.name === alias ? alias : `${alias}: ${f.name}`, type: baseType(f.type) };
+  };
+  const opt = (type, alias, re = /$^/) => {
+    try {
+      return pick(type, alias, re).head;
+    } catch {
+      return "";
     }
-    log(`  AnimeThemes dotaz: ${JSON.stringify(f)}`);
-    const arg = f.args.find((a) => /id/i.test(a.name) && a.name !== "site")?.name ?? "id";
-    const list = JSON.stringify(f.type).includes('"LIST"');
-    return { name: f.name, arg, wrap: list ? null : "data" };
-  } catch (e) {
-    log(`  AnimeThemes schéma: ${e.message}`);
-    return fallback;
-  }
+  };
+  // Seznam: buď rovnou pole, nebo { nodes { … } }.
+  const list = (ref, body) => (types.get(ref.type)?.some((x) => x.name === "nodes") ? `${ref.head} { nodes { ${body(baseType(types.get(ref.type).find((x) => x.name === "nodes").type))} } }` : `${ref.head} { ${body(ref.type)} }`);
+
+  const root = pick(schema.queryType.name, "found", /AnimeByExternalSite$/);
+  const themes = pick(root.type, "animethemes", /^(anime)?themes$/i);
+  const resources = pick(root.type, "resources", /resources/i);
+  const theme = (T) => {
+    const song = pick(T, "song", /^song$/i);
+    const entries = pick(T, "animethemeentries", /entries$/i);
+    return `type sequence ${opt(T, "slug")} ${song.head} { title { romaji } performances { as artist { name { main } } } }
+      ${list(entries, (E) => `${opt(E, "version")} ${opt(E, "episodes")} ${opt(E, "spoiler")} ${opt(E, "nsfw")} ${list(pick(E, "videos", /videos$/i), (V) => `${opt(V, "basename")} link resolution ${opt(V, "nc")} audio { link }`)}`)}`;
+  };
+  return `query ($ids: [Int!]) { ${root.head}(site: ANILIST, id: $ids) { ${list(resources, () => "site externalId")} ${list(themes, theme)} } }`;
 }
 
-const themesQuery = ({ name, arg, wrap }) => `
-query ($ids: [Int!]) {
-  found: ${name}(site: ANILIST, ${arg}: $ids${wrap ? ", first: 100" : ""}) {
-    ${wrap ? `${wrap} {` : ""}
-    slug
-    resources { nodes { site externalId } }
-    animethemes {
-      type sequence slug
-      song { title { romaji } performances { as artist { name { main } } } }
-      animethemeentries {
-        version episodes spoiler nsfw
-        videos { nodes { basename link resolution nc audio { link } } }
-      }
-    }
-    ${wrap ? "}" : ""}
-  }
-}`;
+async function themesQuery(endpoint) {
+  if (themesQ) return themesQ;
+  const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json", "User-Agent": "anime-silvestr-party-quiz" }, body: JSON.stringify({ query: SCHEMA_Q }) });
+  const schema = (await res.json())?.data?.__schema;
+  if (!schema) throw new Error("schéma nedostupné");
+  for (const t of schema.types) if (/^(Anime|Theme|Song|Video|Audio|Perf|Artist)\w*$/.test(t.name) && t.fields) log(`  schéma ${t.name}: ${t.fields.map((f) => `${f.name}:${baseType(f.type)}`).join(" ")}`);
+  themesQ = buildThemesQuery(schema);
+  log(`  dotaz: ${themesQ}`);
+  return themesQ;
+}
+
+const nodes = (x) => (Array.isArray(x) ? x : x?.nodes ?? []);
 
 async function themesGql(variables) {
   for (const endpoint of THEMES_ENDPOINTS) {
@@ -357,7 +365,7 @@ async function themesGql(variables) {
         res = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json", "User-Agent": "anime-silvestr-party-quiz" },
-          body: JSON.stringify({ query: themesQuery((themesField ??= await themesSchema(endpoint))), variables }),
+          body: JSON.stringify({ query: await themesQuery(endpoint), variables }),
         });
       } catch (e) {
         log(`  AnimeThemes síťová chyba (${e.message})…`);
@@ -388,11 +396,11 @@ function pickVideo(videos) {
 }
 
 function cleanThemes(anime) {
-  return (anime.animethemes ?? [])
+  return nodes(anime.animethemes)
     .map((t) => {
-      const entries = [...(t.animethemeentries ?? [])].sort((a, b) => (a.version ?? 1) - (b.version ?? 1));
+      const entries = [...nodes(t.animethemeentries)].sort((a, b) => (a.version ?? 1) - (b.version ?? 1));
       const entry = entries[0];
-      const video = pickVideo(entry?.videos?.nodes ?? []);
+      const video = pickVideo(nodes(entry?.videos));
       return {
         type: t.type === "ED" ? "ED" : "OP",
         sequence: t.sequence ?? 1,
@@ -414,9 +422,9 @@ async function fetchThemesBatch(ids) {
   const data = await themesGql({ ids });
   if (!data) return null;
   const out = new Map(ids.map((id) => [id, []]));
-  for (const anime of (Array.isArray(data.found) ? data.found : data.found?.data) ?? []) {
+  for (const anime of nodes(data.found)) {
     const themes = cleanThemes(anime);
-    for (const r of anime.resources?.nodes ?? []) {
+    for (const r of nodes(anime.resources)) {
       if (r.site === "ANILIST" && out.has(r.externalId)) out.set(r.externalId, [...out.get(r.externalId), ...themes]);
     }
   }
