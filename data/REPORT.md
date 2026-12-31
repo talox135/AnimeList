@@ -1,6 +1,6 @@
 # Report párování anime listů
 
-Vygenerováno: 2026-12-31T10:36:48.527Z
+Vygenerováno: 2026-12-31T10:40:05.626Z
 
 Lidé: BULLYPRIME, Kubax, Mikey, Máťa, Pajda, talox · Anime celkem: **195** · s openingy/endingy: **171**
 
@@ -238,7 +238,7 @@ Obtížnost: niche (1 člověk) **104** · střední (2–3) **64** · známé (
 | Hunter x Hunter | [Hunter x Hunter (2011)](https://anilist.co/anime/11061) (2011, TV) | ✍️ ručně |
 | Blue Period | [Blue Period](https://anilist.co/anime/128705) (2021, ONA) | 1.05 |
 | Great Pretender | [Great Pretender](https://anilist.co/anime/110349) (2020, ONA) | 1.05 |
-| Castlevania | — | ❌ nenalezeno |
+| Castlevania | — | ⏭️ přeskočeno |
 | Don't Toy with Me, Miss Nagatoro | [DON'T TOY WITH ME, MISS NAGATORO](https://anilist.co/anime/120697) (2021, TV) | 1.07 |
 | Komi Can't Communicate | [Komi Can’t Communicate](https://anilist.co/anime/133965) (2021, TV) | 1.06 |
 | Rascal Does Not Dream of Bunny Girl Senpai | [Rascal Does Not Dream of Bunny Girl Senpai](https://anilist.co/anime/101291) (2018, TV) | 1.07 |
@@ -283,7 +283,7 @@ Obtížnost: niche (1 člověk) **104** · střední (2–3) **64** · známé (
 | Fullmetal Alchemist | [Fullmetal Alchemist](https://anilist.co/anime/121) (2003, TV) | ✍️ ručně |
 | The Ancient Magus' Bride | [The Ancient Magus' Bride](https://anilist.co/anime/98436) (2017, TV) | 1.06 |
 | Saga of Tanya the Evil | [Saga of Tanya the Evil](https://anilist.co/anime/21613) (2017, TV) | 1.07 |
-| Little Witch Academia | [Little Witch Academia](https://anilist.co/anime/14349) (2013, MOVIE) | 1.06 |
+| Little Witch Academia | [Little Witch Academia (TV)](https://anilist.co/anime/21858) (2017, TV) | ✍️ ručně |
 | Akame ga Kill! | [Akame ga Kill!](https://anilist.co/anime/20613) (2014, TV) | 1.07 |
 | Bungo Stray Dogs | [Bungo Stray Dogs](https://anilist.co/anime/21311) (2016, TV) | 1.07 |
 | Hyouka | [Hyouka](https://anilist.co/anime/12189) (2012, TV) | 1.07 |
@@ -421,7 +421,3 @@ Obtížnost: niche (1 člověk) **104** · střední (2–3) **64** · známé (
 | Clannad: After Story | [Clannad: After Story](https://anilist.co/anime/4181) (2008, TV) | 1.07 |
 | My Hero Academia | [My Hero Academia](https://anilist.co/anime/21459) (2016, TV) | 1.07 |
 | Bungo Stray Dogs | [Bungo Stray Dogs](https://anilist.co/anime/21311) (2016, TV) | 1.07 |
-
-## ⚠️ K ověření
-
-- **Castlevania** (Máťa) → nic
