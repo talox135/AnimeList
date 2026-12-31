@@ -1,10 +1,10 @@
 # Report párování anime listů
 
-Vygenerováno: 2026-12-25T10:36:21.856Z
+Vygenerováno: 2026-12-31T10:36:48.527Z
 
-Lidé: BULLYPRIME, Kubax, Mikey, Pajda, talox · Anime celkem: **176** · s openingy/endingy: **171**
+Lidé: BULLYPRIME, Kubax, Mikey, Máťa, Pajda, talox · Anime celkem: **195** · s openingy/endingy: **171**
 
-Obtížnost: niche (1 člověk) **94** · střední (2–3) **63** · známé (4+) **19**
+Obtížnost: niche (1 člověk) **104** · střední (2–3) **64** · známé (4+) **27**
 
 Špatné spárování opravíš v `data/overrides.json`: název z listu → AniList ID (z adresy anilist.co/anime/ID), nebo `null` = přeskočit.
 
@@ -225,6 +225,70 @@ Obtížnost: niche (1 člověk) **94** · střední (2–3) **63** · známé (4
 | Death Note | [Death Note](https://anilist.co/anime/1535) (2006, TV) | 1.07 |
 | Demon Slayer: Kimetsu no Yaiba | [Demon Slayer: Kimetsu no Yaiba](https://anilist.co/anime/101922) (2019, TV) | 1.07 |
 
+## Máťa
+
+| Z listu | Spárováno | Skóre |
+|---|---|---|
+| Death Note | [Death Note](https://anilist.co/anime/1535) (2006, TV) | 1.07 |
+| JoJo's Bizarre Adventure | [JoJo's Bizarre Adventure (TV)](https://anilist.co/anime/14719) (2012, TV) | ✍️ ručně |
+| Blue Lock | [BLUE LOCK](https://anilist.co/anime/137822) (2022, TV) | 1.07 |
+| Haikyuu!! | [HAIKYU!!](https://anilist.co/anime/20464) (2014, TV) | 1.07 |
+| Kuroko's Basketball | [Kuroko's Basketball](https://anilist.co/anime/11771) (2012, TV) | 1.07 |
+| Tower of God | [Tower of God](https://anilist.co/anime/115230) (2020, TV) | 1.07 |
+| Hunter x Hunter | [Hunter x Hunter (2011)](https://anilist.co/anime/11061) (2011, TV) | ✍️ ručně |
+| Blue Period | [Blue Period](https://anilist.co/anime/128705) (2021, ONA) | 1.05 |
+| Great Pretender | [Great Pretender](https://anilist.co/anime/110349) (2020, ONA) | 1.05 |
+| Castlevania | — | ❌ nenalezeno |
+| Don't Toy with Me, Miss Nagatoro | [DON'T TOY WITH ME, MISS NAGATORO](https://anilist.co/anime/120697) (2021, TV) | 1.07 |
+| Komi Can't Communicate | [Komi Can’t Communicate](https://anilist.co/anime/133965) (2021, TV) | 1.06 |
+| Rascal Does Not Dream of Bunny Girl Senpai | [Rascal Does Not Dream of Bunny Girl Senpai](https://anilist.co/anime/101291) (2018, TV) | 1.07 |
+| Chainsaw Man | [Chainsaw Man](https://anilist.co/anime/127230) (2022, TV) | 1.07 |
+| Jujutsu Kaisen | [JUJUTSU KAISEN](https://anilist.co/anime/113415) (2020, TV) | 1.07 |
+| Fullmetal Alchemist: Brotherhood | [Fullmetal Alchemist: Brotherhood](https://anilist.co/anime/5114) (2009, TV) | ✍️ ručně |
+| Re:Zero − Starting Life in Another World | [Re:ZERO -Starting Life in Another World-](https://anilist.co/anime/21355) (2016, TV) | 1.07 |
+| Attack on Titan | [Attack on Titan](https://anilist.co/anime/16498) (2013, TV) | 1.07 |
+| Frieren: Beyond Journey's End | [Frieren: Beyond Journey’s End](https://anilist.co/anime/154587) (2023, TV) | 1.05 |
+| Mob Psycho 100 | [Mob Psycho 100](https://anilist.co/anime/21507) (2016, TV) | 1.07 |
+| Monster | [Monster](https://anilist.co/anime/19) (2004, TV) | ✍️ ručně |
+| The Apothecary Diaries | [The Apothecary Diaries](https://anilist.co/anime/161645) (2023, TV) | 1.07 |
+| Vinland Saga | [Vinland Saga](https://anilist.co/anime/101348) (2019, TV) | 1.07 |
+| The Seven Deadly Sins | [The Seven Deadly Sins](https://anilist.co/anime/20789) (2014, TV) | 1.07 |
+| Darling in the Franxx | [DARLING in the FRANXX](https://anilist.co/anime/99423) (2018, TV) | 1.07 |
+| Howl's Moving Castle | [Howl‘s Moving Castle](https://anilist.co/anime/431) (2004, MOVIE) | 0.99 |
+| A Silent Voice | [A Silent Voice](https://anilist.co/anime/20954) (2016, MOVIE) | 1.06 |
+| Your Name | [Your Name.](https://anilist.co/anime/21519) (2016, MOVIE) | 1.05 |
+| Cyberpunk: Edgerunners | [Cyberpunk: Edgerunners](https://anilist.co/anime/120377) (2022, ONA) | 1.05 |
+| Fool Night | [Fool Night](https://anilist.co/anime/213457) (2026, ONA) | 1.05 |
+| Witch Hat Atelier | [Witch Hat Atelier](https://anilist.co/anime/147105) (2026, ONA) | 1.05 |
+| Your Lie in April | [Your lie in April](https://anilist.co/anime/20665) (2014, TV) | 1.07 |
+| Berserk: The Golden Age Arc I - The Egg of the King | [Berserk: The Golden Age Arc I - The Egg of the King](https://anilist.co/anime/10218) (2012, MOVIE) | 1.06 |
+| Demon Slayer: Kimetsu no Yaiba | [Demon Slayer: Kimetsu no Yaiba](https://anilist.co/anime/101922) (2019, TV) | 1.07 |
+| Aoashi | [Aoashi](https://anilist.co/anime/134732) (2022, TV) | 1.07 |
+| Vampire in the Garden | [Vampire in the Garden](https://anilist.co/anime/108357) (2022, ONA) | 1.05 |
+| Sakamoto Days | [SAKAMOTO DAYS](https://anilist.co/anime/177709) (2025, ONA) | 1.05 |
+| My Hero Academia | [My Hero Academia](https://anilist.co/anime/21459) (2016, TV) | 1.07 |
+| B: The Beginning | [B: The Beginning](https://anilist.co/anime/21665) (2018, ONA) | 1.05 |
+| Thus Spoke Rohan Kishibe | [Thus Spoke Rohan Kishibe](https://anilist.co/anime/21778) (2017, OVA) | 1.03 |
+| Beastars | [BEASTARS](https://anilist.co/anime/107660) (2019, TV) | 1.07 |
+| Kakegurui | [Kakegurui](https://anilist.co/anime/98314) (2017, TV) | 1.07 |
+| Record of Ragnarok | [Record of Ragnarok](https://anilist.co/anime/127399) (2021, ONA) | 1.05 |
+| Uzumaki | [Uzumaki](https://anilist.co/anime/111314) (2024, TV) | 1.07 |
+| High School DxD | [High School DxD](https://anilist.co/anime/11617) (2012, TV) | 1.07 |
+| Tokyo Ghoul | [Tokyo Ghoul](https://anilist.co/anime/20605) (2014, TV) | 1.07 |
+| Dr. Stone | [Dr. STONE](https://anilist.co/anime/105333) (2019, TV) | 1.07 |
+| Dororo | [Dororo](https://anilist.co/anime/101347) (2019, TV) | 1.07 |
+| That Time I Got Reincarnated as a Slime | [That Time I Got Reincarnated as a Slime](https://anilist.co/anime/101280) (2018, TV) | 1.07 |
+| Kaiju No. 8 | [Kaiju No. 8](https://anilist.co/anime/153288) (2024, TV) | 1.07 |
+| Classroom of the Elite | [Classroom of the Elite](https://anilist.co/anime/98659) (2017, TV) | 1.07 |
+| Fullmetal Alchemist | [Fullmetal Alchemist](https://anilist.co/anime/121) (2003, TV) | ✍️ ručně |
+| The Ancient Magus' Bride | [The Ancient Magus' Bride](https://anilist.co/anime/98436) (2017, TV) | 1.06 |
+| Saga of Tanya the Evil | [Saga of Tanya the Evil](https://anilist.co/anime/21613) (2017, TV) | 1.07 |
+| Little Witch Academia | [Little Witch Academia](https://anilist.co/anime/14349) (2013, MOVIE) | 1.06 |
+| Akame ga Kill! | [Akame ga Kill!](https://anilist.co/anime/20613) (2014, TV) | 1.07 |
+| Bungo Stray Dogs | [Bungo Stray Dogs](https://anilist.co/anime/21311) (2016, TV) | 1.07 |
+| Hyouka | [Hyouka](https://anilist.co/anime/12189) (2012, TV) | 1.07 |
+| Gachiakuta | [Gachiakuta](https://anilist.co/anime/178025) (2025, TV) | 1.07 |
+
 ## Pajda
 
 | Z listu | Spárováno | Skóre |
@@ -357,3 +421,7 @@ Obtížnost: niche (1 člověk) **94** · střední (2–3) **63** · známé (4
 | Clannad: After Story | [Clannad: After Story](https://anilist.co/anime/4181) (2008, TV) | 1.07 |
 | My Hero Academia | [My Hero Academia](https://anilist.co/anime/21459) (2016, TV) | 1.07 |
 | Bungo Stray Dogs | [Bungo Stray Dogs](https://anilist.co/anime/21311) (2016, TV) | 1.07 |
+
+## ⚠️ K ověření
+
+- **Castlevania** (Máťa) → nic

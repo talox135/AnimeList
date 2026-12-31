@@ -2986,5 +2986,331 @@
     "format": "ONA",
     "score": 1.05,
     "alternatives": []
+  },
+  "great pretender": {
+    "query": "Great Pretender",
+    "id": 110349,
+    "title": "Great Pretender",
+    "year": 2020,
+    "format": "ONA",
+    "score": 1.05,
+    "alternatives": [
+      {
+        "id": 170935,
+        "title": "GREAT PRETENDER razbliuto",
+        "year": 2024
+      }
+    ]
+  },
+  "castlevania": {
+    "query": "Castlevania",
+    "id": null,
+    "title": null,
+    "score": 0,
+    "alternatives": []
+  },
+  "mob psycho 100": {
+    "query": "Mob Psycho 100",
+    "id": 21507,
+    "title": "Mob Psycho 100",
+    "year": 2016,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 101338,
+        "title": "Mob Psycho 100 II",
+        "year": 2019
+      },
+      {
+        "id": 140439,
+        "title": "Mob Psycho 100 III",
+        "year": 2022
+      },
+      {
+        "id": 100353,
+        "title": "Mob Psycho 100 REIGEN The Miraculous Unknown Psychic",
+        "year": 2018
+      }
+    ]
+  },
+  "the apothecary diaries": {
+    "query": "The Apothecary Diaries",
+    "id": 161645,
+    "title": "The Apothecary Diaries",
+    "year": 2023,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 200929,
+        "title": "The Apothecary Diaries: The Late Lady’s Treasure",
+        "year": 2026
+      },
+      {
+        "id": 195516,
+        "title": "The Apothecary Diaries Season 3",
+        "year": 2026
+      },
+      {
+        "id": 176301,
+        "title": "The Apothecary Diaries Season 2",
+        "year": 2025
+      }
+    ]
+  },
+  "howls moving castle": {
+    "query": "Howl's Moving Castle",
+    "id": 431,
+    "title": "Howl‘s Moving Castle",
+    "year": 2004,
+    "format": "MOVIE",
+    "score": 0.99,
+    "alternatives": []
+  },
+  "fool night": {
+    "query": "Fool Night",
+    "id": 213457,
+    "title": "Fool Night",
+    "year": 2026,
+    "format": "ONA",
+    "score": 1.05,
+    "alternatives": []
+  },
+  "berserk the golden age arc i the egg of the king": {
+    "query": "Berserk: The Golden Age Arc I - The Egg of the King",
+    "id": 10218,
+    "title": "Berserk: The Golden Age Arc I - The Egg of the King",
+    "year": 2012,
+    "format": "MOVIE",
+    "score": 1.06,
+    "alternatives": []
+  },
+  "aoashi": {
+    "query": "Aoashi",
+    "id": 134732,
+    "title": "Aoashi",
+    "year": 2022,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 191788,
+        "title": "Aoashi Season 2",
+        "year": 2026
+      },
+      {
+        "id": 221350,
+        "title": "Aoashi 2nd Season Part 2",
+        "year": 2027
+      }
+    ]
+  },
+  "vampire in the garden": {
+    "query": "Vampire in the Garden",
+    "id": 108357,
+    "title": "Vampire in the Garden",
+    "year": 2022,
+    "format": "ONA",
+    "score": 1.05,
+    "alternatives": []
+  },
+  "sakamoto days": {
+    "query": "Sakamoto Days",
+    "id": 177709,
+    "title": "SAKAMOTO DAYS",
+    "year": 2025,
+    "format": "ONA",
+    "score": 1.05,
+    "alternatives": [
+      {
+        "id": 204363,
+        "title": "SAKAMOTO DAYS Season 2",
+        "year": 2027
+      },
+      {
+        "id": 184237,
+        "title": "SAKAMOTO DAYS Part 2",
+        "year": 2025
+      }
+    ]
+  },
+  "b the beginning": {
+    "query": "B: The Beginning",
+    "id": 21665,
+    "title": "B: The Beginning",
+    "year": 2018,
+    "format": "ONA",
+    "score": 1.05,
+    "alternatives": [
+      {
+        "id": 102498,
+        "title": "B: The Beginning: Succession",
+        "year": 2021
+      }
+    ]
+  },
+  "thus spoke rohan kishibe": {
+    "query": "Thus Spoke Rohan Kishibe",
+    "id": 21778,
+    "title": "Thus Spoke Rohan Kishibe",
+    "year": 2017,
+    "format": "OVA",
+    "score": 1.03,
+    "alternatives": []
+  },
+  "beastars": {
+    "query": "Beastars",
+    "id": 107660,
+    "title": "BEASTARS",
+    "year": 2019,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 114194,
+        "title": "BEASTARS Season 2",
+        "year": 2021
+      },
+      {
+        "id": 136880,
+        "title": "BEASTARS Final Season Part 1",
+        "year": 2024
+      },
+      {
+        "id": 187267,
+        "title": "BEASTARS Final Season Part 2",
+        "year": 2026
+      }
+    ]
+  },
+  "record of ragnarok": {
+    "query": "Record of Ragnarok",
+    "id": 127399,
+    "title": "Record of Ragnarok",
+    "year": 2021,
+    "format": "ONA",
+    "score": 1.05,
+    "alternatives": [
+      {
+        "id": 138056,
+        "title": "Record of Ragnarok II",
+        "year": 2023
+      },
+      {
+        "id": 187921,
+        "title": "Record of Ragnarok III",
+        "year": 2025
+      },
+      {
+        "id": 165356,
+        "title": "Record of Ragnarok II Part 2",
+        "year": 2023
+      }
+    ]
+  },
+  "uzumaki": {
+    "query": "Uzumaki",
+    "id": 111314,
+    "title": "Uzumaki",
+    "year": 2024,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": []
+  },
+  "dr stone": {
+    "query": "Dr. Stone",
+    "id": 105333,
+    "title": "Dr. STONE",
+    "year": 2019,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 131518,
+        "title": "Dr. STONE New World",
+        "year": 2023
+      },
+      {
+        "id": 113936,
+        "title": "Dr. STONE: STONE WARS",
+        "year": 2021
+      },
+      {
+        "id": 172019,
+        "title": "Dr. STONE SCIENCE FUTURE",
+        "year": 2025
+      }
+    ]
+  },
+  "the ancient magus bride": {
+    "query": "The Ancient Magus' Bride",
+    "id": 98436,
+    "title": "The Ancient Magus' Bride",
+    "year": 2017,
+    "format": "TV",
+    "score": 1.06,
+    "alternatives": [
+      {
+        "id": 100256,
+        "title": "Mahoyome",
+        "year": 2017
+      },
+      {
+        "id": 124337,
+        "title": "Mahoutsukai no Yome: Gakuin-hen",
+        "year": 2019
+      },
+      {
+        "id": 21688,
+        "title": "The Ancient Magus' Bride: Those Awaiting a Star",
+        "year": 2016
+      }
+    ]
+  },
+  "saga of tanya the evil": {
+    "query": "Saga of Tanya the Evil",
+    "id": 21613,
+    "title": "Saga of Tanya the Evil",
+    "year": 2017,
+    "format": "TV",
+    "score": 1.07,
+    "alternatives": [
+      {
+        "id": 135865,
+        "title": "Saga of Tanya the Evil Season 2",
+        "year": 2026
+      },
+      {
+        "id": 100878,
+        "title": "Saga of Tanya the Evil - the Movie -",
+        "year": 2019
+      },
+      {
+        "id": 135866,
+        "title": "Saga of Tanya the Evil: Operation Desert Pasta",
+        "year": 2021
+      }
+    ]
+  },
+  "little witch academia": {
+    "query": "Little Witch Academia",
+    "id": 14349,
+    "title": "Little Witch Academia",
+    "year": 2013,
+    "format": "MOVIE",
+    "score": 1.06,
+    "alternatives": [
+      {
+        "id": 19489,
+        "title": "Little Witch Academia: The Enchanted Parade",
+        "year": 2015
+      },
+      {
+        "id": 21858,
+        "title": "Little Witch Academia (TV)",
+        "year": 2017
+      }
+    ]
   }
 }
