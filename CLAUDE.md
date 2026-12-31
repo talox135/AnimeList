@@ -5,7 +5,7 @@
 - Server je autoritativní: správné odpovědi a skryté informace posílá `Room.viewFor()` jen tomu, kdo je smí vidět.
 - Stav místnosti se ukládá jako JSON do SQLite tabulky `kv` po každé změně (`save()`), po hibernaci se načte v konstruktoru.
 - Jeden alarm na místnost: `scheduleAlarm()` bere nejbližší z (konec kola, úklid prázdné místnosti, TTL).
-- Vzhled: základ je `src/styles.css`, živá vrstva `src/party.css` (světy her přes `data-world`, přechody, společné hry). Zvuky a efekty jdou přes `src/fx.ts`, přechody mezi stavy hry řeší centrálně `src/components/Splash.tsx` (`useGameFx`). Každá animace musí respektovat `prefers-reduced-motion`.
+- Vzhled: základ je `src/styles.css`, živá vrstva `src/party.css` (světy her přes `data-world`, přechody, společné hry). Zvuky a efekty jdou přes `src/fx.ts`, přechody mezi stavy hry řeší centrálně `src/components/Splash.tsx` (`useGameFx`). Každá animace musí respektovat `prefers-reduced-motion`. Výjimka: losování z bedny (`CaseSpin`) vypadá na všech telefonech stejně, parta to tak chtěla.
 - Jméno, barva, pravidla a ilustrace her jsou v `src/games.tsx`, nastavení v `src/screens/GameSettings.tsx`.
 - Společné hry (mecha, impostor, case) hrají hráči, ne týmy: rozhraní je ve `worker/games/party.ts`, zpráva od klienta je `act`, body přes `give()`.
 - Nová hra = soubor ve `worker/games/` (stav + view funkce), typy ve `shared/protocol.ts`, obrazovka v `src/screens/`.
@@ -28,3 +28,5 @@
 - Uhodni moment: momenty jsou ve `worker/moments.ts` jako `[AniList id, text, klíče]`. Tip sedí, když obsahuje všechna slova některého klíče. `~` před klíčem = moc obecné, tip musí navíc jmenovat anime nebo postavu. Co hra nepozná, rozhodne majitel momentu.
 - Turnaj (`worker/cup.ts`, `src/screens/Cup.tsx`, `src/components/CaseSpin.tsx`): los je na serveru a čistě náhodný (hry se smějí opakovat), klienti jen přehrají bednu podle `draw.at`. Body dostávají týmy, počítá se průměr zisku na připojeného člena. Během turnaje se týmy nemíchají.
 - Každá nová hra potřebuje i záznam v `src/caseFx.ts` (hláška a efekt po vylosování) a v `relaxedSettings()` v `GameSettings.tsx` (pohodové tempo pro dvojice). Hry mimo stavebnici navíc patří do `SOLO_KINDS` ve `worker/room.ts`.
+- Počty kol: hry, kde se hráči střídají po jednom, berou počet tahů z `turnCount()` (0 = podle počtu lidí). Hry, které může ukončit jedna trefa nebo otázka (milionář, padák, moment), se hrají víckrát dokola přes `run` / `runs` v `Core`. Žádná hra nemá skončit po minutě.
+- Výběr emoji (`src/components/EmojiPicker.tsx`) hledá v `src/data/emoji-list.json` (názvy česky i anglicky z Unicode CLDR, stahuje se až při otevření).

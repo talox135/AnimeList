@@ -42,7 +42,7 @@ export interface ImpostorState extends PartyBase {
 export function cleanImpostorSettings(i: Partial<ImpostorSettings> | undefined): ImpostorSettings {
   const d = DEFAULT_IMPOSTOR;
   return {
-    rounds: clampInt(i?.rounds, 1, 6, d.rounds),
+    rounds: clampInt(i?.rounds, 1, 10, d.rounds),
     subject: i?.subject === "character" || i?.subject === "mix" ? i.subject : "anime",
     mode: i?.mode === "twin" ? "twin" : "blank",
     hint: i?.hint === undefined ? d.hint : !!i.hint,

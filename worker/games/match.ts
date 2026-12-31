@@ -4,7 +4,7 @@ import { normalize, similarity } from "../../shared/text";
 import { SCALES } from "../content";
 import { fresh, take, used } from "../data";
 import { sameTopics } from "../decks";
-import { advance, clampInt, cleanText, core, give, here, onTurn, oneOf, setStage, shuffle, viewBase, type Core, type PartyCtx, type PartyModule } from "./partykit";
+import { advance, clampInt, cleanText, core, give, here, onTurn, oneOf, setStage, shuffle, viewBase, type Core, type PartyCtx, type PartyModule, turnCount } from "./partykit";
 
 // ---------- Řekni to samé / hlavně ne stejně ----------
 
@@ -22,11 +22,11 @@ const modeOf = (s: SameState): SameView["mode"] => (s.setting === "mix" ? (s.ind
 export function startSame(o: Record<string, unknown>, active: string[], now: number): SameState | { error: string } {
   if (active.length < 2) return { error: "Na shodu musíte být aspoň 2." };
   const s: SameState = {
-    ...core([...active], clampInt(o.rounds, 3, 15, 8)),
+    ...core([...active], clampInt(o.rounds, 3, 25, 12)),
     kind: "same",
     seconds: clampInt(o.seconds, 10, 60, 25),
     setting: oneOf(o.mode, ["same", "different", "mix"] as const, "mix"),
-    topics: take(sameTopics(), clampInt(o.rounds, 3, 15, 8), (t) => `s:${t}`),
+    topics: take(sameTopics(), clampInt(o.rounds, 3, 25, 12), (t) => `s:${t}`),
     answers: {},
     groups: null,
   };
@@ -111,7 +111,7 @@ export interface ScaleState extends Core {
 export function startScale(o: Record<string, unknown>, active: string[], now: number): ScaleState | { error: string } {
   if (active.length < 2) return { error: "Na stejnou vlnu musíte být aspoň 2." };
   const s: ScaleState = {
-    ...core(shuffle(active), active.length * clampInt(o.turns, 1, 3, 1)),
+    ...core(shuffle(active), turnCount(o.turns, active.length)),
     kind: "scale",
     seconds: clampInt(o.seconds, 15, 120, 45),
     scales: fresh(SCALES, (x) => `l:${x[0]}`),

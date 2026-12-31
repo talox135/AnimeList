@@ -263,7 +263,9 @@ export function question(level: number, used: string[], cat?: string): Question 
     if (!q) continue;
     const key = q.text + q.options[q.correct];
     if (used.includes(key) || (i < 120 && wasUsed(`q:${key}`))) continue;
-    used.push(key);
+    // Stejně položená otázka („Which one is NOT listed as Fantasy…“) v jedné hře podruhé působí jako opakování.
+    if (i < 160 && used.includes(q.text)) continue;
+    used.push(key, q.text);
     markUsed(`q:${key}`, `qc:${name}`, `qt:${name}${no}`, ...subjects.map((id) => `qa:${id}`));
     return q;
   }

@@ -38,8 +38,11 @@ const HIT = 300;
 export function start(o: Record<string, unknown>, active: string[], now: number, lists: Record<string, string | null>): MomentState | { error: string } {
   if (active.length < 2) return { error: "Na Uhodni moment musíte být aspoň 2." };
   const s: MomentState = {
-    ...core(shuffle(active), clampInt(o.laps, 2, 10, 3)),
+    ...core(shuffle(active), clampInt(o.laps, 2, 10, 5)),
     kind: "moment",
+    run: 1,
+    // V malé partě rozhodne jedna trefa, tak se hraje víckrát dokola s novými momenty.
+    runs: clampInt(o.runs, 0, 6, 0) || (active.length <= 3 ? 4 : active.length <= 5 ? 3 : active.length <= 7 ? 2 : 1),
     lists,
     options: {},
     shown: {},
@@ -304,10 +307,15 @@ export const mod: PartyModule<MomentState> = {
     return true;
   },
   next(s, ctx) {
-    if (s.stage === "reveal") {
-      setStage(s, "final", null, ctx.now);
-      s.lastPoints = null;
-    }
+    if (s.stage !== "reveal") return;
+    s.lastPoints = null;
+    if ((s.run ?? 1) >= (s.runs ?? 1) || ctx.active.length < 2) return setStage(s, "final", null, ctx.now);
+    s.run = (s.run ?? 1) + 1;
+    s.index = 0;
+    s.players = shuffle(ctx.active);
+    Object.assign(s, { options: {}, secret: {}, alive: [], turn: "", ideas: [], question: null, answers: {}, notes: {}, guess: null, out: {}, last: null });
+    for (const p of s.players) offer(s, p);
+    setStage(s, "pick", PICK_MS, ctx.now);
   },
   presence(s, ctx) {
     const here = s.players.filter((p) => ctx.active.includes(p));

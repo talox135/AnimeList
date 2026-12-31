@@ -83,7 +83,7 @@ export interface MechaState extends PartyBase {
 
 export function cleanMechaSettings(i: Partial<MechaSettings> | undefined): MechaSettings {
   return {
-    waves: clampInt(i?.waves, 1, 5, DEFAULT_MECHA.waves),
+    waves: clampInt(i?.waves, 1, 8, DEFAULT_MECHA.waves),
     level: i?.level === "easy" || i?.level === "hard" ? i.level : "normal",
   };
 }

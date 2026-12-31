@@ -85,7 +85,7 @@ export function cleanOpeningSettings(input: Partial<OpeningSettings> | undefined
   const types = (Array.isArray(s.types) ? s.types : DEFAULT_OPENING.types).filter((t) => t === "OP" || t === "ED");
   const tiers = (Array.isArray(s.tiers) ? s.tiers : DEFAULT_OPENING.tiers).filter((t) => ["known", "mid", "niche"].includes(t));
   return {
-    rounds: Math.max(1, Math.min(30, Math.round(Number(s.rounds) || 10))),
+    rounds: Math.max(1, Math.min(30, Math.round(Number(s.rounds) || 15))),
     types: types.length ? types : ["OP"],
     answer: ["choice", "typing", "mix"].includes(s.answer) ? s.answer : "mix",
     tiers: tiers.length ? tiers : ["known", "mid", "niche"],

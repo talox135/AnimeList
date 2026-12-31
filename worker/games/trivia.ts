@@ -51,7 +51,7 @@ function build(kind: Kind, n: number): Q[] {
 }
 
 export function start(kind: Kind, o: Record<string, unknown>, active: string[], now: number): TriviaState | { error: string } {
-  const qs = build(kind, clampInt(o.rounds, 3, 20, 8));
+  const qs = build(kind, clampInt(o.rounds, 3, 30, 15));
   const s: TriviaState = { ...core([...active], qs.length), kind, seconds: clampInt(o.seconds, 8, 60, kind === "rank" ? 25 : 15), qs, max: pool().length, answers: {} };
   setStage(s, "play", s.seconds * 1000, now);
   return s;

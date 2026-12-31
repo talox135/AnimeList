@@ -59,6 +59,7 @@ export function PartyScreen({ view, conn, tv = false }: { view: RoomView; conn: 
         <span className="q-index">
           {ROUND[g.kind] ?? "Kolo"} {g.index + 1}
           {!NO_TOTAL.includes(g.kind) && <span> z {g.total}</span>}
+          {g.runs > 1 && <span>, {g.run}. hra z {g.runs}</span>}
         </span>
         {!tv && <span className="muted small">{m.name}</span>}
       </div>
@@ -102,7 +103,7 @@ function TvFit({ cls, children }: { cls: string; children: ReactNode }) {
 
 function PartyBar({ g, conn }: { g: PartyView; conn: RoomConn }) {
   const live = g.stage !== "reveal" && g.stage !== "final";
-  const last = g.kind === "moment" || (g.index + 1 >= g.total && g.kind !== "weakest" && g.kind !== "tower" && g.kind !== "bomb");
+  const last = (g.kind === "moment" && g.run >= g.runs) || (g.index + 1 >= g.total && g.kind !== "weakest" && g.kind !== "tower" && g.kind !== "bomb" && g.kind !== "moment");
   return (
     <div className="master-bar">
       {live && (

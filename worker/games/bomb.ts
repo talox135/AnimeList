@@ -19,7 +19,7 @@ const alive = (s: BombState, ctx?: PartyCtx) => s.players.filter((p) => s.lives[
 
 export function start(o: Record<string, unknown>, active: string[], now: number): BombState | { error: string } {
   if (active.length < 2) return { error: "Na bombu musíte být aspoň 2." };
-  const n = clampInt(o.lives, 1, 3, 2);
+  const n = clampInt(o.lives, 1, 5, 3);
   const s: BombState = {
     ...core(shuffle(active), 99),
     kind: "bomb",

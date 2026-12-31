@@ -38,7 +38,7 @@ export interface CaseState extends PartyBase {
 
 export function cleanCaseSettings(i: Partial<CaseSettings> | undefined): CaseSettings {
   return {
-    rounds: clampInt(i?.rounds, 1, 5, DEFAULT_CASE.rounds),
+    rounds: clampInt(i?.rounds, 1, 8, DEFAULT_CASE.rounds),
     board: i?.board === 9 || i?.board === 16 ? i.board : 12,
     seconds: clampInt(i?.seconds, 90, 480, DEFAULT_CASE.seconds),
   };

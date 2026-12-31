@@ -71,7 +71,7 @@ export function cleanEmojiSettings(input: Partial<EmojiSettings> | undefined): E
   const tiers = (Array.isArray(i.tiers) ? i.tiers : DEFAULT_EMOJI.tiers).filter((t): t is Tier => t === "known" || t === "mid" || t === "niche");
   return {
     mode: i.mode === "ours" || i.mode === "players" || i.mode === "mix" ? i.mode : DEFAULT_EMOJI.mode,
-    rounds: clamp(i.rounds, 3, 20, DEFAULT_EMOJI.rounds),
+    rounds: clamp(i.rounds, 3, 30, DEFAULT_EMOJI.rounds),
     seconds: clamp(i.seconds, 15, 90, DEFAULT_EMOJI.seconds),
     composeSeconds: clamp(i.composeSeconds, 30, 120, DEFAULT_EMOJI.composeSeconds),
     tiers: tiers.length ? tiers : DEFAULT_EMOJI.tiers,

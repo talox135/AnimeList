@@ -26,11 +26,13 @@ export interface TowerState extends Core {
 }
 
 export function startTower(o: Record<string, unknown>, active: string[], now: number): TowerState | { error: string } {
-  const floors = clampInt(o.floors, 6, 12, 12);
+  const floors = clampInt(o.floors, 6, 12, 10);
   const used: string[] = [];
   const s: TowerState = {
     ...core([...active], floors),
     kind: "tower",
+    run: 1,
+    runs: clampInt(o.runs, 1, 5, 3),
     seconds: clampInt(o.seconds, 15, 60, 30),
     used,
     q: question(0, used),
@@ -117,10 +119,22 @@ export const tower: PartyModule<TowerState> = {
   },
   next(s, ctx) {
     if (s.stage !== "reveal") return;
-    if (!s.alive.length) {
-      setStage(s, "final", null, ctx.now);
+    // Všichni spadli, nebo jsou nahoře: výtah jede znovu i pro ty, co vypadli hned na první otázce.
+    if (!s.alive.length || s.index + 1 >= s.total) {
       s.lastPoints = null;
-      return;
+      if ((s.run ?? 1) >= (s.runs ?? 1)) return setStage(s, "final", null, ctx.now);
+      s.run = (s.run ?? 1) + 1;
+      s.index = 0;
+      if (ctx.active.length) s.players = [...s.players.filter((p) => ctx.active.includes(p)), ...ctx.active.filter((p) => !s.players.includes(p))];
+      s.alive = [...s.players];
+      s.won = {};
+      s.life = {};
+      s.q = question(0, s.used);
+      s.answers = {};
+      s.hidden = {};
+      s.crowd = {};
+      s.shield = {};
+      return setStage(s, "play", s.seconds * 1000, ctx.now);
     }
     const keep = s.players;
     if (!advance(s, ctx, 1)) return;
@@ -176,7 +190,7 @@ const VALUES = [100, 200, 300, 400];
 
 export function startJeopardy(o: Record<string, unknown>, active: string[], now: number): JeopardyState | { error: string } {
   if (active.length < 2) return { error: "Na Riskuj musíte být aspoň 2." };
-  const cats = take(Object.keys(CATEGORIES), clampInt(o.cats, 3, 5, 4), (c) => `g:${c}`);
+  const cats = take(Object.keys(CATEGORIES), clampInt(o.cats, 3, 6, 5), (c) => `g:${c}`);
   const s: JeopardyState = {
     ...core([...active], cats.length * VALUES.length),
     kind: "jeopardy",
@@ -315,7 +329,10 @@ export function startWeakest(o: Record<string, unknown>, active: string[], now: 
   const s: WeakestState = {
     ...core(shuffle(active), active.length - 1),
     kind: "weakest",
-    roundMs: clampInt(o.seconds, 45, 180, 75) * 1000,
+    run: 1,
+    // Ve třech je po dvou kolech finále, tak se hraje víckrát.
+    runs: clampInt(o.runs, 0, 5, 0) || (active.length <= 4 ? 3 : active.length <= 6 ? 2 : 1),
+    roundMs: clampInt(o.seconds, 45, 180, 100) * 1000,
     alive: [],
     at: 0,
     used: [],
@@ -471,7 +488,16 @@ export const weakest: PartyModule<WeakestState> = {
   next(s, ctx) {
     if (s.stage !== "reveal") return;
     s.lastPoints = null;
-    if (s.duel) return setStage(s, "final", null, ctx.now);
+    if (s.duel) {
+      if ((s.run ?? 1) >= (s.runs ?? 1) || ctx.active.length < 3) return setStage(s, "final", null, ctx.now);
+      s.run = (s.run ?? 1) + 1;
+      s.players = [...s.players.filter((p) => ctx.active.includes(p)), ...ctx.active.filter((p) => !s.players.includes(p))];
+      s.alive = [...s.players];
+      s.total = s.players.length - 1;
+      s.index = 0;
+      s.bank = 0;
+      return weakRound(s, ctx.now);
+    }
     s.alive = s.alive.filter((p) => p !== s.outId);
     s.index += 1;
     weakRound(s, ctx.now);

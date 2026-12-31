@@ -67,7 +67,7 @@ export function cleanWhoAmISettings(input: Partial<WhoAmISettings> | undefined):
     tiers: tiers.length ? tiers : ["known", "mid"],
     roles: s.roles === "any" ? "any" : "main",
     seconds: Math.max(30, Math.min(900, Math.round(Number(s.seconds) || 120))),
-    turns: Math.max(1, Math.min(5, Math.round(Number(s.turns) || 1))),
+    turns: Math.max(0, Math.min(10, Math.round(Number(s.turns) || 0))),
     fitToGuesser: s.fitToGuesser !== false,
   };
 }
@@ -155,7 +155,7 @@ export function startWhoAmI(
     teamOrder: settings.mode === "hotseat" ? shuffle(teamIds) : teamIds,
     teamLists,
     index: 0,
-    total: settings.mode === "hotseat" ? teamIds.length * settings.turns : settings.turns,
+    total: settings.mode === "hotseat" ? teamIds.length * (settings.turns || Math.max(1, Math.round(9 / teamIds.length))) : settings.turns || 5,
     stage: "playing",
     durationMs: settings.seconds * 1000,
     deadline: null,

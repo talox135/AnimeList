@@ -158,7 +158,7 @@ function shuffle<T>(arr: T[]): T[] {
 export function cleanKrillionSettings(input: Partial<KrillionSettings> | undefined): KrillionSettings {
   const s = { ...DEFAULT_KRILLION, ...(input ?? {}) };
   return {
-    prompts: Math.max(3, Math.min(15, Math.round(Number(s.prompts) || 7))),
+    prompts: Math.max(3, Math.min(25, Math.round(Number(s.prompts) || 12))),
     seconds: Math.max(10, Math.min(90, Math.round(Number(s.seconds) || 25))),
   };
 }

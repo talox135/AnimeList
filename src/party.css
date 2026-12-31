@@ -763,7 +763,6 @@ input::placeholder { color: var(--muted); opacity: .6; }
 .reel-strip { position: relative; display: flex; gap: 10px; width: max-content; margin-left: 50%; will-change: transform; }
 .reel-card { flex: none; width: var(--cw); display: grid; align-content: space-between; justify-items: center; gap: 4px; padding: 10px 8px 12px; color: var(--ink); background: linear-gradient(var(--world) 0 0) bottom / 100% 12px no-repeat, color-mix(in srgb, var(--world) 78%, #fff); border: 3px solid var(--ink); border-radius: 12px; }
 .reel-card b { min-height: 2.3em; display: grid; place-items: center; font: 400 calc(var(--cw) * .105)/1.1 var(--display); text-align: center; }
-.reel-one { --cw: min(64vw, 40vh, 320px); }
 .reel-pin { position: absolute; left: 50%; top: 0; bottom: 0; z-index: 2; width: 6px; margin-left: -3px; background: var(--lantern); box-shadow: 0 0 0 2px var(--ink); transform-origin: 50% -10%; }
 .reel-pin::before { content: ""; position: absolute; left: 50%; top: -2px; width: 30px; height: 26px; margin-left: -15px; background: var(--lantern); clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .won { position: relative; width: min(78vw, 44vh, 400px); display: grid; justify-items: center; gap: 4px; padding: 16px 16px 18px; color: var(--ink); background: var(--world); border: 4px solid var(--ink); border-radius: 22px; box-shadow: 10px 10px 0 var(--ink); overflow: hidden; }
@@ -778,6 +777,10 @@ input::placeholder { color: var(--muted); opacity: .6; }
 .spin-actions .btn.primary { font: 400 1.6rem var(--display); padding: 14px; }
 .spin-actions .duo .btn { min-height: 52px; padding-inline: 8px; font: 800 1rem var(--body); }
 .spin-actions .link { justify-self: center; color: var(--paper); }
+.spin-actions .btn.primary:disabled { opacity: 1; font-size: 1.3rem; background: var(--night-deep); color: var(--paper); box-shadow: none; }
+.spin-times { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+.spin-times span { min-height: 52px; display: grid; place-items: center; font-weight: 800; background: rgb(6 5 13 / .5); border-radius: 12px; }
+.cup-open.waiting-open, div.cup-teaser { cursor: default; } .cup-open.waiting-open:active, div.cup-teaser:active { transform: none; box-shadow: var(--hard); }
 .spin-wait { text-align: center; font-weight: 800; }
 .won-stamp { animation: won-stamp .5s cubic-bezier(.2, 1.3, .4, 1) both; } @keyframes won-stamp { from { transform: scale(3.2) rotate(-16deg); opacity: 0; } }
 .won-grow { animation: won-grow .7s var(--spring) both; } @keyframes won-grow { from { transform: scale(.1); } }
@@ -798,4 +801,4 @@ input::placeholder { color: var(--muted); opacity: .6; }
 .spin-burst-boom span { top: 42%; animation: spin-burst-boom 1.7s cubic-bezier(.1, .7, .3, 1) both; } @keyframes spin-burst-boom { 0% { transform: scale(.2); } 60% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(1.5); opacity: 0; } }
 @media (max-height: 620px) and (max-width: 700px) { .won { width: min(60vw, 36vh); } .spin-stage { gap: 12px; } }
 @media (orientation: landscape) and (max-height: 520px) { .spin:not(.spin-tv) .won { width: 34vh; padding: 8px; } .spin:not(.spin-tv) .won h2 { font-size: 1.2rem; } .reel { --cw: 34vh; } .spin-stage { gap: 8px; } }
-@media (prefers-reduced-motion: reduce) { .spin *, .spin, .cup-open .crate { animation: none !important; } .spin-burst { display: none; } }
+/* Losování je společná podívaná, parta ho chtěla mít na všech telefonech stejné, takže se neomezuje ani při omezených animacích (výjimka je i v styles.css). Otřesy obrazovky a konfety vypíná fx.ts. */

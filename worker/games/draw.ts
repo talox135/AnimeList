@@ -3,7 +3,7 @@ import type { DrawView, Stroke } from "../../shared/protocol";
 import { normalize, similarity } from "../../shared/text";
 import { THINGS } from "../content";
 import { byPopularity, fresh, namesOf, aliasesOf, used as markUsed } from "../data";
-import { advance, clampInt, cleanText, core, give, here, onTurn, setStage, shuffle, viewBase, type Core, type PartyCtx, type PartyModule } from "./partykit";
+import { advance, clampInt, cleanText, core, give, here, onTurn, setStage, shuffle, viewBase, type Core, type PartyCtx, type PartyModule, turnCount } from "./partykit";
 
 interface Word {
   text: string;
@@ -45,7 +45,7 @@ function words(used: string[]): Word[] {
 export function start(o: Record<string, unknown>, active: string[], now: number): DrawState | { error: string } {
   if (active.length < 2) return { error: "Na kreslení musíte být aspoň 2." };
   const s: DrawState = {
-    ...core(shuffle(active), active.length * clampInt(o.turns, 1, 3, 1)),
+    ...core(shuffle(active), turnCount(o.turns, active.length)),
     kind: "draw",
     seconds: clampInt(o.seconds, 30, 180, 80),
     drawer: "",

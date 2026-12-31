@@ -39,6 +39,9 @@ export interface Core extends PartyBase {
   players: string[];
   deadline: number | null;
   durationMs: number;
+  /** Hry, které samy skončí brzy, se hrají víckrát dokola: kolikátá je to jízda a kolik jich bude. */
+  run?: number;
+  runs?: number;
 }
 
 /** Co musí umět každá společná hra. */
@@ -107,6 +110,8 @@ export function viewBase<K extends string, St extends string>(s: Core & { kind: 
     total: s.total,
     deadline: s.deadline,
     durationMs: s.durationMs,
+    run: s.run ?? 1,
+    runs: s.runs ?? 1,
     inGame: s.players.includes(ctx.viewerId),
     lastPoints: s.lastPoints,
     gameScores: s.gameScores,
@@ -126,6 +131,14 @@ export const clampInt = (n: unknown, lo: number, hi: number, def: number) => {
   const x = Number(n);
   return n !== null && n !== undefined && Number.isFinite(x) ? Math.max(lo, Math.min(hi, Math.round(x))) : def;
 };
+
+/**
+ * Kolik tahů má hra, kde se hráči střídají po jednom. Bez volby (0) podle počtu lidí,
+ * ať ve třech neskončí po třech tazích a v deseti netrvá hodinu.
+ */
+export function turnCount(turns: unknown, players: number, goal = 11): number {
+  return players * (clampInt(turns, 0, 8, 0) || Math.max(1, Math.round(goal / Math.max(1, players))));
+}
 
 export const oneOf = <T extends string>(v: unknown, opts: readonly T[], def: T): T => (opts.includes(v as T) ? (v as T) : def);
 

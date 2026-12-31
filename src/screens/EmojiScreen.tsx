@@ -1,12 +1,13 @@
 import { useMemo, useState } from "react";
 import { EMOJI_MAX, EMOJI_MIN, splitEmoji } from "../../shared/emoji";
 import { EMOJI_TRIES, type EmojiView, type RoomView } from "../../shared/protocol";
+import { EmojiPicker } from "../components/EmojiPicker";
 import { Countdown, Podium } from "../components/ui";
 import { useTicker, type RoomConn } from "../net";
 import { TitleInput, openingStandings, teamLabel } from "./OpeningScreen";
 
-// Paleta na rychlé ťukání (hlavně na PC, na mobilu jde i emoji klávesnice).
-const PALETTE =
+// Nejčastější emoji na první pohled, zbytek je ve výběru pod hledáním.
+const COMMON = (
   "😀 😂 😍 😎 🤓 😈 👿 😭 😱 🤯 🥶 🥵 🤬 😴 🤤 🙄 😏 🤐 👻 💀 ☠️ 👽 🤖 🎃 🤡 👹 👺 " +
   "👦 👧 🧒 👨 👩 🧓 👴 👵 👶 🧑‍🎓 👩‍🏫 🧙 🧛 🧟 🧝 🧞 🦸 🦹 🕵️ 👮 👸 🤴 👰 🤵 👫 👭 👬 💑 👨‍👩‍👧 " +
   "👊 ✊ 🤞 👆 ✌️ 🙌 👏 🙏 💪 🦾 🦵 👁️ 👀 👂 🦻 🧠 🫀 🩸 " +
@@ -16,7 +17,7 @@ const PALETTE =
   "⚔️ 🗡️ 🔪 🪓 🔫 💣 🛡️ 🏹 🪄 🔮 📖 📚 📓 ✍️ ✉️ 💌 📱 🎮 🕹️ 🎲 🃏 ♟️ 🎤 🎸 🎹 🎻 🎧 " +
   "⚽ 🏀 🏐 ⚾ 🏸 🏆 🥇 🎯 🎭 🎨 🎀 👑 💍 💎 🎩 🕶️ 👓 👗 👘 📦 🗑️ ⏳ ⏰ 🔑 🔒 🚪 " +
   "🏫 🏠 🏰 🏯 ⛩️ 🗼 🏙️ 🌃 🏝️ 🌋 🌲 🌸 🌹 🌼 🍀 🚗 🏍️ 🚄 ✈️ 🚀 🛸 ⛵ 🌍 🕳️ " +
-  "⬆️ ⬇️ ⏪ 🔄 ➕ ❓ ❗ 🚫 ✅ ❌ ⭕ 🔺";
+  "⬆️ ⬇️ ⏪ 🔄 ➕ ❓ ❗ 🚫 ✅ ❌ ⭕ 🔺").split(" ");
 
 function EmojiTiles({ g, big = false }: { g: EmojiView; big?: boolean }) {
   const hidden = Math.max(0, (g.stage === "question" && g.source === "ours" ? g.emojiTotal : g.emoji.length) - g.emoji.length);
@@ -56,15 +57,7 @@ function Composer({ view, g, conn }: { view: RoomView; g: EmojiView; conn: RoomC
   const count = parts?.length ?? 0;
   const ok = parts !== null && count >= EMOJI_MIN && count <= EMOJI_MAX;
   const c = g.compose!;
-  const add = (e: string) => {
-    if ((parts?.length ?? 0) >= EMOJI_MAX) return;
-    setText((t) => t + e);
-  };
-  const back = () => {
-    const p = splitEmoji(text);
-    if (p && p.length) setText(p.slice(0, -1).join(""));
-    else setText(Array.from(text).slice(0, -1).join(""));
-  };
+  const add = (e: string) => setText((t) => ((splitEmoji(t)?.length ?? 0) >= EMOJI_MAX ? t : t + e));
   return (
     <div className="compose">
       <div className="compose-anime">
@@ -87,36 +80,24 @@ function Composer({ view, g, conn }: { view: RoomView; g: EmojiView; conn: RoomC
           )}
         </div>
       </div>
-      <div className={`compose-preview ${parts === null ? "bad" : ""}`}>
-        {parts && parts.length ? parts.map((e, i) => <span key={i}>{e}</span>) : <span className="muted">{parts === null ? "Jen emoji, žádná písmena" : "Ťukej emoji…"}</span>}
-      </div>
-      <div className="compose-row">
-        <input
-          className="compose-input"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Nebo je napiš emoji klávesnicí"
-          autoComplete="off"
-          autoCorrect="off"
-          spellCheck={false}
-        />
-        <button className="btn small" onClick={back} aria-label="Smazat poslední">
-          ⌫
-        </button>
+      <div className="compose-preview">
+        {parts?.length ? (
+          parts.map((e, i) => (
+            <button key={i} onClick={() => setText(parts.filter((_, n) => n !== i).join(""))} aria-label={`Odebrat ${e}`}>
+              {e}
+            </button>
+          ))
+        ) : (
+          <span className="muted">Vyber {EMOJI_MIN} až {EMOJI_MAX} emoji</span>
+        )}
       </div>
       <div className={`compose-count ${ok ? "ok" : ""}`}>
-        {count}/{EMOJI_MAX} {count < EMOJI_MIN ? `(aspoň ${EMOJI_MIN})` : ""}
+        {count}/{EMOJI_MAX} {count > 0 ? "Klepnutím nahoře emoji odebereš." : ""}
       </div>
       <button className="btn primary wide" disabled={!ok} onClick={() => conn.send({ t: "game.emoji", emoji: text })}>
         Poslat ostatním
       </button>
-      <div className="palette">
-        {PALETTE.split(" ").map((e) => (
-          <button key={e} onClick={() => add(e)}>
-            {e}
-          </button>
-        ))}
-      </div>
+      <EmojiPicker common={COMMON} onPick={add} />
       <p className="muted small center">{view.teamSize > 1 ? "Stačí, když pošle jeden z vás." : ""} Za každý tým, který uhodne, dostaneš 150 bodů.</p>
     </div>
   );

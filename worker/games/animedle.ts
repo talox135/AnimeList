@@ -47,7 +47,7 @@ export function cleanAnimedleSettings(input: Partial<AnimedleSettings> | undefin
   return {
     mode: s.mode === "coop" ? "coop" : "race",
     tiers: tiers.length ? tiers : ["known", "mid", "niche"],
-    rounds: Math.max(1, Math.min(10, Math.round(Number(s.rounds) || 3))),
+    rounds: Math.max(1, Math.min(10, Math.round(Number(s.rounds) || 5))),
     seconds: Math.max(60, Math.min(1200, Math.round(Number(s.seconds) || 300))),
     maxGuesses: Math.max(3, Math.min(30, Math.round(Number(s.maxGuesses) || 10))),
     hints: s.hints !== false,

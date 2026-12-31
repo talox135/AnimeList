@@ -87,7 +87,7 @@ export function startFeud(o: Record<string, unknown>, active: string[], now: num
   const half = Math.ceil(p.length / 2);
   const used: string[] = [];
   const s: FeudState = {
-    ...core(p, clampInt(o.rounds, 2, 8, 4)),
+    ...core(p, clampInt(o.rounds, 2, 14, 8)),
     kind: "feud",
     sides: [p.slice(0, half), p.slice(half)],
     side: 0,
@@ -230,9 +230,9 @@ export function startWheel(o: Record<string, unknown>, active: string[], now: nu
       .map((c) => ({ text: c.name, alts: namesOf(c), hint: `Character from ${a.title}` })),
   );
   const s: WheelState = {
-    ...core(shuffle(active), clampInt(o.rounds, 1, 6, 3)),
+    ...core(shuffle(active), clampInt(o.rounds, 1, 12, 6)),
     kind: "wheel",
-    puzzles: shuffle([...fresh(titles, (p) => `p:${p.text}`).slice(0, 6), ...fresh(people, (p) => `p:${p.text}`).slice(0, 3)]),
+    puzzles: shuffle([...fresh(titles, (p) => `p:${p.text}`).slice(0, 9), ...fresh(people, (p) => `p:${p.text}`).slice(0, 5)]),
     used: [],
     at: 0,
     spin: null,

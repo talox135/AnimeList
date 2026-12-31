@@ -8,7 +8,7 @@ import type { StageView } from "../../shared/protocol";
 import { DEAF, TABOO, THINGS } from "../content";
 import { topics } from "../decks";
 import { byPopularity, fresh, used } from "../data";
-import { advance, clampInt, core, give, onTurn, setStage, shuffle, viewBase, type Core, type PartyCtx, type PartyModule } from "./partykit";
+import { advance, clampInt, core, give, onTurn, setStage, shuffle, viewBase, type Core, type PartyCtx, type PartyModule, turnCount } from "./partykit";
 
 type Kind = StageView["kind"];
 interface Card {
@@ -56,7 +56,7 @@ function deck(kind: Kind): Card[] {
 export function start(kind: Kind, o: Record<string, unknown>, active: string[], now: number): StageState | { error: string } {
   if (active.length < 2) return { error: "Na tuhle hru musíte být aspoň 2." };
   const s: StageState = {
-    ...core(shuffle(active), active.length * clampInt(o.turns, 1, 3, 1)),
+    ...core(shuffle(active), turnCount(o.turns, active.length, kind === "five" ? 18 : 11)),
     kind,
     seconds: clampInt(o.seconds, 10, 180, kind === "five" ? 20 : 60),
     performer: "",

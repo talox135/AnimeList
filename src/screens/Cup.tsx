@@ -71,7 +71,15 @@ export function CupPanel({ view, conn, onSettings }: { view: RoomView; conn: Roo
         </button>
         {sheet}
       </>
-    ) : null;
+    ) : (
+      <div className="cup-teaser">
+        <Crate />
+        <span>
+          <b>Turnaj</b>
+          <span>Až ho master založí, bude hry vybírat bedna. Losování uvidíš tady.</span>
+        </span>
+      </div>
+    );
 
   const draw = cup.draw;
   return (
@@ -114,7 +122,10 @@ export function CupPanel({ view, conn, onSettings }: { view: RoomView; conn: Roo
                 </div>
               </>
             ) : (
-              <span className="muted center">Bednu otevírá master. Drž si palce.</span>
+              <div className="cup-open waiting-open">
+                <Crate />
+                <b>Otevírá master</b>
+              </div>
             )}
           </>
         )}
@@ -126,7 +137,7 @@ export function CupPanel({ view, conn, onSettings }: { view: RoomView; conn: Roo
           <CaseSpin
             view={view}
             conn={conn}
-            onPlay={() => conn.send({ t: "game.start", settings: savedCup().calm ? relaxedSettings(draw.game, n) : startSettings(draw.game) })}
+            onPlay={() => conn.send({ t: "game.start", settings: savedCup().calm ? relaxedSettings(draw.game) : startSettings(draw.game) })}
             onSettings={() => onSettings(draw.game)}
             onAgain={spin}
             onClose={() => conn.send({ t: "cup.cancel" })}

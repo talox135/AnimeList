@@ -29,7 +29,8 @@ export const GROUPS: { id: Group; name: string }[] = [
 ];
 
 const secs = (def: number, ...o: number[]) => ({ k: "seconds", label: "Čas", opts: o.map((n) => [n, `${n} s`] as [number, string]), def });
-const turns = { k: "turns", label: "Kolikrát je každý na řadě", opts: [[1, "1×"], [2, "2×"], [3, "3×"]] as [number, string][], def: 1 };
+const turns = { k: "turns", label: "Kolikrát je každý na řadě", opts: [[0, "Podle počtu lidí"], [1, "1×"], [2, "2×"], [3, "3×"], [5, "5×"]] as [number, string][], def: 0 };
+const runs = (auto: boolean, def: number, ...o: number[]) => ({ k: "runs", label: "Kolikrát dokola", opts: [...(auto ? [[0, "Podle počtu lidí"] as [number, string]] : []), ...o.map((n) => [n, `${n}×`] as [number, string])], def });
 const rounds = (def: number, ...o: number[]) => ({ k: "rounds", label: "Počet kol", opts: o.map((n) => [n, `${n}`] as [number, string]), def });
 
 export const GAMES: GameMeta[] = [
@@ -42,7 +43,7 @@ export const GAMES: GameMeta[] = [
     how: ["Přečti svůj rozkaz nahlas", "Poslouchej, co je na tvém panelu", "Společný úder: všichni drží naráz"],
     group: "spolu",
     min: 2,
-    time: "5–10 min",
+    time: "10 min",
   },
   {
     id: "impostor",
@@ -53,7 +54,7 @@ export const GAMES: GameMeta[] = [
     how: ["Podívej se na svou tajnou kartu", "Řekni jedno slovo, ať neprozradíš moc", "Najděte, kdo blafuje"],
     group: "spolu",
     min: 3,
-    time: "10–20 min",
+    time: "15–30 min",
   },
   {
     id: "case",
@@ -64,131 +65,131 @@ export const GAMES: GameMeta[] = [
     how: ["Přečti ostatním svoje stopy", "Hledejte ve spisech a škrtejte", "Obviňte všichni stejné anime"],
     group: "spolu",
     min: 2,
-    time: "10–15 min",
+    time: "15–30 min",
   },
   {
-    id: "moment", name: "Uhodni moment", jp: "名場面", color: "#5ad1ff", group: "spolu", min: 2, time: "10–20 min", auto: "spot", isNew: true,
+    id: "moment", name: "Uhodni moment", jp: "名場面", color: "#5ad1ff", group: "spolu", min: 2, time: "15–30 min", auto: "spot", isNew: true,
     desc: "Každý má tajně jeden slavný moment z anime. Ptejte se na ano a ne a vyřazujte se navzájem.",
     how: ["Vyber si tajný moment", "Ptej se všech na ano a ne", "Uhodnutý vypadá, poslední vyhrává"],
-    settings: [{ k: "laps", label: "Kolikrát se nejvýš vystřídáte", opts: [[2, "2×"], [3, "3×"], [5, "5×"]], def: 3 }],
+    settings: [{ k: "laps", label: "Kolikrát se nejvýš vystřídáte", opts: [[3, "3×"], [5, "5×"], [8, "8×"]], def: 5 }, runs(true, 0, 1, 2, 3, 5)],
     tip: "Momenty jsou spoilery. Vyberte si v lobby každý svůj anime list, pak dostanete hlavně to, co jste viděli.",
   },
   {
-    id: "contact", name: "Kontakt", jp: "暗号", color: "#6fd3a8", group: "spolu", min: 3, time: "10–15 min", auto: "grid", isNew: true,
+    id: "contact", name: "Kontakt", jp: "暗号", color: "#6fd3a8", group: "spolu", min: 3, time: "15–25 min", auto: "grid", isNew: true,
     desc: "Jeden střeží tajné slovo. Ostatní si napovídají tak, aby to on neprokoukl.",
     how: ["Vymysli slovo na daná písmena", "Naznač ho nahlas ostatním", "Kdo rozumí, zmáčkne Kontakt"],
-    settings: [{ k: "minutes", label: "Čas na slovo", opts: [[3, "3 min"], [4, "4 min"], [6, "6 min"]], def: 4 }, rounds(3, 2, 3, 5)],
+    settings: [{ k: "minutes", label: "Čas na slovo", opts: [[3, "3 min"], [4, "4 min"], [6, "6 min"]], def: 4 }, rounds(5, 3, 5, 8)],
   },
   {
-    id: "forehead", name: "Na čele", jp: "額", color: "#ffd166", group: "napovidani", min: 2, time: "5–10 min", auto: "spot", isNew: true,
+    id: "forehead", name: "Na čele", jp: "額", color: "#ffd166", group: "napovidani", min: 2, time: "10–20 min", auto: "spot", isNew: true,
     desc: "Telefon na čelo! Postavu vidí všichni kromě tebe a popisují ti ji, co stíhají.",
     how: ["Dej si telefon na čelo", "Ostatní ti postavu popisují", "Kolik jich dáš za minutu?"],
     settings: [secs(60, 45, 60, 90), turns],
   },
   {
-    id: "taboo", name: "Zakázaná slova", jp: "禁", color: "#ff6f61", group: "napovidani", min: 3, time: "10 min", auto: "spot", isNew: true,
+    id: "taboo", name: "Zakázaná slova", jp: "禁", color: "#ff6f61", group: "napovidani", min: 3, time: "10–20 min", auto: "spot", isNew: true,
     desc: "Popiš Naruta bez slov ninja, fox a ramen. Hlídač ti kouká pod ruce.",
     how: ["Popisuj, co máš na kartě", "Pěti slovům se vyhni", "Hlídač při chybě bzučí"],
     settings: [secs(60, 45, 60, 90), turns],
   },
   {
-    id: "password", name: "Jedno slovo", jp: "一言", color: "#7cc6fe", group: "napovidani", min: 3, time: "10 min", auto: "spot", isNew: true,
+    id: "password", name: "Jedno slovo", jp: "一言", color: "#7cc6fe", group: "napovidani", min: 3, time: "10–20 min", auto: "spot", isNew: true,
     desc: "Napovídáš jediným slovem. Když nikdo netrefí, přidáš další, ale karta zlevní.",
     how: ["Řekni jen jedno slovo", "Kdokoli může tipovat", "Každé další slovo bere body"],
     settings: [secs(90, 60, 90, 120), turns],
   },
   {
-    id: "draw", name: "Kreslení", jp: "絵", color: "#ff9f5a", group: "napovidani", min: 2, time: "10–15 min", auto: "grid", isNew: true,
+    id: "draw", name: "Kreslení", jp: "絵", color: "#ff9f5a", group: "napovidani", min: 2, time: "15–20 min", auto: "grid", isNew: true,
     desc: "Kreslíš prstem, ostatní to vidí živě a předhánějí se, kdo to pozná první.",
     how: ["Vyber si ze tří slov", "Kresli, žádná písmena", "Ostatní píšou, co to je"],
     settings: [secs(80, 60, 80, 120), turns],
   },
   {
-    id: "scale", name: "Na stejné vlně", jp: "波", color: "#c69cff", group: "napovidani", min: 2, time: "10 min", auto: "rays", isNew: true,
+    id: "scale", name: "Na stejné vlně", jp: "波", color: "#c69cff", group: "napovidani", min: 2, time: "15 min", auto: "rays", isNew: true,
     desc: "Znáš číslo od 1 do 10 na zvláštní škále. Napověz ho postavou nebo anime.",
     how: ["Jeden zná číslo na škále", "Napoví postavou nebo anime", "Ostatní se dohodnou a tipují"],
     settings: [{ ...secs(45, 30, 45, 75), label: "Čas na dohadování" }, turns],
   },
   {
-    id: "bomb", name: "Bomba", jp: "爆弾", color: "#ff5252", group: "chaos", min: 2, time: "5–10 min", auto: "rays", isNew: true,
+    id: "bomb", name: "Bomba", jp: "爆弾", color: "#ff5252", group: "chaos", min: 2, time: "5–15 min", auto: "rays", isNew: true,
     desc: "Řekni něco k tématu a rychle podej bombu dál. Kdy bouchne, neví nikdo.",
     how: ["Řekni odpověď nahlas", "Podej bombu dál", "Komu bouchne, ztrácí život"],
-    settings: [{ k: "lives", label: "Životů", opts: [[1, "❤️"], [2, "❤️❤️"], [3, "❤️❤️❤️"]], def: 2 }],
+    settings: [{ k: "lives", label: "Životů", opts: [[2, "2"], [3, "3"], [5, "5"]], def: 3 }],
   },
   {
-    id: "five", name: "Pět věcí", jp: "五", color: "#4dd0e1", group: "chaos", min: 2, time: "5 min", auto: "rays", isNew: true,
+    id: "five", name: "Pět věcí", jp: "五", color: "#4dd0e1", group: "chaos", min: 2, time: "10 min", auto: "rays", isNew: true,
     desc: "Pět věcí k tématu a na všechno jen pár vteřin. Snadné, dokud nestojíš na pódiu.",
     how: ["Dostaneš téma", "Vysyp ze sebe pět věcí", "Rozhodčí odklikává platné"],
     settings: [secs(20, 15, 20, 30), turns],
   },
   {
-    id: "same", name: "Dvě duše", jp: "双子", color: "#ff8fc7", group: "chaos", min: 2, time: "5 min", auto: "rays", isNew: true,
+    id: "same", name: "Dvě duše", jp: "双子", color: "#ff8fc7", group: "chaos", min: 2, time: "10 min", auto: "rays", isNew: true,
     desc: "Jednou máte všichni napsat to samé, podruhé se naopak nesmíte shodnout.",
     how: ["Koukni, jestli se máte shodnout", "Napiš jednu odpověď", "Nedomlouvejte se!"],
-    settings: [{ k: "mode", label: "Co se hraje", opts: [["same", "To samé"], ["different", "Každý jinak"], ["mix", "Střídat"]], def: "mix" }, rounds(8, 5, 8, 12), secs(25, 15, 25, 40)],
+    settings: [{ k: "mode", label: "Co se hraje", opts: [["same", "To samé"], ["different", "Každý jinak"], ["mix", "Střídat"]], def: "mix" }, rounds(12, 8, 12, 20), secs(25, 15, 25, 40)],
   },
   {
-    id: "deaf", name: "Hluchá pošta", jp: "耳", color: "#a3d95b", group: "chaos", min: 2, time: "5–10 min", auto: "rays", isNew: true,
+    id: "deaf", name: "Hluchá pošta", jp: "耳", color: "#a3d95b", group: "chaos", min: 2, time: "10–20 min", auto: "rays", isNew: true,
     desc: "Máš sluchátka plná rámusu a z pusy ostatních odezíráš rychlé otázky.",
     how: ["Nasaď si sluchátka", "Odezírej otázku ze rtů", "Odpověz, co stihneš"],
     settings: [secs(60, 45, 60, 90), turns],
     tip: "Hodí se sluchátka. Rámus do nich pouští sám telefon hráče na řadě.",
   },
   {
-    id: "reverse", name: "Pozpátku", jp: "逆", color: "#b2a4ff", group: "chaos", min: 2, time: "10 min", auto: "rays", isNew: true,
+    id: "reverse", name: "Pozpátku", jp: "逆", color: "#b2a4ff", group: "chaos", min: 2, time: "15–20 min", auto: "rays", isNew: true,
     desc: "Napodob hlášku přehranou pozpátku. Telefon ji otočí zpátky a ostatní hádají, co to mělo být.",
     how: ["Nahraj hlášku", "Napodob ji pozpátku", "Ostatní hádají, co to bylo"],
     settings: [turns, { k: "guess", label: "Jak se hádá", opts: [["pick", "Podobné možnosti"], ["write", "Psaní bez nápovědy"]], def: "pick" }, { k: "sound", label: "Nahrávka se sama pustí", opts: [["all", "Všem"], ["host", "Jen TV nebo master"]], def: "all" }],
     tip: "Telefon se zeptá na mikrofon. Nahrávka se pošle jen lidem v místnosti a po skončení večera se smaže. Když sedíte vedle sebe a vadí vám ozvěna, pusťte ji jen na TV nebo u mastera.",
   },
   {
-    id: "quote", name: "Dokonči hlášku", jp: "名言", color: "#ffc75f", group: "hadani", min: 1, time: "5 min", auto: "rays", isNew: true,
+    id: "quote", name: "Dokonči hlášku", jp: "名言", color: "#ffc75f", group: "hadani", min: 1, time: "5–10 min", auto: "rays", isNew: true,
     desc: "Slavná hláška bez konce. Víš, jak pokračuje?",
     how: ["Přečti začátek hlášky", "Vyber správný konec", "Rychlost dělá body"],
-    settings: [rounds(8, 5, 8, 12), secs(15, 10, 15, 25)],
+    settings: [rounds(15, 10, 15, 25), secs(15, 10, 15, 25)],
   },
   {
-    id: "truth", name: "Pravda, nebo lež", jp: "嘘", color: "#5ad1c8", group: "hadani", min: 1, time: "5 min", auto: "rays", isNew: true,
+    id: "truth", name: "Pravda, nebo lež", jp: "嘘", color: "#5ad1c8", group: "hadani", min: 1, time: "10 min", auto: "rays", isNew: true,
     desc: "Existuje anime o nápojovém automatu? Některé pravdy znějí hůř než výmysly.",
     how: ["Přečti tvrzení", "Pravda, nebo lež?", "Rychlost dělá body"],
-    settings: [rounds(10, 5, 10, 15), secs(15, 10, 15, 25)],
+    settings: [rounds(20, 10, 20, 30), secs(15, 10, 15, 25)],
   },
   {
-    id: "rank", name: "Žebříček", jp: "順位", color: "#8bd450", group: "hadani", min: 1, time: "5 min", auto: "grid", isNew: true,
+    id: "rank", name: "Žebříček", jp: "順位", color: "#8bd450", group: "hadani", min: 1, time: "10 min", auto: "grid", isNew: true,
     desc: "Kolikáté je mezi vašimi anime Naruto? Čím blíž tipneš, tím víc bodů.",
     how: ["Koukni na anime", "Tipni, kolikáté je v žebříčku", "Přesná trefa je za tisíc"],
-    settings: [rounds(8, 5, 8, 12), secs(25, 15, 25, 40)],
+    settings: [rounds(15, 10, 15, 25), secs(25, 15, 25, 40)],
   },
   {
-    id: "tower", name: "Anime milionář", jp: "百万", color: "#6c8cff", group: "show", min: 1, time: "10 min", auto: "spot", isNew: true,
+    id: "tower", name: "Anime milionář", jp: "百万", color: "#6c8cff", group: "show", min: 1, time: "10–15 min", auto: "spot", isNew: true,
     desc: "Stoupáte všichni naráz, každé patro je těžší. Tři nápovědy, dvě záchytné zastávky.",
     how: ["Každé patro jedna otázka", "Špatná odpověď tě shodí", "Včas odejít se počítá"],
-    settings: [{ k: "floors", label: "Pater", opts: [[8, "8"], [10, "10"], [12, "12"]], def: 10 }, secs(30, 20, 30, 45)],
+    settings: [{ k: "floors", label: "Pater", opts: [[8, "8"], [10, "10"], [12, "12"]], def: 10 }, runs(false, 3, 1, 2, 3, 5), secs(30, 20, 30, 45)],
   },
   {
-    id: "jeopardy", name: "Riskuj", jp: "賭", color: "#4f7cff", group: "show", min: 2, time: "10–15 min", auto: "grid", isNew: true,
+    id: "jeopardy", name: "Riskuj", jp: "賭", color: "#4f7cff", group: "show", min: 2, time: "15–20 min", auto: "grid", isNew: true,
     desc: "Vyber téma a cenu, buď první na bzučáku. Špatná odpověď body bere.",
     how: ["Vyber téma a cenu", "Kdo ví, zmáčkne bzučák", "Vedle znamená mínus"],
-    settings: [{ k: "cats", label: "Témat", opts: [[3, "3"], [4, "4"], [5, "5"]], def: 4 }],
+    settings: [{ k: "cats", label: "Témat", opts: [[4, "4"], [5, "5"], [6, "6"]], def: 5 }],
   },
   {
     id: "weakest", name: "Máte padáka", jp: "弱", color: "#e4576d", group: "show", min: 3, time: "15–20 min", auto: "spot", isNew: true,
     desc: "Společně stavíte řetěz odpovědí do banku. Po každém kole někoho vyhodíte.",
     how: ["Odpovídáte jeden po druhém", "Včas řekni banka", "Po kole hlasujete, kdo letí"],
-    settings: [{ ...secs(75, 60, 75, 120), label: "Délka kola" }],
+    settings: [{ ...secs(100, 60, 100, 150), label: "Délka kola" }, runs(true, 0, 1, 2, 3)],
   },
   {
-    id: "feud", name: "Souboj týmů", jp: "対決", color: "#ff9a3c", group: "show", min: 2, time: "10 min", auto: "rays", isNew: true,
+    id: "feud", name: "Souboj týmů", jp: "対決", color: "#ff9a3c", group: "show", min: 2, time: "15–20 min", auto: "rays", isNew: true,
     desc: "Co je na tabuli nejčastějších odpovědí? Tři chyby a kradou to soupeři.",
     how: ["Hádejte odpovědi z tabule", "Tři chyby a jste venku", "Soupeř může všechno ukrást"],
-    settings: [rounds(4, 2, 4, 6)],
+    settings: [rounds(8, 4, 8, 12)],
     tip: "Rozdělíme vás na dva týmy sami. Pořadí na tabuli je podle skutečné popularity na AniListu.",
   },
   {
-    id: "wheel", name: "Kolo štěstí", jp: "輪", color: "#f7c948", group: "show", min: 2, time: "10 min", auto: "rays", isNew: true,
+    id: "wheel", name: "Kolo štěstí", jp: "輪", color: "#f7c948", group: "show", min: 2, time: "15–20 min", auto: "rays", isNew: true,
     desc: "Roztoč kolo, hádej písmena a vyřeš tajenku. Pozor na bankrot.",
     how: ["Roztoč kolo", "Hádej písmena v tajence", "Kdo tajenku řekne, bere vše"],
-    settings: [rounds(3, 2, 3, 5)],
+    settings: [rounds(6, 3, 6, 10)],
   },
   {
     id: "whoami",
@@ -199,7 +200,7 @@ export const GAMES: GameMeta[] = [
     how: ["Ostatní vidí tvoji postavu", "Ptej se, na co chceš", "Čím dřív, tím víc bodů"],
     group: "napovidani",
     min: 2,
-    time: "10–20 min",
+    time: "15–30 min",
   },
   {
     id: "opening",
@@ -210,7 +211,7 @@ export const GAMES: GameMeta[] = [
     how: ["Poslouchej ukázku", "Vyber nebo napiš anime", "Vsaď si na název písničky"],
     group: "hadani",
     min: 1,
-    time: "10 min",
+    time: "10–15 min",
   },
   {
     id: "animedle",
@@ -221,7 +222,7 @@ export const GAMES: GameMeta[] = [
     how: ["Tipni jakékoli anime", "Zelená sedí, žlutá je blízko", "Šipka říká výš nebo níž"],
     group: "hadani",
     min: 1,
-    time: "5–10 min",
+    time: "10–20 min",
   },
   {
     id: "krillion",
@@ -232,7 +233,7 @@ export const GAMES: GameMeta[] = [
     how: ["Napiš odpověď, která sedí na zadání", "Čím míň známá, tím víc bodů", "Stejná odpověď bere body oběma"],
     group: "chaos",
     min: 1,
-    time: "5 min",
+    time: "10 min",
   },
   {
     id: "emoji",
@@ -243,7 +244,7 @@ export const GAMES: GameMeta[] = [
     how: ["Luští se 3 až 5 emoji", "Máte pět pokusů", "Dřív znamená víc bodů"],
     group: "hadani",
     min: 1,
-    time: "5–10 min",
+    time: "15–25 min",
   },
   {
     id: "reveal",
@@ -254,7 +255,7 @@ export const GAMES: GameMeta[] = [
     how: ["Obrázek se pomalu odkrývá", "Napiš, z jakého je anime", "Dřív znamená víc bodů"],
     group: "hadani",
     min: 1,
-    time: "5–10 min",
+    time: "10–15 min",
   },
   {
     id: "quiz",
@@ -265,7 +266,7 @@ export const GAMES: GameMeta[] = [
     how: ["Přečti otázku", "Klepni na odpověď", "Rychlost dělá body"],
     group: "show",
     min: 1,
-    time: "5 min",
+    time: "10 min",
   },
 ];
 

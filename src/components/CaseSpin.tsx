@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { CupDraw, GameKind, RoomView } from "../../shared/protocol";
 import { LAND } from "../caseFx";
-import { buzz, calm, fx, sfx } from "../fx";
+import { buzz, fx, sfx } from "../fx";
 import { GameArt, gameMeta } from "../games";
 import type { RoomConn } from "../net";
 
@@ -131,7 +131,7 @@ export function CaseSpin({ view, conn, tv = false, onPlay, onSettings, onAgain, 
       {stage === "spin" && (
         <div className="spin-stage">
           <b className="spin-title">Bedna vybírá…</b>
-          {calm() ? <Flip key={draw.at} games={view.cup!.games} draw={draw} now={conn.now} /> : <Reel key={draw.at} games={view.cup!.games} draw={draw} now={conn.now} />}
+          <Reel key={draw.at} games={view.cup!.games} draw={draw} now={conn.now} />
         </div>
       )}
       {stage === "land" && (
@@ -146,31 +146,32 @@ export function CaseSpin({ view, conn, tv = false, onPlay, onSettings, onAgain, 
               <h2>{m.name}</h2>
             </div>
             <p className="spin-line">{land.line}</p>
-            {onPlay ? (
+            {/* Mimo TV mají všichni stejné rozložení, jen tlačítka mastera jsou u ostatních neaktivní. */}
+            {tv ? (
+              <span className="spin-wait">Master to hned spustí.</span>
+            ) : (
               <div className="spin-actions">
-                <button className="btn primary wide" onClick={onPlay}>
-                  ▶ Hrát
+                <button className="btn primary wide" disabled={!onPlay} onClick={onPlay}>
+                  {onPlay ? "▶ Hrát" : "Master to hned spustí"}
                 </button>
-                <div className="duo">
-                  <button className="btn" onClick={onSettings}>
-                    ⚙️ Nastavit
-                  </button>
-                  <button className="btn" onClick={onAgain}>
-                    🎁 Točit znovu
-                  </button>
-                </div>
+                {onPlay ? (
+                  <div className="duo">
+                    <button className="btn" onClick={onSettings}>
+                      ⚙️ Nastavit
+                    </button>
+                    <button className="btn" onClick={onAgain}>
+                      🎁 Točit znovu
+                    </button>
+                  </div>
+                ) : (
+                  <div className="spin-times">
+                    <span>⏱️ {m.time}</span>
+                    <span>👥 od {m.min} {m.min === 1 ? "hráče" : "hráčů"}</span>
+                  </div>
+                )}
                 <button className="link" onClick={onClose}>
                   Zpátky do lobby
                 </button>
-              </div>
-            ) : (
-              <div className="spin-actions">
-                <span className="spin-wait">Master to hned spustí.</span>
-                {onClose && (
-                  <button className="link" onClick={onClose}>
-                    Zpátky do lobby
-                  </button>
-                )}
               </div>
             )}
           </div>
@@ -228,28 +229,6 @@ function Reel({ games, draw, now }: { games: GameKind[]; draw: CupDraw; now: () 
           </div>
         ))}
       </div>
-    </div>
-  );
-}
-
-/** Losování bez pohybu (omezené animace, na některých telefonech i úsporný režim): karty se na místě střídají čím dál pomaleji. */
-function Flip({ games, draw, now }: { games: GameKind[]; draw: CupDraw; now: () => number }) {
-  const { strip } = useMemo(() => buildStrip(games, draw), [games, draw]);
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      const p = Math.max(0, Math.min(1, (now() - draw.at - BOX_MS) / SPIN_MS));
-      setI(Math.round(WIN * (1 - Math.pow(1 - p, 3))));
-    }, 80);
-    return () => window.clearInterval(id);
-  }, [draw, now]);
-  useEffect(() => {
-    if (i) sfx("reel", true);
-  }, [i]);
-  return (
-    <div className="reel-card reel-one" style={{ ["--world" as string]: gameMeta(strip[i]).color }}>
-      <GameArt id={strip[i]} />
-      <b>{gameMeta(strip[i]).name}</b>
     </div>
   );
 }

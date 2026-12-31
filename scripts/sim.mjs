@@ -960,6 +960,7 @@ async function main() {
     check(r.g().deadline === null, "nikdo neví, kdy bouchne");
     const h = by(r.all, r.g().holder);
     A(r.all.find((p) => p !== h), "pass");
+    await sleep(80); // zprávy ze dvou telefonů by jinak mohly dorazit obráceně
     A(h, "pass");
     await sleep(150);
     check(r.g().holder !== h.view.me.id && r.g().passes === 1, "podává jen ten, kdo ji drží");
@@ -1033,7 +1034,7 @@ async function main() {
     const r = await begin("feud", { rounds: 2 }, 3, "Souboj týmů");
     check(r.g().board.every((b) => b === null) && r.g().sides[0].length === 2, "tabule zakrytá, dva týmy");
     // Stačí zkrácený název: „Demon Slayer“ místo „Demon Slayer: Kimetsu no Yaiba“.
-    for (let i = 0; i < 40 && !/with demons|with sword fights|(Action|Fantasy) anime|ufotable/i.test(r.g().text); i++) {
+    for (let i = 0; i < 150 && !/with demons|with sword fights|(Action|Fantasy) anime|ufotable/i.test(r.g().text); i++) {
       r.boss.send({ t: "game.stop" });
       await r.boss.waitFor((v) => v.phase === "lobby", "lobby");
       r.boss.send({ t: "game.start", settings: { game: "feud", party: { rounds: 2 } } });

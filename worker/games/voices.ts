@@ -3,7 +3,7 @@ import type { ContactView, ReverseView } from "../../shared/protocol";
 import { normalize, similarity } from "../../shared/text";
 import { CONTACT_WORDS, PHRASES } from "../content";
 import { fresh, used } from "../data";
-import { advance, clampInt, cleanText, core, give, here, onTurn, setStage, shuffle, viewBase, type Core, type PartyCtx, type PartyModule } from "./partykit";
+import { advance, clampInt, cleanText, core, give, here, onTurn, setStage, shuffle, viewBase, type Core, type PartyCtx, type PartyModule, turnCount } from "./partykit";
 
 // ---------- Pozpátku (nahrávku rozesílá místnost zprávou "tape", mimo stav) ----------
 
@@ -25,7 +25,7 @@ const CUE_MS = 1500;
 
 export function startReverse(o: Record<string, unknown>, active: string[], now: number): ReverseState | { error: string } {
   if (active.length < 2) return { error: "Na Pozpátku musíte být aspoň 2." };
-  const s: ReverseState = { ...core(shuffle(active), active.length * clampInt(o.turns, 1, 3, 1)), kind: "reverse", deck: fresh(PHRASES, (p) => `r:${p[0]}`), writing: o.guess === "write", tries: {}, performer: "", phrase: "", options: [], answers: {}, tape: false, playAt: null, everyone: o.sound !== "host" };
+  const s: ReverseState = { ...core(shuffle(active), turnCount(o.turns, active.length)), kind: "reverse", deck: fresh(PHRASES, (p) => `r:${p[0]}`), writing: o.guess === "write", tries: {}, performer: "", phrase: "", options: [], answers: {}, tape: false, playAt: null, everyone: o.sound !== "host" };
   beginReverse(s, { now, active });
   return s;
 }
@@ -174,7 +174,7 @@ const COUNT_MS = 3500;
 export function startContact(o: Record<string, unknown>, active: string[], now: number): ContactState | { error: string } {
   if (active.length < 3) return { error: "Na Kontakt musíte být aspoň 3." };
   const s: ContactState = {
-    ...core(shuffle(active), clampInt(o.rounds, 1, 8, Math.min(4, active.length))),
+    ...core(shuffle(active), clampInt(o.rounds, 1, 12, 5)),
     kind: "contact",
     minutes: clampInt(o.minutes, 2, 8, 4),
     deck: fresh(CONTACT_WORDS, (w) => `x:${w}`),

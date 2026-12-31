@@ -75,76 +75,73 @@ export function startSettings(id: GameKind): GameStartSettings {
     case "reveal":
       return { game: id, reveal: saved(REVEAL_KEY) };
     case "mecha":
-      return { game: id, mecha: saved("as:mecha-settings") };
+      return { game: id, mecha: saved("as:mecha-settings2") };
     case "impostor":
-      return { game: id, impostor: saved("as:impostor-settings") };
+      return { game: id, impostor: saved("as:impostor-settings2") };
     case "case":
-      return { game: id, case: saved("as:case-settings") };
+      return { game: id, case: saved("as:case-settings2") };
     case "krillion":
       return { game: id };
     case "quiz":
-      return { game: id, quiz: { count: 10, seconds: 20 } };
+      return { game: id, quiz: { count: 20, seconds: 20 } };
     default:
-      return { game: id, party: { ...Object.fromEntries((gameMeta(id).settings ?? []).map((d) => [d.k, d.def])), ...saved(`as:${id}-settings`) } };
+      return { game: id, party: { ...Object.fromEntries((gameMeta(id).settings ?? []).map((d) => [d.k, d.def])), ...saved(`as:${id}-settings2`) } };
   }
 }
 
 /**
  * Pohodové tempo turnaje: víc času, pokusů a kol, ať se dvojice stihne domluvit.
- * Nikdy neubírá, když má master uloženo víc. `few` = hraje málo lidí, takže se každý dostane na řadu dvakrát.
+ * Nikdy neubírá, když má master uloženo víc. Kolikrát se kdo dostane na řadu, si server spočítá podle počtu lidí.
  */
-export function relaxedSettings(id: GameKind, players: number): GameStartSettings {
+export function relaxedSettings(id: GameKind): GameStartSettings {
   const s = startSettings(id);
-  const few = players <= 5;
   const more = <T extends object>(have: T | undefined, min: Record<string, number>): T => {
     const out: Record<string, unknown> = { ...have };
     for (const [k, v] of Object.entries(min)) out[k] = Math.max(Number(out[k]) || 0, v);
     return out as T;
   };
-  const turns = few ? 2 : 1;
   switch (id) {
     case "opening":
-      return { ...s, opening: more(s.opening, { seconds: 40, rounds: 10 }) };
+      return { ...s, opening: more(s.opening, { seconds: 40, rounds: 15 }) };
     case "whoami":
-      return { ...s, whoami: more(s.whoami, { seconds: 240, turns }) };
+      return { ...s, whoami: more(s.whoami, { seconds: 240 }) };
     case "animedle":
-      return { ...s, animedle: more(s.animedle, { seconds: 480, maxGuesses: 15, rounds: 3 }) };
+      return { ...s, animedle: more(s.animedle, { seconds: 480, maxGuesses: 15, rounds: 4 }) };
     case "krillion":
-      return { ...s, krillion: { prompts: 8, seconds: 50 } };
+      return { ...s, krillion: { prompts: 12, seconds: 50 } };
     case "emoji":
-      return { ...s, emoji: more(s.emoji, { seconds: 60, composeSeconds: 100, rounds: 10 }) };
+      return { ...s, emoji: more(s.emoji, { seconds: 60, composeSeconds: 110, rounds: 14 }) };
     case "reveal":
-      return { ...s, reveal: more(s.reveal, { seconds: 50, rounds: 10 }) };
+      return { ...s, reveal: more(s.reveal, { seconds: 50, rounds: 14 }) };
     case "quiz":
-      return { ...s, quiz: { count: 12, seconds: 30 } };
+      return { ...s, quiz: { count: 20, seconds: 30 } };
     case "mecha":
-      return { ...s, mecha: { waves: Math.max(3, s.mecha?.waves ?? 0), level: "easy" } };
+      return { ...s, mecha: { waves: Math.max(5, s.mecha?.waves ?? 0), level: "easy" } };
     case "impostor":
-      return { ...s, impostor: more(s.impostor, { discuss: 150, rounds: 3, clueRounds: 2 }) };
+      return { ...s, impostor: more(s.impostor, { discuss: 150, rounds: 4, clueRounds: 2 }) };
     case "case":
-      return { ...s, case: more(s.case, { seconds: 420, rounds: 3 }) };
+      return { ...s, case: more(s.case, { seconds: 420, rounds: 4 }) };
     default: {
       const min: Partial<Record<GameKind, Record<string, number>>> = {
-        moment: { laps: few ? 5 : 3 },
-        contact: { minutes: 6, rounds: 3 },
-        forehead: { seconds: 90, turns },
-        taboo: { seconds: 90, turns },
-        password: { seconds: 120, turns },
-        draw: { seconds: 120, turns },
-        scale: { seconds: 75, turns },
+        moment: { laps: 5 },
+        contact: { minutes: 6, rounds: 4 },
+        forehead: { seconds: 90 },
+        taboo: { seconds: 90 },
+        password: { seconds: 120 },
+        draw: { seconds: 120 },
+        scale: { seconds: 75 },
         bomb: { lives: 3 },
-        five: { seconds: 30, turns },
-        same: { seconds: 40, rounds: 10 },
-        deaf: { seconds: 90, turns },
-        reverse: { turns },
-        quote: { seconds: 25, rounds: 12 },
-        truth: { seconds: 25, rounds: 12 },
-        rank: { seconds: 40, rounds: 10 },
-        tower: { seconds: 45, floors: 10 },
-        jeopardy: { cats: 4 },
+        five: { seconds: 30 },
+        same: { seconds: 40, rounds: 12 },
+        deaf: { seconds: 90 },
+        quote: { seconds: 25, rounds: 15 },
+        truth: { seconds: 25, rounds: 20 },
+        rank: { seconds: 40, rounds: 15 },
+        tower: { seconds: 45, floors: 10, runs: 2 },
+        jeopardy: { cats: 5 },
         weakest: { seconds: 120 },
-        feud: { rounds: 6 },
-        wheel: { rounds: 4 },
+        feud: { rounds: 8 },
+        wheel: { rounds: 6 },
       };
       return { ...s, party: more(s.party, min[id] ?? {}) };
     }
@@ -155,7 +152,7 @@ export function relaxedSettings(id: GameKind, players: number): GameStartSetting
 function PartySettingsForm({ id, conn }: { id: GameKind; conn: RoomConn }) {
   const m = gameMeta(id);
   const defs = m.settings ?? [];
-  const [st, set] = useSaved<Record<string, string | number>>(`as:${id}-settings`, Object.fromEntries(defs.map((d) => [d.k, d.def])));
+  const [st, set] = useSaved<Record<string, string | number>>(`as:${id}-settings2`, Object.fromEntries(defs.map((d) => [d.k, d.def])));
   return (
     <div className="settings">
       {defs.map((d) => (
@@ -196,7 +193,7 @@ function useSaved<T extends object>(key: string, def: T) {
 }
 
 function MechaSettingsForm({ conn }: FormProps) {
-  const [st, set] = useSaved<MechaSettings>("as:mecha-settings", DEFAULT_MECHA);
+  const [st, set] = useSaved<MechaSettings>("as:mecha-settings2", DEFAULT_MECHA);
   return (
     <div className="settings">
       <div className="setting">
@@ -214,7 +211,7 @@ function MechaSettingsForm({ conn }: FormProps) {
       </div>
       <div className="setting">
         Kolik kaiju
-        <Pills value={st.waves} options={[3, 4, 5].map((n) => ({ v: n, label: `${n}` }))} onChange={(v) => set("waves", v)} />
+        <Pills value={st.waves} options={[3, 5, 8].map((n) => ({ v: n, label: `${n}` }))} onChange={(v) => set("waves", v)} />
       </div>
       <span className="muted small">Hrajete všichni spolu, na týmy se nehledí. Body dostane celá posádka, a kdo splní víc rozkazů, má něco navíc.</span>
       <button className="btn primary wide" onClick={() => conn.send({ t: "game.start", settings: { game: "mecha", mecha: st } })}>
@@ -225,7 +222,7 @@ function MechaSettingsForm({ conn }: FormProps) {
 }
 
 function ImpostorSettingsForm({ conn }: FormProps) {
-  const [st, set] = useSaved<ImpostorSettings>("as:impostor-settings", DEFAULT_IMPOSTOR);
+  const [st, set] = useSaved<ImpostorSettings>("as:impostor-settings2", DEFAULT_IMPOSTOR);
   return (
     <div className="settings">
       <div className="setting">
@@ -298,7 +295,7 @@ function ImpostorSettingsForm({ conn }: FormProps) {
       </div>
       <div className="setting">
         Počet kol
-        <Pills value={st.rounds} options={[1, 3, 5].map((n) => ({ v: n, label: `${n}` }))} onChange={(v) => set("rounds", v)} />
+        <Pills value={st.rounds} options={[3, 5, 8].map((n) => ({ v: n, label: `${n}` }))} onChange={(v) => set("rounds", v)} />
       </div>
       <span className="muted small">Od 7 hráčů jsou impostoři dva. Tajemství se vybírá z anime, která zná většina z vás.</span>
       <button className="btn primary wide" onClick={() => conn.send({ t: "game.start", settings: { game: "impostor", impostor: st } })}>
@@ -309,7 +306,7 @@ function ImpostorSettingsForm({ conn }: FormProps) {
 }
 
 function CaseSettingsForm({ conn }: FormProps) {
-  const [st, set] = useSaved<CaseSettings>("as:case-settings", DEFAULT_CASE);
+  const [st, set] = useSaved<CaseSettings>("as:case-settings2", DEFAULT_CASE);
   return (
     <div className="settings">
       <div className="setting">
@@ -322,15 +319,15 @@ function CaseSettingsForm({ conn }: FormProps) {
           value={st.seconds}
           options={[
             { v: 180, label: "3 min" },
-            { v: 240, label: "4 min" },
-            { v: 360, label: "6 min" },
+            { v: 300, label: "5 min" },
+            { v: 420, label: "7 min" },
           ]}
           onChange={(v) => set("seconds", v)}
         />
       </div>
       <div className="setting">
         Počet případů
-        <Pills value={st.rounds} options={[1, 3, 5].map((n) => ({ v: n, label: `${n}` }))} onChange={(v) => set("rounds", v)} />
+        <Pills value={st.rounds} options={[3, 5, 8].map((n) => ({ v: n, label: `${n}` }))} onChange={(v) => set("rounds", v)} />
       </div>
       <span className="muted small">Hrajete všichni proti času. Anime znát nemusíte, všechno potřebné má v telefonu někdo z vás. Špatné obvinění stojí 30 vteřin, třetí případ zavře.</span>
       <button className="btn primary wide" onClick={() => conn.send({ t: "game.start", settings: { game: "case", case: st } })}>
@@ -352,7 +349,7 @@ function Pills<T extends string | number>({ value, options, onChange }: { value:
   );
 }
 
-const OPENING_KEY = "as:opening-settings2";
+const OPENING_KEY = "as:opening-settings3";
 
 function loadOpeningSettings(): OpeningSettings {
   try {
@@ -436,13 +433,13 @@ function OpeningSettingsForm({ conn }: { conn: RoomConn }) {
       </div>
       <label className="row">
         Počet kol: <b>{Math.min(st.rounds, pool || st.rounds)}</b>
-        <input type="range" min={3} max={20} value={st.rounds} onChange={(e) => set("rounds", Number(e.target.value))} />
+        <input type="range" min={5} max={30} value={st.rounds} onChange={(e) => set("rounds", Number(e.target.value))} />
       </label>
       <div className="setting">
         Čas na odpověď
         <Pills
           value={st.seconds}
-          options={[15, 20, 25, 30].map((n) => ({ v: n, label: `${n} s` }))}
+          options={[20, 25, 40, 60].map((n) => ({ v: n, label: `${n} s` }))}
           onChange={(v) => set("seconds", v)}
         />
       </div>
@@ -493,8 +490,8 @@ function OpeningSettingsForm({ conn }: { conn: RoomConn }) {
 }
 
 function KrillionSettingsForm({ conn }: { conn: RoomConn }) {
-  const [prompts, setPrompts] = useState(7);
-  const [seconds, setSeconds] = useState(25);
+  const [prompts, setPrompts] = useState(12);
+  const [seconds, setSeconds] = useState(35);
   return (
     <div className="settings">
       <div className="k-tiers-info">
@@ -507,7 +504,7 @@ function KrillionSettingsForm({ conn }: { conn: RoomConn }) {
       <span className="muted small">Stejná odpověď od víc týmů = všem o stupeň méně. Správnost i body určuje hra podle AniListu, nikdo z vás nic nehodnotí.</span>
       <div className="setting">
         Počet zadání
-        <Pills value={prompts} options={[5, 7, 10].map((n) => ({ v: n, label: `${n}` }))} onChange={setPrompts} />
+        <Pills value={prompts} options={[7, 12, 20].map((n) => ({ v: n, label: `${n}` }))} onChange={setPrompts} />
       </div>
       <div className="setting">
         Čas na odpověď
@@ -520,7 +517,7 @@ function KrillionSettingsForm({ conn }: { conn: RoomConn }) {
   );
 }
 
-const REVEAL_KEY = "as:reveal-settings";
+const REVEAL_KEY = "as:reveal-settings2";
 
 function RevealSettingsForm({ conn }: { conn: RoomConn }) {
   const [st, setSt] = useState<RevealSettings>(() => {
@@ -598,13 +595,13 @@ function RevealSettingsForm({ conn }: { conn: RoomConn }) {
       </div>
       <div className="setting">
         Počet obrázků
-        <Pills value={st.rounds} options={[5, 10, 15].map((n) => ({ v: n, label: `${n}` }))} onChange={(v) => set("rounds", v)} />
+        <Pills value={st.rounds} options={[10, 15, 25].map((n) => ({ v: n, label: `${n}` }))} onChange={(v) => set("rounds", v)} />
       </div>
       <div className="setting">
         Čas na obrázek
-        <Pills value={st.seconds} options={[20, 30, 45].map((n) => ({ v: n, label: `${n} s` }))} onChange={(v) => set("seconds", v)} />
+        <Pills value={st.seconds} options={[25, 40, 60].map((n) => ({ v: n, label: `${n} s` }))} onChange={(v) => set("seconds", v)} />
       </div>
-      <span className="muted small">Obrázek je celý vidět chvíli před koncem. Body klesají z 1000 na 200, každý tým má 3 pokusy.</span>
+      <span className="muted small">Obrázek je celý vidět chvíli před koncem. Body klesají z 1000 na 200, každý tým má 5 pokusů.</span>
       <button className="btn primary wide" onClick={() => conn.send({ t: "game.start", settings: { game: "reveal", reveal: st } })}>
         ▶ Spustit
       </button>
@@ -612,7 +609,7 @@ function RevealSettingsForm({ conn }: { conn: RoomConn }) {
   );
 }
 
-const EMOJI_KEY = "as:emoji-settings";
+const EMOJI_KEY = "as:emoji-settings2";
 
 function EmojiSettingsForm({ conn }: { conn: RoomConn }) {
   const [st, setSt] = useState<EmojiSettings>(() => {
@@ -681,11 +678,11 @@ function EmojiSettingsForm({ conn }: { conn: RoomConn }) {
       </div>
       <div className="setting">
         Počet kol
-        <Pills value={st.rounds} options={[5, 10, 15].map((n) => ({ v: n, label: `${n}` }))} onChange={(v) => set("rounds", v)} />
+        <Pills value={st.rounds} options={[10, 15, 25].map((n) => ({ v: n, label: `${n}` }))} onChange={(v) => set("rounds", v)} />
       </div>
       <div className="setting">
         Čas na hádání
-        <Pills value={st.seconds} options={[20, 30, 45].map((n) => ({ v: n, label: `${n} s` }))} onChange={(v) => set("seconds", v)} />
+        <Pills value={st.seconds} options={[25, 40, 60].map((n) => ({ v: n, label: `${n} s` }))} onChange={(v) => set("seconds", v)} />
       </div>
       {st.mode !== "ours" && (
         <div className="setting">
@@ -693,7 +690,7 @@ function EmojiSettingsForm({ conn }: { conn: RoomConn }) {
           <Pills value={st.composeSeconds} options={[45, 60, 90].map((n) => ({ v: n, label: `${n} s` }))} onChange={(v) => set("composeSeconds", v)} />
         </div>
       )}
-      <span className="muted small">Každý tým má na kolo 3 pokusy. Uznává se i jiná řada stejného anime.</span>
+      <span className="muted small">Každý tým má na kolo 5 pokusů. Uznává se i jiná řada stejného anime.</span>
       <button className="btn primary wide" onClick={() => conn.send({ t: "game.start", settings: { game: "emoji", emoji: st } })}>
         ▶ Spustit
       </button>
@@ -701,7 +698,7 @@ function EmojiSettingsForm({ conn }: { conn: RoomConn }) {
   );
 }
 
-const ANIMEDLE_KEY = "as:animedle-settings";
+const ANIMEDLE_KEY = "as:animedle-settings2";
 
 function AnimedleSettingsForm({ conn }: { conn: RoomConn }) {
   const [st, setSt] = useState<AnimedleSettings>(() => {
@@ -767,7 +764,7 @@ function AnimedleSettingsForm({ conn }: { conn: RoomConn }) {
       </div>
       <div className="setting">
         Počet kol
-        <Pills value={st.rounds} options={[1, 3, 5].map((n) => ({ v: n, label: `${n}` }))} onChange={(v) => set("rounds", v)} />
+        <Pills value={st.rounds} options={[3, 5, 8].map((n) => ({ v: n, label: `${n}` }))} onChange={(v) => set("rounds", v)} />
       </div>
       <div className="setting">
         Čas na kolo
@@ -775,7 +772,7 @@ function AnimedleSettingsForm({ conn }: { conn: RoomConn }) {
       </div>
       <div className="setting">
         Maximum tipů
-        <Pills value={st.maxGuesses} options={[8, 10, 12, 15].map((n) => ({ v: n, label: `${n}` }))} onChange={(v) => set("maxGuesses", v)} />
+        <Pills value={st.maxGuesses} options={[10, 12, 15, 20].map((n) => ({ v: n, label: `${n}` }))} onChange={(v) => set("maxGuesses", v)} />
       </div>
       <label className="switch-row">
         <input type="checkbox" checked={st.hints} onChange={(e) => set("hints", e.target.checked)} />
@@ -788,7 +785,7 @@ function AnimedleSettingsForm({ conn }: { conn: RoomConn }) {
   );
 }
 
-const WHOAMI_KEY = "as:whoami-settings";
+const WHOAMI_KEY = "as:whoami-settings2";
 
 function WhoAmISettingsForm({ conn }: { conn: RoomConn }) {
   const [st, setSt] = useState<WhoAmISettings>(() => {
@@ -880,7 +877,7 @@ function WhoAmISettingsForm({ conn }: { conn: RoomConn }) {
       </div>
       <div className="setting">
         {st.mode === "hotseat" ? "Kolikrát se každý tým vystřídá" : "Počet kol"}
-        <Pills value={st.turns} options={[1, 2, 3].map((n) => ({ v: n, label: `${n}×` }))} onChange={(v) => set("turns", v)} />
+        <Pills value={st.turns} options={[{ v: 0, label: "Podle počtu lidí" }, ...[1, 2, 3, 5].map((n) => ({ v: n, label: `${n}×` }))]} onChange={(v) => set("turns", v)} />
       </div>
       <button className="btn primary wide" onClick={() => conn.send({ t: "game.start", settings: { game: "whoami", whoami: st } })}>
         ▶ Spustit
@@ -890,7 +887,7 @@ function WhoAmISettingsForm({ conn }: { conn: RoomConn }) {
 }
 
 function QuizSettingsForm({ conn }: { conn: RoomConn }) {
-  const [count, setCount] = useState(10);
+  const [count, setCount] = useState(20);
   const [seconds, setSeconds] = useState(20);
   return (
     <div className="settings">

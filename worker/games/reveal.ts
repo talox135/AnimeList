@@ -65,7 +65,7 @@ export function cleanRevealSettings(input: Partial<RevealSettings> | undefined):
   return {
     source: i.source === "cover" || i.source === "character" || i.source === "scene" || i.source === "mix" ? i.source : DEFAULT_REVEAL.source,
     effect: i.effect === "mix" || EFFECTS.includes(i.effect as RevealEffect) ? (i.effect as RevealSettings["effect"]) : DEFAULT_REVEAL.effect,
-    rounds: clamp(i.rounds, 3, 20, DEFAULT_REVEAL.rounds),
+    rounds: clamp(i.rounds, 3, 30, DEFAULT_REVEAL.rounds),
     seconds: clamp(i.seconds, 15, 90, DEFAULT_REVEAL.seconds),
     tiers: tiers.length ? tiers : DEFAULT_REVEAL.tiers,
   };

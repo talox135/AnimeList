@@ -94,7 +94,7 @@ export interface OpeningSettings {
 }
 
 export const DEFAULT_OPENING: OpeningSettings = {
-  rounds: 10,
+  rounds: 15,
   types: ["OP"],
   answer: "mix",
   tiers: ["known", "mid", "niche"],
@@ -165,7 +165,7 @@ export interface WhoAmISettings {
   tiers: Tier[];
   roles: "main" | "any"; // jen hlavní postavy / i vedlejší
   seconds: number; // čas na tah (horká židle) nebo na celé kolo (všichni)
-  turns: number; // horká židle: tahů na tým, všichni: počet kol
+  turns: number; // horká židle: tahů na tým, všichni: počet kol (0 = podle počtu týmů)
   fitToGuesser: boolean; // postava z anime, které hádající viděl (podle anime listů)
 }
 
@@ -174,7 +174,7 @@ export const DEFAULT_WHOAMI: WhoAmISettings = {
   tiers: ["known", "mid"],
   roles: "main",
   seconds: 120,
-  turns: 1,
+  turns: 0,
   fitToGuesser: true,
 };
 
@@ -228,9 +228,9 @@ export interface AnimedleSettings {
 export const DEFAULT_ANIMEDLE: AnimedleSettings = {
   mode: "race",
   tiers: ["known", "mid", "niche"],
-  rounds: 3,
+  rounds: 5,
   seconds: 300,
-  maxGuesses: 10,
+  maxGuesses: 12,
   hints: true,
 };
 
@@ -286,7 +286,7 @@ export interface KrillionSettings {
   seconds: number;
 }
 
-export const DEFAULT_KRILLION: KrillionSettings = { prompts: 7, seconds: 25 };
+export const DEFAULT_KRILLION: KrillionSettings = { prompts: 12, seconds: 30 };
 
 export const KRILLION_TIERS = ["Plankton", "Hejno", "Vzácné", "Hlubina", "Jeden z krillionu"] as const;
 export const KRILLION_POINTS = [100, 300, 600, 850, 1000] as const;
@@ -365,9 +365,9 @@ export interface EmojiSettings {
 
 export const DEFAULT_EMOJI: EmojiSettings = {
   mode: "mix",
-  rounds: 10,
-  seconds: 30,
-  composeSeconds: 60,
+  rounds: 15,
+  seconds: 40,
+  composeSeconds: 90,
   tiers: ["known", "mid", "niche"],
 };
 
@@ -428,8 +428,8 @@ export interface RevealSettings {
 export const DEFAULT_REVEAL: RevealSettings = {
   source: "mix",
   effect: "mix",
-  rounds: 10,
-  seconds: 30,
+  rounds: 15,
+  seconds: 40,
   tiers: ["known", "mid", "niche"],
 };
 
@@ -476,7 +476,7 @@ export interface MechaSettings {
   level: "easy" | "normal" | "hard";
 }
 
-export const DEFAULT_MECHA: MechaSettings = { waves: 3, level: "normal" };
+export const DEFAULT_MECHA: MechaSettings = { waves: 5, level: "normal" };
 
 export type MechaControl =
   | { id: number; type: "button"; name: string }
@@ -531,7 +531,7 @@ export interface ImpostorSettings {
 }
 
 export const DEFAULT_IMPOSTOR: ImpostorSettings = {
-  rounds: 3,
+  rounds: 5,
   subject: "anime",
   mode: "blank",
   hint: true,
@@ -589,7 +589,7 @@ export interface CaseSettings {
   seconds: number;
 }
 
-export const DEFAULT_CASE: CaseSettings = { rounds: 3, board: 12, seconds: 240 };
+export const DEFAULT_CASE: CaseSettings = { rounds: 5, board: 12, seconds: 300 };
 export const CASE_MISTAKES = 3;
 
 export interface CaseDossier {
@@ -634,6 +634,8 @@ export interface PartyViewBase<K extends string, St extends string> {
   total: number;
   deadline: number | null;
   durationMs: number;
+  run: number; // kolikátá jízda z runs
+  runs: number;
   inGame: boolean;
   lastPoints: PlayerPoints | null;
   gameScores: PlayerPoints;
